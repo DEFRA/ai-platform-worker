@@ -128,9 +128,13 @@ both compose stacks together.)
 | `GITHUB_APP_PRIVATE_KEY`     | `bW9jaw==`                                                           | the `.pem`, base64 on one line                                       | Required; never in a tracked file                                |
 | `GITOPS_TENANTS_REPO`        | -                                                                    | `DEFRA/ai-platform-tenants` (default) or your own                    | Optional                                                         |
 | `GITOPS_DEPLOYMENTS_REPO`    | -                                                                    | `DEFRA/ai-platform-deployments` (default) or your own                | Optional                                                         |
+| `NODE_ENV`                   | `development`                                                        | `development`                                                        | Set by `npm run dev`; optional in the file                       |
+| `AWS_EMF_ENVIRONMENT`        | `Local`                                                              | `Local`                                                              | Set by `npm run dev`; the local metrics setting                  |
+| `LOG_FORMAT`                 | `pino-pretty`                                                        | `pino-pretty`                                                        | The default outside production; `ecs` in production              |
+| `NO_PROXY`                   | `localhost,127.0.0.1,::1`                                            | `localhost,127.0.0.1,::1`                                            | Optional; keeps local calls off a corporate proxy                |
 
-`npm run dev` sets `NODE_ENV=development` and `AWS_EMF_ENVIRONMENT=Local`; `LOG_FORMAT` defaults to `pino-pretty`
-outside production. The full list of settings, including timeouts, is in [Configuration](#configuration).
+`GITHUB_APP_ID` accepts the App's ID or its client ID. The full list of settings, including timeouts, is in
+[Configuration](#configuration).
 
 ### Floci tests and the queue script
 
