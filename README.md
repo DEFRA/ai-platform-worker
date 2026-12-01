@@ -6,7 +6,7 @@ It never decides, commits or watches runs on a timer: the backend owns the rules
 
 - [How it works](#how-it-works)
 - [Configuration](#configuration)
-- [Run locally](#run-locally)
+- [How to set up local development](#how-to-set-up-local-development)
 - [Observability](#observability)
 - [Runbooks](#runbooks)
 - [Development](#development)
@@ -80,27 +80,61 @@ Read through `convict` (`src/config.js`, `src/config-gitops.js`, `src/config-git
 
 The worker refuses to start without the commands queue URL, the events topic ARN and the three App settings. Its installation tokens are minted per repository with `actions: write`, `contents: read` and `metadata: read` only, and the client refuses every request except a read and a workflow dispatch. Outbound HTTP goes through the CDP proxy (Node 24 reads `HTTPS_PROXY`); the GitHub API and artifact hosts are allowed in `cdp-tenant-config`.
 
-## Run locally
+## How to set up local development
 
-For testing only; CDP environments run the deployed service.
+For testing only; CDP environments run the deployed service. The same guide, with each repo's own `.env`, is in the
+[frontend](https://github.com/DEFRA/ai-platform-frontend#how-to-set-up-local-development),
+[backend](https://github.com/DEFRA/ai-platform-backend-api#how-to-set-up-local-development) and
+[worker](https://github.com/DEFRA/ai-platform-worker#how-to-set-up-local-development) READMEs. The worker is needed
+only to test real GitOps: the backend's default `TENANT_ORCHESTRATOR=mock` runs without it.
 
-```bash
-docker compose up floci -d          # both FIFO topics, both queues and their dead-letter queues, subscribed with raw delivery
-```
+1. **Prerequisites:** Node.js 24 (`nvm use`) and Docker. Run `npm ci`.
+2. **MongoDB** is used by the backend only (the worker has no database). If you run the backend too, start it first
+   (more in the [backend guide](https://github.com/DEFRA/ai-platform-backend-api#1-local-mongodb-in-docker)):
+   `docker run -d --name aip-mongo -p 27017:27017 -v aip-mongo-data:/data/db mongo:7.0.28`
+3. **Floci** (local AWS) on `:4566` creates both FIFO topics, both queues and their dead-letter queues, subscribed with
+   raw delivery (`compose/floci/start.d/20-gitops-queues.sh`):
+   `docker compose up floci -d`. The backend's compose file runs the same Floci, so run only one on port 4566.
+4. **Create `.env`** in the repo root (gitignored; `npm run dev` loads it, restart after any change). Never put the App
+   credentials in a tracked file. Fill it from the table below, then `npm run dev`. `GET http://localhost:3002/health` is `200`
+   while the consumer runs and `503` once it has stopped.
 
-Floci is pinned to `floci/floci:2.3.0-compat` by digest in `compose.yml` and in the `floci` CI job, so the local run and CI use the same emulator; change both together. The `-compat` image has the `aws` CLI the queue script calls. The new image has not been started here (no Docker daemon): the script and the init directory path are unverified against it.
+Set `PORT=3002`: the default `3001` is the backend's. (The worker's `compose.yml` also publishes `3001`, so do not run
+both compose stacks together.)
 
-Then, with the App credentials in your shell (never in a file in this repository):
+### Mock vs live at a glance
 
-```bash
-export AWS_SQS_ENDPOINT=http://localhost:4566 AWS_SNS_ENDPOINT=http://localhost:4566
-export GITOPS_COMMANDS_QUEUE_URL=http://localhost:4566/000000000000/aip_gitops_commands_worker.fifo
-export GITOPS_EVENTS_TOPIC_ARN=arn:aws:sns:eu-west-2:000000000000:aip_gitops_events_worker.fifo
-export GITHUB_APP_ID=... GITHUB_APP_INSTALLATION_ID=... GITHUB_APP_PRIVATE_KEY=...
-npm run dev
-```
+|           | All mock (no GitHub access)                                                                                                                                                                                 | Live (real GitHub App)                                                                                                                          |
+| :-------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------- |
+| AWS       | Floci (local) in both modes; a laptop has no access to the CDP queues                                                                                                                                       | Floci (local)                                                                                                                                   |
+| GitHub    | placeholder App values: the worker starts, consumes and reports healthy (checked 1 December 2026), but a command that reaches GitHub fails and is dead-lettered after three receives; nothing is dispatched | the real `ai-platform-orchestrator` App: it dispatches `submit.yml` and `apply.yml` in the state repositories for real                          |
+| Backend   | not needed; the backend's default `TENANT_ORCHESTRATOR=mock` runs without it                                                                                                                                | the backend runs with `TENANT_ORCHESTRATOR=sqs` ([its live `.env`](https://github.com/DEFRA/ai-platform-backend-api#real-gitops-optional))      |
+| Take care | -                                                                                                                                                                                                           | point `GITOPS_TENANTS_REPO` and `GITOPS_DEPLOYMENTS_REPO` at repositories you own, or it acts on `DEFRA/ai-platform-tenants` and `-deployments` |
 
-`GET http://localhost:3001/health` is `200` while the consumer runs and `503` once it has stopped. The backend's local run (`TENANT_ORCHESTRATOR=sqs` with its commands topic ARN and events queue URL) sends it commands. The topics, queues and subscriptions are created by `compose/floci/start.d/20-gitops-queues.sh` (the same CDP creates: all FIFO, no content-based deduplication, queues with 60 s visibility and dead-letter after 3 receives, raw delivery). Automated unit tests never use the network: GitHub, SQS and SNS are faked (see [testing.instructions.md](.github/instructions/testing.instructions.md)). Two separate suites run against Floci: `src/commands/commands-consumer.floci.test.js` proves the FIFO behaviour `sqs-consumer` does not test (order in a message group, deduplication, the dead-letter queue after three receives), and `src/events/sns-events-publisher.floci.test.js` proves an event reaches the subscribed queue as the same JSON, with no SNS envelope, and a repeated event ID collapses. It is skipped unless `FLOCI_ENDPOINT` is set, so `npm test` skips it cleanly; the `floci` job of `check-pull-request.yml` runs them on every pull request against a Floci service container, and a developer with Docker can run them:
+### .env: mock vs live
+
+| Variable                     | All mock                                                             | Live                                                                 | Notes                                                            |
+| :--------------------------- | :------------------------------------------------------------------- | :------------------------------------------------------------------- | :--------------------------------------------------------------- |
+| `PORT`                       | `3002`                                                               | `3002`                                                               | The default `3001` is the backend's                              |
+| `AWS_REGION`                 | `eu-west-2`                                                          | `eu-west-2`                                                          | Default                                                          |
+| `AWS_ACCESS_KEY_ID`          | `test`                                                               | `test`                                                               | A dummy Floci accepts                                            |
+| `AWS_SECRET_ACCESS_KEY`      | `test`                                                               | `test`                                                               | A dummy Floci accepts                                            |
+| `AWS_SQS_ENDPOINT`           | `http://localhost:4566`                                              | `http://localhost:4566`                                              | Local only (Floci); unset on CDP                                 |
+| `AWS_SNS_ENDPOINT`           | `http://localhost:4566`                                              | `http://localhost:4566`                                              | Local only (Floci); unset on CDP                                 |
+| `GITOPS_COMMANDS_QUEUE_URL`  | `http://localhost:4566/000000000000/aip_gitops_commands_worker.fifo` | `http://localhost:4566/000000000000/aip_gitops_commands_worker.fifo` | Required; the worker's own queue, consumed                       |
+| `GITOPS_EVENTS_TOPIC_ARN`    | `arn:aws:sns:eu-west-2:000000000000:aip_gitops_events_worker.fifo`   | `arn:aws:sns:eu-west-2:000000000000:aip_gitops_events_worker.fifo`   | Required; the worker's own topic, published to by the reconciler |
+| `GITHUB_APP_ID`              | `1`                                                                  | the App's ID                                                         | Required                                                         |
+| `GITHUB_APP_INSTALLATION_ID` | `1`                                                                  | the installation ID                                                  | Required                                                         |
+| `GITHUB_APP_PRIVATE_KEY`     | `bW9jaw==`                                                           | the `.pem`, base64 on one line                                       | Required; never in a tracked file                                |
+| `GITOPS_TENANTS_REPO`        | -                                                                    | `DEFRA/ai-platform-tenants` (default) or your own                    | Optional                                                         |
+| `GITOPS_DEPLOYMENTS_REPO`    | -                                                                    | `DEFRA/ai-platform-deployments` (default) or your own                | Optional                                                         |
+
+`npm run dev` sets `NODE_ENV=development` and `AWS_EMF_ENVIRONMENT=Local`; `LOG_FORMAT` defaults to `pino-pretty`
+outside production. The full list of settings, including timeouts, is in [Configuration](#configuration).
+
+### Floci tests and the queue script
+
+Floci is pinned to `floci/floci:2.3.0-compat` by digest in `compose.yml` and in the `floci` CI job, so the local run and CI use the same emulator; change both together. The `-compat` image has the `aws` CLI the queue script calls. The queue script creates what CDP creates: all FIFO, no content-based deduplication, queues with 60 s visibility and dead-letter after 3 receives, raw delivery. Automated unit tests never use the network: GitHub, SQS and SNS are faked (see [testing.instructions.md](.github/instructions/testing.instructions.md)). Two separate suites run against Floci: `src/commands/commands-consumer.floci.test.js` proves the FIFO behaviour `sqs-consumer` does not test (order in a message group, deduplication, the dead-letter queue after three receives), and `src/events/sns-events-publisher.floci.test.js` proves an event reaches the subscribed queue as the same JSON, with no SNS envelope, and a repeated event ID collapses. It is skipped unless `FLOCI_ENDPOINT` is set, so `npm test` skips it cleanly; the `floci` job of `check-pull-request.yml` runs them on every pull request against a Floci service container, and a developer with Docker can run them:
 
 ```bash
 FLOCI_ENDPOINT=http://localhost:4566 npx vitest run src/commands/commands-consumer.floci.test.js src/events/sns-events-publisher.floci.test.js
