@@ -50,7 +50,7 @@ Follow the AICE JavaScript skills, kept in one place in the [ai-platform-agents 
 
 ## Naming conventions
 
-- **Directories and JS files**: `kebab-case`; **tests**: `<name>.test.js` beside the file under test; shared fakes and fixtures in `test/`.
+- **Directories and JS files**: `kebab-case`; **tests**: `<name>.test.js` under `tests/` (`tests/unit/` mirrors `src/`, `tests/integration/` covers entry points), never beside the source; shared fakes, fixtures and contract suites in `tests/fixtures/`.
 - **Commit messages**: conventional (`feat`, `fix`, `docs`, `refactor`, `test`, `chore`); the first commit of a pull request cites "D09, revised 25 October 2026" and the decision history entries `#25-october-2026-asynchronous-gitops-operations-scope-and-build-plan` and `#26-october-2026-asynchronous-gitops-operations-build-simplified` (plan section 0).
 
 ## Branching and version control

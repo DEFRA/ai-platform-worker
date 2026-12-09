@@ -1,9 +1,9 @@
 /**
  * The GitHub port of the worker (plan 6.1, 8): the few calls the handlers and
  * the reconciler make, in the worker's own terms. The Octokit adapter
- * implements it for real; `test/fakes/in-memory-github-client.js` implements
- * it for tests; `github-client-contract.js` holds the shared contract suite
- * both must pass.
+ * implements it for real; `tests/fixtures/fakes/in-memory-github-client.js`
+ * implements it for tests; `tests/fixtures/contracts/github-client-contract.js`
+ * holds the shared contract suite both must pass.
  *
  * Every call takes the handler's `signal`, so each one stops at the handler
  * timeout (plan 7, Timeouts). Repositories are `owner/name`.

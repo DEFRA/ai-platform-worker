@@ -23,7 +23,7 @@ applyTo: '**'
 - **Timeouts.** Every outbound call takes the handler's `AbortSignal`.
 - **Errors.** A failure throws so SQS redelivers; nothing is swallowed to make a test pass.
 - **Style.** ES modules with named exports, function declarations, JSDoc on exports, exact-pinned dependencies, no lodash, moment or axios.
-- **Tests** are colocated as `<name>.test.js`; coverage stays at or above 95.
+- **Tests** live under `tests/`, never beside source: `tests/unit/` mirrors `src/` one to one, `tests/integration/` covers entry points, `tests/fixtures/` holds fakes and shared helpers; coverage stays at or above 95.
 
 ## Requesting review
 
