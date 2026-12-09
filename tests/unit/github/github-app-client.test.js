@@ -253,6 +253,10 @@ describe('the GitHub App client', () => {
   })
 
   describe('token acquisition and the handler signal (the real auth adapter over fake HTTP)', () => {
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
     const TOKEN_ROUTE =
       'POST /app/installations/{installation_id}/access_tokens'
     const COMMITS = 'GET /repos/{owner}/{repo}/commits'
@@ -367,20 +371,16 @@ describe('the GitHub App client', () => {
     test('mints a fresh token once the cached one is about to expire', async () => {
       vi.useFakeTimers({ toFake: ['Date'] })
 
-      try {
-        const { read, exchanges } = realAuthSetup()
+      const { read, exchanges } = realAuthSetup()
 
-        await read(new AbortController().signal)
-        vi.setSystemTime(Date.now() + 58 * 60 * 1000)
-        await read(new AbortController().signal)
-        expect(exchanges).toHaveLength(1)
+      await read(new AbortController().signal)
+      vi.setSystemTime(Date.now() + 58 * 60 * 1000)
+      await read(new AbortController().signal)
+      expect(exchanges).toHaveLength(1)
 
-        vi.setSystemTime(Date.now() + 2 * 60 * 1000)
-        await read(new AbortController().signal)
-        expect(exchanges).toHaveLength(2)
-      } finally {
-        vi.useRealTimers()
-      }
+      vi.setSystemTime(Date.now() + 2 * 60 * 1000)
+      await read(new AbortController().signal)
+      expect(exchanges).toHaveLength(2)
     })
   })
 

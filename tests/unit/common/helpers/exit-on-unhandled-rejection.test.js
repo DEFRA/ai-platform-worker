@@ -4,6 +4,10 @@ import { exitOnUnhandledRejection } from '../../../../src/common/helpers/exit-on
 import { createFakeLogger } from '../../../fixtures/fakes/fake-logger.js'
 
 describe('exiting on an unhandled rejection', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
   test('logs the failure and exits non-zero on an unhandled rejection', () => {
     const target = new EventEmitter()
     const logger = { ...createFakeLogger(), fatal: vi.fn() }
@@ -43,8 +47,6 @@ describe('exiting on an unhandled rejection', () => {
     target.emit('unhandledRejection', new Error('boom'))
 
     expect(exit).toHaveBeenCalledWith(1)
-
-    exit.mockRestore()
   })
 
   test('registers on the process, with the shared logger, by default', () => {
@@ -53,7 +55,5 @@ describe('exiting on an unhandled rejection', () => {
     exitOnUnhandledRejection()
 
     expect(on).toHaveBeenCalledWith('unhandledRejection', expect.any(Function))
-
-    on.mockRestore()
   })
 })

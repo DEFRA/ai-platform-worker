@@ -26,7 +26,8 @@ describe('starting the server', () => {
   })
 
   afterAll(() => {
-    vi.resetAllMocks()
+    vi.restoreAllMocks()
+    vi.unstubAllEnvs()
   })
 
   describe('when the server starts', () => {

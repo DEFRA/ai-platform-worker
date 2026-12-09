@@ -5,6 +5,10 @@ describe.each([
   ['SQS', createSqsClient],
   ['SNS', createSnsClient]
 ])('the %s client', (_service, createClient) => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
   test('uses static local credentials when an endpoint is given', async () => {
     const client = createClient({
       endpoint: 'http://floci:4566',
@@ -23,18 +27,13 @@ describe.each([
     const client = createClient()
 
     expect(await client.config.region()).toBe('eu-west-1')
-
-    vi.unstubAllEnvs()
   })
 
   test('falls back to eu-west-2 when nothing names a region', async () => {
-    vi.stubEnv('AWS_REGION', '')
-    delete process.env.AWS_REGION
+    vi.stubEnv('AWS_REGION', undefined)
 
     const client = createClient()
 
     expect(await client.config.region()).toBe('eu-west-2')
-
-    vi.unstubAllEnvs()
   })
 })

@@ -1,6 +1,10 @@
 import { config } from '../../src/config.js'
 
 describe('the worker configuration', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
   test('the GitOps settings default as the plan lists them (section 5)', () => {
     expect(config.get('gitops')).toEqual({
       commandsQueueUrl: null,
@@ -46,8 +50,6 @@ describe('the worker configuration', () => {
     expect(fresh.get('gitops.tenantsRepo')).toBe('ORG/tenants')
     expect(fresh.get('gitops.handlerTimeoutMs')).toBe(1000)
     expect(fresh.get('gitops.sqsWaitTimeSeconds')).toBe(1)
-
-    vi.unstubAllEnvs()
   })
 
   test('refuses a repository that is not owner/name', async () => {
@@ -55,8 +57,6 @@ describe('the worker configuration', () => {
     vi.stubEnv('GITOPS_TENANTS_REPO', 'not-a-repository')
 
     await expect(import('../../src/config.js')).rejects.toThrow(/tenantsRepo/)
-
-    vi.unstubAllEnvs()
   })
 
   // The consumer asks for a 60 s visibility timeout on every message, so a
@@ -71,8 +71,6 @@ describe('the worker configuration', () => {
       await expect(import('../../src/config.js')).rejects.toThrow(
         /handlerTimeoutMs.*below the queue visibility timeout of 60000 ms/
       )
-
-      vi.unstubAllEnvs()
     }
   )
 
@@ -84,8 +82,6 @@ describe('the worker configuration', () => {
 
     expect(fresh.get('gitops.handlerTimeoutMs')).toBe(59999)
     expect(config.get('gitops.handlerTimeoutMs')).toBe(30000)
-
-    vi.unstubAllEnvs()
   })
 
   test('refuses a handler timeout that is not a whole number of ms', async () => {
@@ -93,8 +89,6 @@ describe('the worker configuration', () => {
     vi.stubEnv('HANDLER_TIMEOUT_MS', 'soon')
 
     await expect(import('../../src/config.js')).rejects.toThrow(/handlerTimeoutMs/)
-
-    vi.unstubAllEnvs()
   })
 
   test('in production logs ECS JSON, redacts headers and still redacts documents and requesters', async () => {
@@ -115,8 +109,6 @@ describe('the worker configuration', () => {
         '*.token'
       ])
     )
-
-    vi.unstubAllEnvs()
   })
 
   test('in test logs nothing by default and pretty-prints when enabled', () => {
