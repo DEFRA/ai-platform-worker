@@ -1,17 +1,17 @@
 import { Octokit } from 'octokit'
 
-import { createReconcileHandler } from '#/commands/handlers/reconcile.js'
+import { createReconcileHandler } from '../../../../src/commands/handlers/reconcile.js'
 import {
   CommitLookupIncompleteError,
   RunLookupIncompleteError
-} from '#/github/github-client.js'
-import { createOctokitGitHubClient } from '#/github/octokit-github-client.js'
+} from '../../../../src/github/github-client.js'
+import { createOctokitGitHubClient } from '../../../../src/github/octokit-github-client.js'
 import {
   applyInputs,
   createWorkflowDispatcher
-} from '#/github/workflow-dispatcher.js'
-import { createCommitFinder } from '#/reconciler/commit-finder.js'
-import { createRunReader } from '#/reconciler/run-reader.js'
+} from '../../../../src/github/workflow-dispatcher.js'
+import { createCommitFinder } from '../../../../src/reconciler/commit-finder.js'
+import { createRunReader } from '../../../../src/reconciler/run-reader.js'
 import { createFakeGitHub } from '../../../fixtures/fakes/fake-github-http.js'
 import { createFakeMetrics } from '../../../fixtures/fakes/fake-metrics.js'
 import { createInMemoryEventsPublisher } from '../../../fixtures/fakes/in-memory-events-publisher.js'

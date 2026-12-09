@@ -1,4 +1,4 @@
-import { validateEvent } from '#/contracts/message-validators.js'
+import { validateEvent } from '../../../src/contracts/message-validators.js'
 import {
   applyVerdict,
   checksFailedEvent,
@@ -8,7 +8,7 @@ import {
   deployingEvent,
   requestedEvent,
   runPhase
-} from '#/reconciler/status-mapper.js'
+} from '../../../src/reconciler/status-mapper.js'
 import { workflowRun } from '../../fixtures/fakes/in-memory-github-client.js'
 import {
   OPERATION_ID,

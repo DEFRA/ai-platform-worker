@@ -4,7 +4,7 @@ import {
   deployedEvent,
   deployingEvent,
   runPhase
-} from '#/reconciler/status-mapper.js'
+} from '../../reconciler/status-mapper.js'
 
 // How many completed apply runs' reports are read: the operation's apply is
 // among the latest, and a reconcile must not spend the rate budget.

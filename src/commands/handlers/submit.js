@@ -1,5 +1,5 @@
-import { createdFromOf } from '#/github/workflow-dispatcher.js'
-import { canBeRunSubmittedAt } from '#/reconciler/run-timing.js'
+import { createdFromOf } from '../../github/workflow-dispatcher.js'
+import { canBeRunSubmittedAt } from '../../reconciler/run-timing.js'
 
 /**
  * The `submit` handler (plan 6.1): looks for a submit run with
@@ -11,8 +11,8 @@ import { canBeRunSubmittedAt } from '#/reconciler/run-timing.js'
  * A resubmission has a newer `createdAt`, so an earlier attempt's run does not
  * count.
  * @param {object} deps
- * @param {ReturnType<import('#/reconciler/run-reader.js').createRunReader>} deps.runReader
- * @param {ReturnType<import('#/github/workflow-dispatcher.js').createWorkflowDispatcher>} deps.dispatcher
+ * @param {ReturnType<import('../../reconciler/run-reader.js').createRunReader>} deps.runReader
+ * @param {ReturnType<import('../../github/workflow-dispatcher.js').createWorkflowDispatcher>} deps.dispatcher
  * @returns {(command: object, context: {signal?: AbortSignal, logger?: import('pino').Logger}) => Promise<'dispatched'|'duplicate'>}
  */
 export function createSubmitHandler ({ runReader, dispatcher }) {

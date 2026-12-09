@@ -1,4 +1,4 @@
-import { createWorkerRuntime } from '#/worker-runtime.js'
+import { createWorkerRuntime } from '../../src/worker-runtime.js'
 import { createFakeLogger } from '../fixtures/fakes/fake-logger.js'
 import { createFakeMetrics } from '../fixtures/fakes/fake-metrics.js'
 import {

@@ -3,7 +3,7 @@ import { EventEmitter } from 'node:events'
 import {
   createCommandsConsumer,
   createMessageHandler
-} from '#/commands/commands-consumer.js'
+} from '../../../src/commands/commands-consumer.js'
 import { createFakeLogger } from '../../fixtures/fakes/fake-logger.js'
 import { createFakeMetrics } from '../../fixtures/fakes/fake-metrics.js'
 import { createFakeSqsQueue } from '../../fixtures/fakes/fake-sqs-queue.js'

@@ -6,7 +6,7 @@ import {
   createGithubAppClient,
   credentialsFromConfig,
   toPemPrivateKey
-} from '#/github/github-app-client.js'
+} from '../../../src/github/github-app-client.js'
 import { createFakeGitHub } from '../../fixtures/fakes/fake-github-http.js'
 
 const CREDENTIALS = {

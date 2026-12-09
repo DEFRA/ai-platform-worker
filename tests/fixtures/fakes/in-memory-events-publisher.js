@@ -1,4 +1,4 @@
-import { assertPublishableEvent } from '#/events/events-publisher.js'
+import { assertPublishableEvent } from '../../../src/events/events-publisher.js'
 
 /**
  * An in-memory `EventsPublisher`: it refuses an invalid event as the real one

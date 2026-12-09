@@ -6,8 +6,8 @@ import {
 } from '@aws-sdk/client-sqs'
 import { randomUUID } from 'node:crypto'
 
-import { createCommandsConsumer } from '#/commands/commands-consumer.js'
-import { createSqsClient } from '#/sqs/sqs-client.js'
+import { createCommandsConsumer } from '../../../src/commands/commands-consumer.js'
+import { createSqsClient } from '../../../src/sqs/sqs-client.js'
 import { createFakeLogger } from '../../fixtures/fakes/fake-logger.js'
 import { createFakeMetrics } from '../../fixtures/fakes/fake-metrics.js'
 import { exampleCommand } from '../../fixtures/gitops-messages.js'

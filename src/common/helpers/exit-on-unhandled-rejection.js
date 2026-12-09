@@ -1,4 +1,4 @@
-import { createLogger } from '#/common/helpers/logging/logger.js'
+import { createLogger } from './logging/logger.js'
 
 /**
  * An unhandled rejection means the worker is in a state nobody planned for,

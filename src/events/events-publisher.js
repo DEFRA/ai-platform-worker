@@ -1,4 +1,4 @@
-import { validateEvent } from '#/contracts/message-validators.js'
+import { validateEvent } from '../contracts/message-validators.js'
 
 /**
  * The port for handing an event to the backend. The adapter publishes to the

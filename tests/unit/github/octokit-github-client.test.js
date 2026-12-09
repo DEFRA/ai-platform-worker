@@ -3,8 +3,8 @@ import { Octokit } from 'octokit'
 import {
   CommitLookupIncompleteError,
   RunLookupIncompleteError
-} from '#/github/github-client.js'
-import { createOctokitGitHubClient } from '#/github/octokit-github-client.js'
+} from '../../../src/github/github-client.js'
+import { createOctokitGitHubClient } from '../../../src/github/octokit-github-client.js'
 import { describeGitHubClientContract } from '../../fixtures/contracts/github-client-contract.js'
 import { createFakeGitHub } from '../../fixtures/fakes/fake-github-http.js'
 

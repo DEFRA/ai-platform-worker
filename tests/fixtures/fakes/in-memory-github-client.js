@@ -1,4 +1,4 @@
-import { reportOfAttempt } from '#/github/run-report.js'
+import { reportOfAttempt } from '../../../src/github/run-report.js'
 
 const DEFAULT_RUN = {
   id: 1001,
@@ -15,7 +15,7 @@ const DEFAULT_RUN = {
  * A workflow run in the port's shape; `overrides` replace any field.
  * @param {object} [overrides]
  * @param {string} [repository]
- * @returns {import('#/github/github-client.js').WorkflowRun}
+ * @returns {import('../../../src/github/github-client.js').WorkflowRun}
  */
 export function workflowRun (
   overrides = {},

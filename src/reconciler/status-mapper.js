@@ -1,4 +1,4 @@
-import { resourcesOf } from '#/reconciler/resources-mapper.js'
+import { resourcesOf } from './resources-mapper.js'
 
 // Pure: what GitHub holds (a run, a commit, a run report) becomes the
 // `aip.gitops.event/1` the workflows would have sent (plan 5, "Deadlines,
@@ -27,7 +27,7 @@ const MAX_MESSAGE = 1000
 /**
  * How a run stands: `active` (queued or running), `succeeded`, `failed`, or
  * `unusable` (cancelled, skipped or otherwise ended with nothing to report).
- * @param {import('#/github/github-client.js').WorkflowRun} run
+ * @param {import('../github/github-client.js').WorkflowRun} run
  * @returns {'active'|'succeeded'|'failed'|'unusable'}
  */
 export function runPhase (run) {

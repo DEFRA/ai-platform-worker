@@ -1,5 +1,5 @@
-import { createAppliedReconciler } from '#/commands/handlers/reconcile-applied.js'
-import { createRequestedReconciler } from '#/commands/handlers/reconcile-requested.js'
+import { createAppliedReconciler } from './reconcile-applied.js'
+import { createRequestedReconciler } from './reconcile-requested.js'
 
 // A reconcile reads GitHub from this far back. An operation is reconciled
 // ten minutes after it enters a state, but an engineer can ask again for an
@@ -17,11 +17,11 @@ const APPLIED_STATES = new Set(['committed', 'deploying'])
  * other state has nothing on GitHub to find, so the command is acknowledged
  * and nothing is sent.
  * @param {object} deps
- * @param {import('#/github/github-client.js').GitHubClient} deps.github
- * @param {ReturnType<import('#/reconciler/run-reader.js').createRunReader>} deps.runReader
- * @param {ReturnType<import('#/reconciler/commit-finder.js').createCommitFinder>} deps.commitFinder
- * @param {ReturnType<import('#/github/workflow-dispatcher.js').createWorkflowDispatcher>} deps.dispatcher
- * @param {import('#/events/events-publisher.js').EventsPublisher} deps.events
+ * @param {import('../../github/github-client.js').GitHubClient} deps.github
+ * @param {ReturnType<import('../../reconciler/run-reader.js').createRunReader>} deps.runReader
+ * @param {ReturnType<import('../../reconciler/commit-finder.js').createCommitFinder>} deps.commitFinder
+ * @param {ReturnType<import('../../github/workflow-dispatcher.js').createWorkflowDispatcher>} deps.dispatcher
+ * @param {import('../../events/events-publisher.js').EventsPublisher} deps.events
  * @param {{counter: Function}} deps.metrics
  * @param {() => number} [deps.now]
  * @param {{reconcileLookbackMs?: number}} [deps.settings]

@@ -1,4 +1,4 @@
-import { applyInputs } from '#/github/workflow-dispatcher.js'
+import { applyInputs } from '../../../../src/github/workflow-dispatcher.js'
 import { workflowRun } from '../../../fixtures/fakes/in-memory-github-client.js'
 import { createWorld } from '../../../fixtures/fakes/world.js'
 import {

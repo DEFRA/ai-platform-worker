@@ -1,5 +1,5 @@
-import { gitopsWorker } from '#/plugins/gitops-worker.js'
-import { createServer } from '#/server.js'
+import { gitopsWorker } from '../../../src/plugins/gitops-worker.js'
+import { createServer } from '../../../src/server.js'
 
 function fakeConsumer () {
   const state = { running: false }

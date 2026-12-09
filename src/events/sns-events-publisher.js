@@ -3,7 +3,7 @@ import { PublishCommand } from '@aws-sdk/client-sns'
 import {
   assertPublishableEvent,
   eventGroupId
-} from '#/events/events-publisher.js'
+} from './events-publisher.js'
 
 /**
  * Creates the SNS FIFO `EventsPublisher`. The worker owns the topic; CDP
@@ -17,7 +17,7 @@ import {
  * @param {object} deps
  * @param {import('@aws-sdk/client-sns').SNSClient} deps.client
  * @param {string} deps.topicArn
- * @returns {import('#/events/events-publisher.js').EventsPublisher}
+ * @returns {import('./events-publisher.js').EventsPublisher}
  */
 export function createSnsEventsPublisher ({ client, topicArn }) {
   return {

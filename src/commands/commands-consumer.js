@@ -1,11 +1,11 @@
 import { Consumer } from 'sqs-consumer'
 
+import { QUEUE_VISIBILITY_TIMEOUT_SECONDS } from '../config-gitops.js'
+import { validateCommand } from '../contracts/message-validators.js'
 import {
   CommandRefusedError,
   assertCommandTarget
-} from '#/commands/command-target.js'
-import { QUEUE_VISIBILITY_TIMEOUT_SECONDS } from '#/config-gitops.js'
-import { validateCommand } from '#/contracts/message-validators.js'
+} from './command-target.js'
 
 // The visibility timeout is above the handler timeout, which configuration
 // refuses to set at or above it, so a message is never redelivered while it is

@@ -1,4 +1,4 @@
-import { createRunReader } from '#/reconciler/run-reader.js'
+import { createRunReader } from '../../../src/reconciler/run-reader.js'
 import {
   createInMemoryGitHubClient,
   workflowRun

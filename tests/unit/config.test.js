@@ -1,4 +1,4 @@
-import { config } from '#/config.js'
+import { config } from '../../src/config.js'
 
 describe('#config', () => {
   test('the GitOps settings default as the plan lists them (section 5)', () => {
@@ -34,7 +34,7 @@ describe('#config', () => {
     vi.stubEnv('HANDLER_TIMEOUT_MS', '1000')
     vi.stubEnv('SQS_WAIT_TIME_SECONDS', '1')
 
-    const { config: fresh } = await import('#/config.js')
+    const { config: fresh } = await import('../../src/config.js')
 
     expect(fresh.get('gitops.commandsQueueUrl')).toBe(
       'http://floci/commands.fifo'
@@ -54,7 +54,7 @@ describe('#config', () => {
     vi.resetModules()
     vi.stubEnv('GITOPS_TENANTS_REPO', 'not-a-repository')
 
-    await expect(import('#/config.js')).rejects.toThrow(/tenantsRepo/)
+    await expect(import('../../src/config.js')).rejects.toThrow(/tenantsRepo/)
 
     vi.unstubAllEnvs()
   })
@@ -68,7 +68,7 @@ describe('#config', () => {
       vi.resetModules()
       vi.stubEnv('HANDLER_TIMEOUT_MS', value)
 
-      await expect(import('#/config.js')).rejects.toThrow(
+      await expect(import('../../src/config.js')).rejects.toThrow(
         /handlerTimeoutMs.*below the queue visibility timeout of 60000 ms/
       )
 
@@ -80,7 +80,7 @@ describe('#config', () => {
     vi.resetModules()
     vi.stubEnv('HANDLER_TIMEOUT_MS', '59999')
 
-    const { config: fresh } = await import('#/config.js')
+    const { config: fresh } = await import('../../src/config.js')
 
     expect(fresh.get('gitops.handlerTimeoutMs')).toBe(59999)
     expect(config.get('gitops.handlerTimeoutMs')).toBe(30000)
@@ -92,7 +92,7 @@ describe('#config', () => {
     vi.resetModules()
     vi.stubEnv('HANDLER_TIMEOUT_MS', 'soon')
 
-    await expect(import('#/config.js')).rejects.toThrow(/handlerTimeoutMs/)
+    await expect(import('../../src/config.js')).rejects.toThrow(/handlerTimeoutMs/)
 
     vi.unstubAllEnvs()
   })
@@ -101,7 +101,7 @@ describe('#config', () => {
     vi.resetModules()
     vi.stubEnv('NODE_ENV', 'production')
 
-    const { config: fresh } = await import('#/config.js')
+    const { config: fresh } = await import('../../src/config.js')
 
     expect(fresh.get('log.format')).toBe('ecs')
     expect(fresh.get('log.isEnabled')).toBe(true)

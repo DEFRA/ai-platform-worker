@@ -1,10 +1,10 @@
-import { retry } from '#/common/helpers/retry.js'
+import { retry } from '../common/helpers/retry.js'
 import {
   CommitLookupIncompleteError,
   MAIN,
   RunLookupIncompleteError
-} from '#/github/github-client.js'
-import { reportOfAttempt } from '#/github/run-report.js'
+} from './github-client.js'
+import { reportOfAttempt } from './run-report.js'
 
 const PER_PAGE = 100
 // A day of runs of one workflow, or of commits to one path, is well under
@@ -285,7 +285,7 @@ function createCommitMethods (transport) {
  * @param {object} deps
  * @param {(repository: string) => import('octokit').Octokit} deps.clientFor - a client down-scoped to the one repository
  * @param {object} [deps.retryOptions] - passed to `retry`
- * @returns {import('#/github/github-client.js').GitHubClient}
+ * @returns {import('./github-client.js').GitHubClient}
  */
 export function createOctokitGitHubClient ({ clientFor, retryOptions = {} }) {
   const transport = createTransport(clientFor, retryOptions)

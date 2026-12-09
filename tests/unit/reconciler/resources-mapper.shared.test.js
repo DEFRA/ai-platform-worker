@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 
-import { resourcesOf } from '#/reconciler/resources-mapper.js'
+import { resourcesOf } from '../../../src/reconciler/resources-mapper.js'
 
 // The cases the workflows repository tests its own copy of this mapping with
 // (`ai-platform-workflows` `src/resources.js`). Both repositories flatten the

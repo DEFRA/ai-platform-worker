@@ -1,8 +1,8 @@
 import { createAppAuth } from '@octokit/auth-app'
 import { Octokit } from 'octokit'
 
-import { config } from '#/config.js'
-import { APPLY_WORKFLOW, SUBMIT_WORKFLOW } from '#/github/github-client.js'
+import { config } from '../config.js'
+import { APPLY_WORKFLOW, SUBMIT_WORKFLOW } from './github-client.js'
 
 /**
  * GitHub's REST API version, pinned on every request so a change of GitHub's

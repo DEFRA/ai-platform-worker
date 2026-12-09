@@ -2,13 +2,13 @@ import { metrics } from '@defra/cdp-metrics'
 import { secureContext } from '@defra/hapi-secure-context'
 import Hapi from '@hapi/hapi'
 
-import { failAction } from '#/common/helpers/fail-action.js'
-import { config } from '#/config.js'
-import { gitopsWorker } from '#/plugins/gitops-worker.js'
-import { pulse } from '#/plugins/pulse.js'
-import { requestLogger } from '#/plugins/request-logger.js'
-import { requestTracing } from '#/plugins/request-tracing.js'
-import { router } from '#/plugins/router.js'
+import { failAction } from './common/helpers/fail-action.js'
+import { config } from './config.js'
+import { gitopsWorker } from './plugins/gitops-worker.js'
+import { pulse } from './plugins/pulse.js'
+import { requestLogger } from './plugins/request-logger.js'
+import { requestTracing } from './plugins/request-tracing.js'
+import { router } from './plugins/router.js'
 
 export async function createServer ({ worker = gitopsWorker } = {}) {
   const server = Hapi.server({

@@ -1,4 +1,4 @@
-import { createWorkerRuntime } from '#/worker-runtime.js'
+import { createWorkerRuntime } from '../worker-runtime.js'
 
 /**
  * Runs the GitOps worker inside the Hapi server (plan 7): the consumer

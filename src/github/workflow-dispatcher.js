@@ -1,4 +1,4 @@
-import { APPLY_WORKFLOW, SUBMIT_WORKFLOW } from '#/github/github-client.js'
+import { APPLY_WORKFLOW, SUBMIT_WORKFLOW } from './github-client.js'
 
 const CLOCK_SKEW_MS = 5000
 
@@ -68,8 +68,8 @@ export function createdFromOf ({ createdAt }) {
  * `github/workflow-dispatcher.js`). The one place that turns a command into a
  * workflow dispatch, and the one that times it.
  * @param {object} deps
- * @param {import('#/github/github-client.js').GitHubClient} deps.github
- * @param {ReturnType<import('#/reconciler/run-reader.js').createRunReader>} deps.runReader
+ * @param {import('./github-client.js').GitHubClient} deps.github
+ * @param {ReturnType<import('../reconciler/run-reader.js').createRunReader>} deps.runReader
  * @param {{millis: (name: string, value: number, dimensions?: object) => Promise<void>}} deps.metrics
  * @param {() => number} [deps.now]
  */

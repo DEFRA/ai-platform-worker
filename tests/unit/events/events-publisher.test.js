@@ -1,7 +1,7 @@
 import {
   assertPublishableEvent,
   eventGroupId
-} from '#/events/events-publisher.js'
+} from '../../../src/events/events-publisher.js'
 import { exampleEvent, SHA } from '../../fixtures/gitops-messages.js'
 
 describe('#events-publisher', () => {

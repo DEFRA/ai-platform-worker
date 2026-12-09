@@ -1,5 +1,5 @@
-import { createSnsClient } from '#/sns/sns-client.js'
-import { createSqsClient } from '#/sqs/sqs-client.js'
+import { createSnsClient } from '../../../src/sns/sns-client.js'
+import { createSqsClient } from '../../../src/sqs/sqs-client.js'
 
 describe.each([
   ['SQS', createSqsClient],

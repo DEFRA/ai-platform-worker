@@ -3,8 +3,8 @@ import {
   createWorkflowDispatcher,
   createdFromOf,
   submitInputs
-} from '#/github/workflow-dispatcher.js'
-import { createRunReader } from '#/reconciler/run-reader.js'
+} from '../../../src/github/workflow-dispatcher.js'
+import { createRunReader } from '../../../src/reconciler/run-reader.js'
 import { createFakeMetrics } from '../../fixtures/fakes/fake-metrics.js'
 import {
   createInMemoryGitHubClient,

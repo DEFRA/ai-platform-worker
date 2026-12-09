@@ -8,7 +8,7 @@
  * allows for clock skew. A run still going, or completed at or after that
  * time, can be. The comparison is exact: skew is allowed for only when looking
  * for a run created, not when ruling one out.
- * @param {import('#/github/github-client.js').WorkflowRun} run
+ * @param {import('../github/github-client.js').WorkflowRun} run
  * @param {string} submittedAt - ISO 8601
  * @returns {boolean}
  */

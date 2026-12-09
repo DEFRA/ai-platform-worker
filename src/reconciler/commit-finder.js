@@ -9,7 +9,7 @@ function operationIdsIn (message) {
 }
 
 /**
- * @param {{github: import('#/github/github-client.js').GitHubClient}} deps
+ * @param {{github: import('../github/github-client.js').GitHubClient}} deps
  */
 export function createCommitFinder ({ github }) {
   return {

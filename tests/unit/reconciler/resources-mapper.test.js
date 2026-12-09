@@ -1,4 +1,4 @@
-import { resourcesOf } from '#/reconciler/resources-mapper.js'
+import { resourcesOf } from '../../../src/reconciler/resources-mapper.js'
 
 const ARM =
   '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers'

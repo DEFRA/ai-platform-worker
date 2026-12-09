@@ -1,6 +1,6 @@
 import { PublishCommand } from '@aws-sdk/client-sns'
 
-import { createSnsEventsPublisher } from '#/events/sns-events-publisher.js'
+import { createSnsEventsPublisher } from '../../../src/events/sns-events-publisher.js'
 import { describeEventsPublisherContract } from '../../fixtures/contracts/events-publisher-contract.js'
 import { createInMemoryEventsPublisher } from '../../fixtures/fakes/in-memory-events-publisher.js'
 import {

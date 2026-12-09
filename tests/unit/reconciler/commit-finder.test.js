@@ -1,4 +1,4 @@
-import { createCommitFinder } from '#/reconciler/commit-finder.js'
+import { createCommitFinder } from '../../../src/reconciler/commit-finder.js'
 import {
   createInMemoryGitHubClient,
   mainCommit

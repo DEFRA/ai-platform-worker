@@ -1,7 +1,7 @@
 import {
   CommandRefusedError,
   assertCommandTarget
-} from '#/commands/command-target.js'
+} from '../../../src/commands/command-target.js'
 import {
   DEPLOYMENTS_REPO,
   TENANTS_REPO,

@@ -1,4 +1,4 @@
-import { retry, isTransientError } from '#/common/helpers/retry.js'
+import { retry, isTransientError } from '../../../../src/common/helpers/retry.js'
 
 const transient = () => Object.assign(new Error('boom'), { status: 502 })
 
