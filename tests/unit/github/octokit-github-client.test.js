@@ -207,7 +207,7 @@ const PARAMS = {
   createdFrom: '2026-10-26T12:00:00Z'
 }
 
-describe('#octokit-github-client', () => {
+describe('the Octokit GitHub client', () => {
   test('dispatches on main and asks GitHub for the run details', async () => {
     const { client, requests } = clientOver({
       'POST /repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches':

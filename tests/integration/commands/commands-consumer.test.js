@@ -53,7 +53,7 @@ function setup ({ handlers, handlerTimeoutMs = 30000 } = {}) {
 
 const message = (body) => ({ MessageId: 'm-1', Body: JSON.stringify(body) })
 
-describe('#commands-consumer message handler', () => {
+describe('the commands consumer message handler', () => {
   test('runs the handler for the command type with a signal and a logger bound to its IDs', async () => {
     const { handleMessage, handlers, logger } = setup()
     const command = exampleCommand()
@@ -214,7 +214,7 @@ describe('#commands-consumer message handler', () => {
   })
 })
 
-describe('#commands-consumer (the real sqs-consumer over an in-memory FIFO queue)', () => {
+describe('the commands consumer over an in-memory FIFO queue', () => {
   let consumer
   let queue
 
@@ -329,7 +329,7 @@ describe('#commands-consumer (the real sqs-consumer over an in-memory FIFO queue
   })
 })
 
-describe('#commands-consumer options and events', () => {
+describe('the commands consumer options and events', () => {
   function fakeLibrary () {
     const emitter = new EventEmitter()
     const created = []

@@ -1,6 +1,6 @@
 import { config } from '../../src/config.js'
 
-describe('#config', () => {
+describe('the worker configuration', () => {
   test('the GitOps settings default as the plan lists them (section 5)', () => {
     expect(config.get('gitops')).toEqual({
       commandsQueueUrl: null,

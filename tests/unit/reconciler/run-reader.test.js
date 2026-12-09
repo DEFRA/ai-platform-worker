@@ -18,7 +18,7 @@ function setup () {
   return { github, reader: createRunReader({ github }) }
 }
 
-describe('#run-reader', () => {
+describe('reading workflow runs', () => {
   describe('findSubmitRuns', () => {
     test('keeps the submit runs whose name carries the operation ID, newest first', async () => {
       const { github, reader } = setup()

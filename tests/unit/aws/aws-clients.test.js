@@ -4,7 +4,7 @@ import { createSqsClient } from '../../../src/sqs/sqs-client.js'
 describe.each([
   ['SQS', createSqsClient],
   ['SNS', createSnsClient]
-])('#%s client', (_service, createClient) => {
+])('the %s client', (_service, createClient) => {
   test('uses static local credentials when an endpoint is given', async () => {
     const client = createClient({
       endpoint: 'http://floci:4566',

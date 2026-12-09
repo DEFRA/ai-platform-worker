@@ -18,7 +18,7 @@ function seedApplyRunOf (world, command) {
   ])
 }
 
-describe('#apply handler', () => {
+describe('the apply handler', () => {
   describe('AC3: a duplicate command creates no second dispatch', () => {
     test('dispatches apply.yml for the environment, naming the command in the reason', async () => {
       const world = createWorld()

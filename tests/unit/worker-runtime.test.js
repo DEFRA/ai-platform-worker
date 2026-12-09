@@ -55,7 +55,7 @@ function build (settings = SETTINGS) {
   }
 }
 
-describe('#worker-runtime', () => {
+describe('the worker runtime', () => {
   test('returns the commands consumer', () => {
     const { runtime, consumer } = build()
 

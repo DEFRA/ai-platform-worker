@@ -22,7 +22,7 @@ import {
   exampleReconcile
 } from '../../fixtures/gitops-messages.js'
 
-describe('#workflow-dispatcher', () => {
+describe('dispatching workflows', () => {
   describe('submitInputs', () => {
     test('maps a team file write to the submit.yml inputs, with its revision and no base', () => {
       const command = exampleCommand()

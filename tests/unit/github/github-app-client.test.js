@@ -46,7 +46,7 @@ function setup ({ onRateLimit, routes = {} } = {}) {
   return { client, github, tokens, createAuth }
 }
 
-describe('#github-app-client', () => {
+describe('the GitHub App client', () => {
   describe('scope', () => {
     test('needs explicit repositories and permissions', () => {
       const deps = { credentials: CREDENTIALS }

@@ -3,7 +3,7 @@ import { EventEmitter } from 'node:events'
 import { exitOnUnhandledRejection } from '../../../../src/common/helpers/exit-on-unhandled-rejection.js'
 import { createFakeLogger } from '../../../fixtures/fakes/fake-logger.js'
 
-describe('#exitOnUnhandledRejection', () => {
+describe('exiting on an unhandled rejection', () => {
   test('logs the failure and exits non-zero on an unhandled rejection', () => {
     const target = new EventEmitter()
     const logger = { ...createFakeLogger(), fatal: vi.fn() }

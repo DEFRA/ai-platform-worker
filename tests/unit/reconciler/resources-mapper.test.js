@@ -27,7 +27,7 @@ const OUTPUTS = {
   }
 }
 
-describe('#resources-mapper', () => {
+describe('mapping a team output to resources', () => {
   test('flattens a team output into the typed resources the backend reads', () => {
     const report = { outputs: { teams: { value: { alpha: OUTPUTS } } } }
 

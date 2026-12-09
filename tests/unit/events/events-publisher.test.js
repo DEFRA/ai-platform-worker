@@ -4,7 +4,7 @@ import {
 } from '../../../src/events/events-publisher.js'
 import { exampleEvent, SHA } from '../../fixtures/gitops-messages.js'
 
-describe('#events-publisher', () => {
+describe('publishable events and their message groups', () => {
   describe('assertPublishableEvent', () => {
     test('accepts a valid event', () => {
       expect(() =>

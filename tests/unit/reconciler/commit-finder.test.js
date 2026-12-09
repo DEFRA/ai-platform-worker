@@ -29,7 +29,7 @@ const find = (finder, extra = {}) =>
     ...extra
   })
 
-describe('#commit-finder', () => {
+describe('finding the commit of an operation', () => {
   test('finds the commit on main whose Operation-Id trailer names the operation', async () => {
     const { finder } = setup([
       mainCommit({

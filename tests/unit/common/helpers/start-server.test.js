@@ -1,6 +1,6 @@
 import hapi from '@hapi/hapi'
 
-describe('#startServer', () => {
+describe('starting the server', () => {
   let createServerSpy
   let hapiServerSpy
   let startServerImport
@@ -29,8 +29,8 @@ describe('#startServer', () => {
     vi.resetAllMocks()
   })
 
-  describe('When server starts', () => {
-    test('Should start up server as expected', async () => {
+  describe('when the server starts', () => {
+    test('creates the server and starts it with the given plugins', async () => {
       const server = await startServerImport.startServer({ worker })
 
       expect(createServerSpy).toHaveBeenCalledWith({ worker })
@@ -40,8 +40,8 @@ describe('#startServer', () => {
     })
   })
 
-  describe('When server start fails', () => {
-    test('Should log failed startup message', async () => {
+  describe('when the server fails to start', () => {
+    test('rejects with the startup error', async () => {
       createServerSpy.mockRejectedValue(new Error('Server failed to start'))
 
       await expect(startServerImport.startServer()).rejects.toThrow(

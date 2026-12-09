@@ -35,7 +35,7 @@ function expectValid (event) {
   expect(validateEvent(event)).toEqual({ valid: true, errors: [] })
 }
 
-describe('#status-mapper', () => {
+describe('mapping run state to events', () => {
   describe('runPhase', () => {
     test.each([
       [{ status: 'queued', conclusion: null }, 'active'],

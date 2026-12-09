@@ -21,7 +21,7 @@ const COMMAND = exampleCommand({ createdAt: '2026-10-26T12:00:00Z' })
 const SUBMIT_RUN_NAME =
   'submit write environments/infradev/alpha.json (op-7f3c9a1e)'
 
-describe('#submit handler', () => {
+describe('the submit handler', () => {
   describe('AC3: a duplicate command creates no second dispatch', () => {
     test('dispatches submit.yml once for a new command', async () => {
       const world = createWorld()

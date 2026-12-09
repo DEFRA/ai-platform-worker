@@ -11,7 +11,7 @@ import {
 
 const ALLOWED = new Set([TENANTS_REPO, DEPLOYMENTS_REPO])
 
-describe('#command-target', () => {
+describe('checking the target of a command', () => {
   test('accepts a command for either state repository under its environment', () => {
     expect(() => assertCommandTarget(exampleCommand(), ALLOWED)).not.toThrow()
     expect(() =>

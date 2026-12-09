@@ -15,7 +15,7 @@ describeGitHubClientContract('in-memory fake', () => {
   }
 })
 
-describe('#in-memory GitHub client', () => {
+describe('the in-memory GitHub client', () => {
   test('records every call and can fail the next one of a kind', async () => {
     const client = createInMemoryGitHubClient()
     const error = new Error('down')

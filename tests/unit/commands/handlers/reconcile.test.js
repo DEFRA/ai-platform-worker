@@ -69,7 +69,7 @@ function context (world) {
   return { logger: world.logger }
 }
 
-describe('#reconcile handler', () => {
+describe('the reconcile handler', () => {
   describe('AC9: a `requested` operation is reconciled once by the plan 5 table', () => {
     test('a submit run queued or running: publishes requested with the run', async () => {
       const world = createWorld()

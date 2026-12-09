@@ -32,7 +32,7 @@ const UPSTREAM = {
   'event.schema.json': '{"title":"event"}\n'
 }
 
-describe('#contracts-sync', () => {
+describe('syncing and checking the vendored contracts', () => {
   let dir
 
   beforeEach(async () => {

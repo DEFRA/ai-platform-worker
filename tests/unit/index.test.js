@@ -6,7 +6,7 @@ vi.mock('../../src/common/helpers/exit-on-unhandled-rejection.js', () => ({
 }))
 vi.mock('../../src/common/helpers/start-server.js', () => ({ startServer }))
 
-describe('#index', () => {
+describe('starting the worker', () => {
   test('exits on an unhandled rejection and starts the server', async () => {
     await import('../../src/index.js')
 

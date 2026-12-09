@@ -1,7 +1,7 @@
 import { failAction } from '../../../../src/common/helpers/fail-action.js'
 
-describe('#fail-action', () => {
-  test('Should throw expected error', () => {
+describe('failing a Hapi action', () => {
+  test('throws the error it is given', () => {
     const mockRequest = {}
     const mockToolkit = {}
     const mockError = Error('Something terrible has happened!')

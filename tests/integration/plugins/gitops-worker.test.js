@@ -27,7 +27,7 @@ async function serverWith (consumer) {
   return { server, createRuntime }
 }
 
-describe('#gitops-worker plugin', () => {
+describe('the GitOps worker plugin', () => {
   test('builds the runtime from the server logger and metrics, and does not start it yet', async () => {
     const consumer = fakeConsumer()
     const { server, createRuntime } = await serverWith(consumer)

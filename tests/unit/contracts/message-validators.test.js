@@ -9,7 +9,7 @@ import {
   exampleReconcile
 } from '../../fixtures/gitops-messages.js'
 
-describe('#message-validators', () => {
+describe('validating messages against the contracts', () => {
   describe('commands', () => {
     test('accepts a submit, a reconcile from each state and an apply', () => {
       expect(validateCommand(exampleCommand())).toEqual({

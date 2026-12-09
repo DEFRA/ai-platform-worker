@@ -14,7 +14,7 @@ const SHARED_CASES = JSON.parse(
   )
 )
 
-describe('#resources-mapper against the fixture shared with the workflows', () => {
+describe('mapping resources against the fixture shared with the workflows', () => {
   test.each(SHARED_CASES.map((entry) => [entry.name, entry]))(
     'R3-F3: %s',
     (_name, { report, team, expected }) => {

@@ -2,7 +2,7 @@ import { retry, isTransientError } from '../../../../src/common/helpers/retry.js
 
 const transient = () => Object.assign(new Error('boom'), { status: 502 })
 
-describe('#retry', () => {
+describe('retrying an operation', () => {
   test('returns the result of the first attempt without waiting', async () => {
     const sleep = vi.fn()
     const operation = vi.fn().mockResolvedValue('done')
@@ -103,7 +103,7 @@ describe('#retry', () => {
   })
 })
 
-describe('#isTransientError', () => {
+describe('telling a transient error from a permanent one', () => {
   test.each([
     ['a 500', { status: 500 }, true],
     ['a 503', { status: 503 }, true],
