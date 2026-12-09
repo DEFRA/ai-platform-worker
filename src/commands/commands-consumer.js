@@ -63,7 +63,7 @@ function bindingsOf (command) {
  * @param {{counter: Function}} deps.metrics
  * @returns {(message: {Body?: string, MessageId?: string}) => Promise<void>}
  */
-export function createMessageHandler ({
+function createMessageHandler ({
   handlers,
   allowedRepositories,
   handlerTimeoutMs,
@@ -138,7 +138,7 @@ export function createMessageHandler ({
  * @param {typeof Consumer.create} [deps.createConsumer]
  * @returns {{start: () => void, stop: () => Promise<void>, isRunning: boolean}}
  */
-export function createCommandsConsumer ({
+function createCommandsConsumer ({
   queueUrl,
   sqs,
   handling,
@@ -199,4 +199,9 @@ export function createCommandsConsumer ({
       return consumer.status.isRunning
     }
   }
+}
+
+export {
+  createMessageHandler,
+  createCommandsConsumer
 }

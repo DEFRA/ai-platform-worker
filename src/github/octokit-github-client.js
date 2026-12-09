@@ -287,11 +287,15 @@ function createCommitMethods (transport) {
  * @param {object} [deps.retryOptions] - passed to `retry`
  * @returns {import('./github-client.js').GitHubClient}
  */
-export function createOctokitGitHubClient ({ clientFor, retryOptions = {} }) {
+function createOctokitGitHubClient ({ clientFor, retryOptions = {} }) {
   const transport = createTransport(clientFor, retryOptions)
 
   return {
     ...createRunMethods(transport),
     ...createCommitMethods(transport)
   }
+}
+
+export {
+  createOctokitGitHubClient
 }

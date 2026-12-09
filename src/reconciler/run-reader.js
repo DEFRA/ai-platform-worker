@@ -135,7 +135,7 @@ async function findAppliesContaining (github, params) {
  * apply is this command's, which applies contain a commit.
  * @param {{github: import('../github/github-client.js').GitHubClient}} deps
  */
-export function createRunReader ({ github }) {
+function createRunReader ({ github }) {
   return {
     /**
      * The submit runs of an operation created from the time, newest first.
@@ -165,4 +165,8 @@ export function createRunReader ({ github }) {
      */
     findAppliesContaining: (params) => findAppliesContaining(github, params)
   }
+}
+
+export {
+  createRunReader
 }

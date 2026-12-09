@@ -30,7 +30,7 @@ const MAX_MESSAGE = 1000
  * @param {import('../github/github-client.js').WorkflowRun} run
  * @returns {'active'|'succeeded'|'failed'|'unusable'}
  */
-export function runPhase (run) {
+function runPhase (run) {
   if (run.status !== 'completed') {
     return 'active'
   }
@@ -50,7 +50,7 @@ export function runPhase (run) {
  * @param {string} operationId
  * @returns {'unlisted'|'deployed'|'paused'|'unusable'|'failed'}
  */
-export function applyVerdict (report, operationId) {
+function applyVerdict (report, operationId) {
   const listed = (report?.operations ?? []).some((commit) =>
     commit.operationIds?.includes(operationId)
   )
@@ -100,7 +100,7 @@ function baseEvent (command, status, run, now) {
  * `requested`: the submit run exists and is queued or running.
  * @param {{command: object, run: object, now: Date}} facts
  */
-export function requestedEvent ({ command, run, now }) {
+function requestedEvent ({ command, run, now }) {
   return baseEvent(command, 'requested', run, now)
 }
 
@@ -109,7 +109,7 @@ export function requestedEvent ({ command, run, now }) {
  * the submit run that made it.
  * @param {{command: object, run: object, commit: {sha: string, committedAt: string}, now: Date}} facts
  */
-export function committedEvent ({ command, run, commit, now }) {
+function committedEvent ({ command, run, commit, now }) {
   return {
     ...baseEvent(command, 'committed', run, now),
     commitSha: commit.sha,
@@ -121,7 +121,7 @@ export function committedEvent ({ command, run, commit, now }) {
  * `deploying`: an apply run containing the commit is queued or running.
  * @param {{command: object, run: object, commit: {sha: string, committedAt: string}, now: Date}} facts
  */
-export function deployingEvent ({ command, run, commit, now }) {
+function deployingEvent ({ command, run, commit, now }) {
   return {
     ...baseEvent(command, 'deploying', run, now),
     commitSha: commit.sha,
@@ -134,7 +134,7 @@ export function deployingEvent ({ command, run, commit, now }) {
  * `success`. `appliedSha` is the report's, else the run's own head.
  * @param {{command: object, run: object, commit: {sha: string, committedAt: string}, report: object, now: Date}} facts
  */
-export function deployedEvent ({ command, run, commit, report, now }) {
+function deployedEvent ({ command, run, commit, report, now }) {
   return {
     ...baseEvent(command, 'deployed', run, now),
     commitSha: commit.sha,
@@ -151,7 +151,7 @@ export function deployedEvent ({ command, run, commit, report, now }) {
  * and says the failure was not unattributed, as the workflows decide.
  * @param {{command: object, run: object, commit: {sha: string, committedAt: string}, report: object, now: Date}} facts
  */
-export function deployFailedEvent ({ command, run, commit, report, now }) {
+function deployFailedEvent ({ command, run, commit, report, now }) {
   const paused = report.outcome === PAUSED_OUTCOME
   const failingTeams = paused ? [] : (report.failingTeams ?? [])
 
@@ -180,7 +180,7 @@ export function deployFailedEvent ({ command, run, commit, report, now }) {
 
 // The reason a submit run recorded with its own `checks-failed` event, if the
 // run report kept one for this operation.
-export function recordedFailureOf (report, operationId) {
+function recordedFailureOf (report, operationId) {
   return (report?.events ?? []).find(
     (event) =>
       event.operationId === operationId && event.status === 'checks-failed'
@@ -194,7 +194,7 @@ export function recordedFailureOf (report, operationId) {
  * one, a plain non-retryable failure that names the conclusion.
  * @param {{command: object, run: object, report: object|null, now: Date}} facts
  */
-export function checksFailedEvent ({ command, run, report, now }) {
+function checksFailedEvent ({ command, run, report, now }) {
   const recorded = recordedFailureOf(report, command.operationId)
 
   return {
@@ -211,4 +211,16 @@ export function checksFailedEvent ({ command, run, report, now }) {
           retryable: false
         }
   }
+}
+
+export {
+  runPhase,
+  applyVerdict,
+  requestedEvent,
+  committedEvent,
+  deployingEvent,
+  deployedEvent,
+  deployFailedEvent,
+  recordedFailureOf,
+  checksFailedEvent
 }

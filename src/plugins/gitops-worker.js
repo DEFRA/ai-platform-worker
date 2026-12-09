@@ -6,7 +6,7 @@ import { createWorkerRuntime } from '../worker-runtime.js'
  * runs on SIGTERM), waiting up to `GITOPS_SHUTDOWN_WAIT_MS` for the command in
  * flight. The server holds only `/health`, which reports the consumer.
  */
-export const gitopsWorker = {
+const gitopsWorker = {
   plugin: {
     name: 'gitops-worker',
     register (server, options = {}) {
@@ -27,4 +27,8 @@ export const gitopsWorker = {
       })
     }
   }
+}
+
+export {
+  gitopsWorker
 }

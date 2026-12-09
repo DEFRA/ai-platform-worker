@@ -103,7 +103,7 @@ async function reconcileRuns (deps, { command, runs, commit, signal }) {
  * @param {object} deps
  * @returns {(command: object, context: {signal?: AbortSignal, logger?: import('pino').Logger}) => Promise<string>}
  */
-export function createAppliedReconciler (deps) {
+function createAppliedReconciler (deps) {
   const { runReader, commitFinder, now, settings } = deps
 
   return async function reconcileApplied (command, { signal, logger }) {
@@ -138,4 +138,8 @@ export function createAppliedReconciler (deps) {
 
     return outcome ?? freshApply(deps, command, signal, 'dispatched')
   }
+}
+
+export {
+  createAppliedReconciler
 }

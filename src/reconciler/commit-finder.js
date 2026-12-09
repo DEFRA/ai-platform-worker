@@ -11,7 +11,7 @@ function operationIdsIn (message) {
 /**
  * @param {{github: import('../github/github-client.js').GitHubClient}} deps
  */
-export function createCommitFinder ({ github }) {
+function createCommitFinder ({ github }) {
   return {
     /**
      * The newest commit on main that touched `path` since `since` and names
@@ -34,4 +34,8 @@ export function createCommitFinder ({ github }) {
       return found ? { sha: found.sha, committedAt: found.committedAt } : null
     }
   }
+}
+
+export {
+  createCommitFinder
 }

@@ -14,7 +14,7 @@ const FIRST_ATTEMPT = 1
  * @param {number} runAttempt - the attempt of the run being read
  * @returns {object|null} the report, or null when it is not the attempt's
  */
-export function reportOfAttempt (report, runAttempt) {
+function reportOfAttempt (report, runAttempt) {
   if (!report) {
     return null
   }
@@ -29,4 +29,8 @@ export function reportOfAttempt (report, runAttempt) {
       : attempts.every((attempt) => attempt === runAttempt)
 
   return belongs ? report : null
+}
+
+export {
+  reportOfAttempt
 }

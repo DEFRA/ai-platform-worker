@@ -9,7 +9,7 @@ import { APPLY_WORKFLOW, SUBMIT_WORKFLOW } from './github-client.js'
  * default can never alter a response shape; in this version the workflow
  * dispatch endpoint returns the run it created.
  */
-export const GITHUB_API_VERSION = '2026-03-10'
+const GITHUB_API_VERSION = '2026-03-10'
 
 /**
  * The only GitHub App permissions the worker may ever request (plan 6.3):
@@ -17,7 +17,7 @@ export const GITHUB_API_VERSION = '2026-03-10'
  * `contents: read` for commits, `metadata: read`. Any other permission, or a
  * higher level, is refused.
  */
-export const WORKER_PERMISSIONS = Object.freeze({
+const WORKER_PERMISSIONS = Object.freeze({
   actions: 'write',
   contents: 'read',
   metadata: 'read'
@@ -65,7 +65,7 @@ function assertScope (repositoryNames, permissions) {
  * @param {string | null} base64PrivateKey
  * @returns {string | null}
  */
-export function toPemPrivateKey (base64PrivateKey) {
+function toPemPrivateKey (base64PrivateKey) {
   return base64PrivateKey
     ? Buffer.from(base64PrivateKey, 'base64').toString('utf8')
     : null
@@ -75,7 +75,7 @@ export function toPemPrivateKey (base64PrivateKey) {
  * The App credentials from configuration.
  * @returns {{appId: string|null, installationId: string|null, privateKey: string|null}}
  */
-export function credentialsFromConfig () {
+function credentialsFromConfig () {
   return {
     appId: config.get('github.appId'),
     installationId: config.get('github.installationId'),
@@ -182,7 +182,7 @@ function reportRateLimit (octokit, onRateLimit) {
  * @param {(remaining: number) => void} [deps.onRateLimit]
  * @returns {Octokit}
  */
-export function createGithubAppClient (
+function createGithubAppClient (
   { repositoryNames, permissions = WORKER_PERMISSIONS } = {},
   {
     credentials = credentialsFromConfig(),
@@ -245,4 +245,12 @@ export function createGithubAppClient (
   }
 
   return refuseUnlistedWrites(octokit)
+}
+
+export {
+  GITHUB_API_VERSION,
+  WORKER_PERMISSIONS,
+  toPemPrivateKey,
+  credentialsFromConfig,
+  createGithubAppClient
 }

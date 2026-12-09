@@ -30,7 +30,7 @@ The worker never decides, commits or watches runs on a timer. The backend owns t
 ## Conventions
 
 - **JSDoc**: every exported function has JSDoc.
-- **ES modules, named exports, function declarations**; relative imports with the `.js` extension, no path aliases.
+- **ES modules, named exports, function declarations**; one `export { ... }` list at the bottom of each file, no inline `export` and no default exports; relative imports with the `.js` extension, no path aliases.
 - **Pure where possible**: `status-mapper.js` and `resources-mapper.js` do no I/O and are tested on their own.
 - **Contracts have one source**: `ai-platform-infra/schemas/messages/`, vendored byte for byte. Never edit a schema here. See [message-contracts.instructions.md](instructions/message-contracts.instructions.md).
 - **Sensitive data**: log IDs only (`commandId`, `operationId`, `type`, state, outcome, run ID); never a team file `document`, a requester (`requestedBy`), a token, a private key or a message body. The logger redacts those paths as a second line of defence.

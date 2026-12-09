@@ -17,7 +17,7 @@ const formatters = {
   'pino-pretty': { transport: { target: 'pino-pretty' } }
 }
 
-export const loggerOptions = {
+const loggerOptions = {
   enabled: logConfig.isEnabled,
   ignorePaths: ['/health'],
   redact: {
@@ -35,4 +35,8 @@ export const loggerOptions = {
     }
     return mixinValues
   }
+}
+
+export {
+  loggerOptions
 }

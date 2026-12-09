@@ -34,7 +34,7 @@ function requireMessaging ({ commandsQueueUrl, eventsTopicArn }) {
  * @param {object} [overrides] - the parts to replace, for a test
  * @returns {ReturnType<typeof createCommandsConsumer>}
  */
-export function createWorkerRuntime (
+function createWorkerRuntime (
   { logger, metrics },
   {
     settings = config.get('gitops'),
@@ -108,4 +108,8 @@ export function createWorkerRuntime (
     },
     logger
   })
+}
+
+export {
+  createWorkerRuntime
 }

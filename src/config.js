@@ -31,7 +31,7 @@ const sensitiveLogPaths = [
   '*.privateKey'
 ]
 
-export const config = convict({
+const config = convict({
   serviceVersion: {
     doc: 'The service version, this variable is injected into your docker container in CDP environments',
     format: String,
@@ -121,3 +121,7 @@ export const config = convict({
 })
 
 config.validate({ allowed: 'strict' })
+
+export {
+  config
+}

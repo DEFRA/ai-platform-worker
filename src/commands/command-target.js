@@ -4,7 +4,7 @@
  * reaches the dead-letter queue, where the alarm and the runbook (plan 13)
  * deal with it.
  */
-export class CommandRefusedError extends Error {
+class CommandRefusedError extends Error {
   /**
    * @param {string} code - a stable code
    * @param {string} message - never includes the command's document or requester
@@ -23,7 +23,7 @@ export class CommandRefusedError extends Error {
  * @param {{repository: string, environment: string, path: string|null}} command
  * @param {Set<string>} allowedRepositories - `owner/name`
  */
-export function assertCommandTarget (command, allowedRepositories) {
+function assertCommandTarget (command, allowedRepositories) {
   if (!allowedRepositories.has(command.repository)) {
     throw new CommandRefusedError(
       'repository-refused',
@@ -40,4 +40,9 @@ export function assertCommandTarget (command, allowedRepositories) {
       `${command.path} is not under environments/${command.environment}/`
     )
   }
+}
+
+export {
+  CommandRefusedError,
+  assertCommandTarget
 }

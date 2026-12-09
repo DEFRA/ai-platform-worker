@@ -10,7 +10,7 @@ import { requestLogger } from './plugins/request-logger.js'
 import { requestTracing } from './plugins/request-tracing.js'
 import { router } from './plugins/router.js'
 
-export async function createServer ({ worker = gitopsWorker } = {}) {
+async function createServer ({ worker = gitopsWorker } = {}) {
   const server = Hapi.server({
     host: config.get('host'),
     port: config.get('port'),
@@ -55,4 +55,8 @@ export async function createServer ({ worker = gitopsWorker } = {}) {
   ])
 
   return server
+}
+
+export {
+  createServer
 }

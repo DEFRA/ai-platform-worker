@@ -17,7 +17,7 @@ const SERVER_ERROR = 500
  * @param {Error & {status?: number, code?: string, cause?: {code?: string}}} error
  * @returns {boolean}
  */
-export function isTransientError (error) {
+function isTransientError (error) {
   if (error.name === 'AbortError' || error.name === 'TimeoutError') {
     return false
   }
@@ -52,7 +52,7 @@ function sleepUnlessAborted (ms, signal) {
  * @param {(ms: number, signal?: AbortSignal) => Promise<void>} [options.sleep]
  * @returns {Promise<T>}
  */
-export async function retry (
+async function retry (
   operation,
   {
     retries = 2,
@@ -79,4 +79,9 @@ export async function retry (
   }
 
   return attempt(0)
+}
+
+export {
+  isTransientError,
+  retry
 }

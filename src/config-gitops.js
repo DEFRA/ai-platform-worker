@@ -3,7 +3,7 @@
  * receives (CDP's queue default too). While a handler runs, the message must
  * stay hidden from other workers, so the handler timeout stays below it.
  */
-export const QUEUE_VISIBILITY_TIMEOUT_SECONDS = 60
+const QUEUE_VISIBILITY_TIMEOUT_SECONDS = 60
 
 const MS_PER_SECOND = 1000
 const VISIBILITY_TIMEOUT_MS = QUEUE_VISIBILITY_TIMEOUT_SECONDS * MS_PER_SECOND
@@ -12,7 +12,7 @@ const VISIBILITY_TIMEOUT_MS = QUEUE_VISIBILITY_TIMEOUT_SECONDS * MS_PER_SECOND
  * A convict format: whole milliseconds, below the queue visibility timeout, so
  * a command still being handled can never reach another worker.
  */
-export const handlerTimeoutFormat = {
+const handlerTimeoutFormat = {
   name: 'handler-timeout-ms',
   coerce: Number,
   validate (value) {
@@ -33,7 +33,7 @@ export const handlerTimeoutFormat = {
  * state repositories the worker may act on, and the handler and shutdown
  * timing. It lives apart from `config.js` to keep that file short.
  */
-export const gitopsConfigSchema = {
+const gitopsConfigSchema = {
   commandsQueueUrl: {
     doc: 'URL of the worker-owned commands queue (aip_gitops_commands_worker.fifo), subscribed to the backend-owned commands topic; the worker consumes commands from it; required to run',
     format: String,
@@ -98,4 +98,10 @@ export const gitopsConfigSchema = {
     default: 20000,
     env: 'GITOPS_SHUTDOWN_WAIT_MS'
   }
+}
+
+export {
+  QUEUE_VISIBILITY_TIMEOUT_SECONDS,
+  handlerTimeoutFormat,
+  gitopsConfigSchema
 }

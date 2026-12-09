@@ -115,7 +115,7 @@ function runsOfSubmission (runs, { submittedAt }) {
  * @param {object} deps
  * @returns {(command: object, context: {signal?: AbortSignal, logger?: import('pino').Logger}) => Promise<string>}
  */
-export function createRequestedReconciler (deps) {
+function createRequestedReconciler (deps) {
   const { runReader, commitFinder, dispatcher, now, settings } = deps
 
   return async function reconcileRequested (command, { signal, logger }) {
@@ -147,4 +147,8 @@ export function createRequestedReconciler (deps) {
 
     return 'dispatched'
   }
+}
+
+export {
+  createRequestedReconciler
 }

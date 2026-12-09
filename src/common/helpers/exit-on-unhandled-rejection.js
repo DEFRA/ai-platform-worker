@@ -10,7 +10,7 @@ import { createLogger } from './logging/logger.js'
  * @param {(code: number) => void} [deps.exit]
  * @param {Pick<NodeJS.Process, 'on'>} [deps.target]
  */
-export function exitOnUnhandledRejection ({
+function exitOnUnhandledRejection ({
   logger = createLogger(),
   exit = (code) => process.exit(code),
   target = process
@@ -19,4 +19,8 @@ export function exitOnUnhandledRejection ({
     logger.fatal({ message: error?.message }, 'Unhandled rejection, exiting')
     exit(1)
   })
+}
+
+export {
+  exitOnUnhandledRejection
 }

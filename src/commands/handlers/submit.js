@@ -15,7 +15,7 @@ import { canBeRunSubmittedAt } from '../../reconciler/run-timing.js'
  * @param {ReturnType<import('../../github/workflow-dispatcher.js').createWorkflowDispatcher>} deps.dispatcher
  * @returns {(command: object, context: {signal?: AbortSignal, logger?: import('pino').Logger}) => Promise<'dispatched'|'duplicate'>}
  */
-export function createSubmitHandler ({ runReader, dispatcher }) {
+function createSubmitHandler ({ runReader, dispatcher }) {
   return async function handleSubmit (command, { signal, logger }) {
     const runs = await runReader.findSubmitRuns({
       repository: command.repository,
@@ -40,4 +40,8 @@ export function createSubmitHandler ({ runReader, dispatcher }) {
 
     return 'dispatched'
   }
+}
+
+export {
+  createSubmitHandler
 }

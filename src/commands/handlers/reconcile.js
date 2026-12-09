@@ -4,7 +4,7 @@ import { createRequestedReconciler } from './reconcile-requested.js'
 // A reconcile reads GitHub from this far back. An operation is reconciled
 // ten minutes after it enters a state, but an engineer can ask again for an
 // older one; operation IDs are unique, so the window only bounds the lookup.
-export const DEFAULT_RECONCILE_LOOKBACK_MS = 24 * 60 * 60 * 1000
+const DEFAULT_RECONCILE_LOOKBACK_MS = 24 * 60 * 60 * 1000
 
 const NOTHING_TO_RECONCILE = 'nothing-to-reconcile'
 const APPLIED_STATES = new Set(['committed', 'deploying'])
@@ -27,7 +27,7 @@ const APPLIED_STATES = new Set(['committed', 'deploying'])
  * @param {{reconcileLookbackMs?: number}} [deps.settings]
  * @returns {(command: object, context: {signal?: AbortSignal, logger?: import('pino').Logger}) => Promise<string>}
  */
-export function createReconcileHandler ({
+function createReconcileHandler ({
   metrics,
   now = Date.now,
   settings = {},
@@ -63,4 +63,9 @@ export function createReconcileHandler ({
 
     return outcome
   }
+}
+
+export {
+  DEFAULT_RECONCILE_LOOKBACK_MS,
+  createReconcileHandler
 }

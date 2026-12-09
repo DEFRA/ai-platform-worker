@@ -1,7 +1,7 @@
 const HTTP_OK = 200
 const HTTP_SERVICE_UNAVAILABLE = 503
 
-export const health = {
+const health = {
   method: 'GET',
   path: '/health',
   // 200 while the commands consumer runs; 503 once it has stopped, so the
@@ -13,4 +13,8 @@ export const health = {
       .response({ message: running ? 'success' : 'consumer stopped' })
       .code(running ? HTTP_OK : HTTP_SERVICE_UNAVAILABLE)
   }
+}
+
+export {
+  health
 }

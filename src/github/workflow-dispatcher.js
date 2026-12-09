@@ -21,7 +21,7 @@ function isPin ({ team }) {
  * @param {object} command
  * @returns {Record<string, string>}
  */
-export function submitInputs (command) {
+function submitInputs (command) {
   const pin = isPin(command)
 
   return {
@@ -46,7 +46,7 @@ export function submitInputs (command) {
  * @param {{environment: string, operationId: string|null, commandId: string}} command
  * @returns {{environment: string, reason: string}}
  */
-export function applyInputs ({ environment, operationId, commandId }) {
+function applyInputs ({ environment, operationId, commandId }) {
   return {
     environment,
     reason: `portal ${operationId ?? 'no-operation'} ${commandId}`
@@ -59,7 +59,7 @@ export function applyInputs ({ environment, operationId, commandId }) {
  * @param {{createdAt: string}} command
  * @returns {string} ISO 8601
  */
-export function createdFromOf ({ createdAt }) {
+function createdFromOf ({ createdAt }) {
   return new Date(Date.parse(createdAt) - CLOCK_SKEW_MS).toISOString()
 }
 
@@ -73,7 +73,7 @@ export function createdFromOf ({ createdAt }) {
  * @param {{millis: (name: string, value: number, dimensions?: object) => Promise<void>}} deps.metrics
  * @param {() => number} [deps.now]
  */
-export function createWorkflowDispatcher ({
+function createWorkflowDispatcher ({
   github,
   runReader,
   metrics,
@@ -130,4 +130,11 @@ export function createWorkflowDispatcher ({
       return { dispatched: true }
     }
   }
+}
+
+export {
+  submitInputs,
+  applyInputs,
+  createdFromOf,
+  createWorkflowDispatcher
 }

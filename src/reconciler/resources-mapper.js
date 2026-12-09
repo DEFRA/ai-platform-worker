@@ -15,7 +15,7 @@ function entry (type, name, id) {
  * @param {string|null} team - the team slug
  * @returns {Array<{type: string, name: string, id: string}>} empty for a removal, a pin, or a team with no outputs
  */
-export function resourcesOf (report, team) {
+function resourcesOf (report, team) {
   const outputs = report?.outputs?.teams?.value?.[team]
 
   if (!outputs) {
@@ -37,4 +37,8 @@ export function resourcesOf (report, team) {
       registration?.service_principal_object_id
     )
   ].slice(0, MAX_RESOURCES)
+}
+
+export {
+  resourcesOf
 }

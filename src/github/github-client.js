@@ -45,13 +45,13 @@
  */
 
 /** The workflow the worker dispatches to commit a change. */
-export const SUBMIT_WORKFLOW = 'submit.yml'
+const SUBMIT_WORKFLOW = 'submit.yml'
 
 /** The workflow the worker dispatches to apply a state. */
-export const APPLY_WORKFLOW = 'apply.yml'
+const APPLY_WORKFLOW = 'apply.yml'
 
 /** The only branch the worker dispatches on and reads. */
-export const MAIN = 'main'
+const MAIN = 'main'
 
 /**
  * The run lookup reached its budget (a page limit with a full page, or the
@@ -59,7 +59,7 @@ export const MAIN = 'main'
  * dispatches when it finds no run must not take the search for complete: the
  * handler fails, and SQS redelivers the command.
  */
-export class RunLookupIncompleteError extends Error {
+class RunLookupIncompleteError extends Error {
   /**
    * @param {{repository: string, workflowId: string, budget: string}} details - `budget` says what was filled, such as "3 pages"
    */
@@ -77,11 +77,19 @@ export class RunLookupIncompleteError extends Error {
  * not take the search for complete: the handler fails, and SQS redelivers the
  * command.
  */
-export class CommitLookupIncompleteError extends Error {
+class CommitLookupIncompleteError extends Error {
   constructor ({ repository, path, pages }) {
     super(
       `The commits of ${path} in ${repository} fill ${pages} pages, so the search for a commit is incomplete`
     )
     this.name = 'CommitLookupIncompleteError'
   }
+}
+
+export {
+  SUBMIT_WORKFLOW,
+  APPLY_WORKFLOW,
+  MAIN,
+  RunLookupIncompleteError,
+  CommitLookupIncompleteError
 }
