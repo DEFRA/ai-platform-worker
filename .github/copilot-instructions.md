@@ -39,7 +39,7 @@ The worker never decides, commits or watches runs on a timer. The backend owns t
 
 ## Engineering standards (AICE)
 
-Follow the AICE JavaScript skills in `.github/skills/`: [javascript-style-guide](skills/javascript-style-guide/SKILL.md), [javascript-testing-standards](skills/javascript-testing-standards/SKILL.md) and [javascript-review-standards](skills/javascript-review-standards/SKILL.md). Where a general habit conflicts with them, they win; flag a conflict with Defra standards.
+Follow the AICE JavaScript skills, kept in one place in the [ai-platform-agents skills folder](https://github.com/DEFRA/ai-platform-agents/tree/main/.github/skills): [javascript-style-guide](https://github.com/DEFRA/ai-platform-agents/tree/main/.github/skills/javascript-style-guide), [javascript-testing-standards](https://github.com/DEFRA/ai-platform-agents/tree/main/.github/skills/javascript-testing-standards) and [javascript-review-standards](https://github.com/DEFRA/ai-platform-agents/tree/main/.github/skills/javascript-review-standards). They come from [DEFRA/aice-team](https://github.com/DEFRA/aice-team); this repo holds no copy. Where a general habit conflicts with them, they win; flag a conflict with Defra standards.
 
 ## Code Quality and Design Principles
 
