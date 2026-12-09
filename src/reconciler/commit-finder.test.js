@@ -1,14 +1,14 @@
+import { createCommitFinder } from '#/reconciler/commit-finder.js'
+import {
+  createInMemoryGitHubClient,
+  mainCommit
+} from '../../test/fakes/in-memory-github-client.js'
 import {
   OPERATION_ID,
   SHA,
   TEAM_PATH,
   TENANTS_REPO
 } from '../../test/fixtures/gitops-messages.js'
-import {
-  createInMemoryGitHubClient,
-  mainCommit
-} from '../../test/fakes/in-memory-github-client.js'
-import { createCommitFinder } from '#/reconciler/commit-finder.js'
 
 const SINCE = '2026-10-26T12:00:00Z'
 

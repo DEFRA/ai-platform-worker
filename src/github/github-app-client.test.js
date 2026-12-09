@@ -1,6 +1,5 @@
 import { generateKeyPairSync } from 'node:crypto'
 
-import { createFakeGitHub } from '../../test/fakes/fake-github-http.js'
 import {
   GITHUB_API_VERSION,
   WORKER_PERMISSIONS,
@@ -8,6 +7,7 @@ import {
   credentialsFromConfig,
   toPemPrivateKey
 } from '#/github/github-app-client.js'
+import { createFakeGitHub } from '../../test/fakes/fake-github-http.js'
 
 const CREDENTIALS = {
   appId: '12345',

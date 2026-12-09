@@ -1,3 +1,4 @@
+import { canBeRunSubmittedAt } from '#/reconciler/run-timing.js'
 import {
   checksFailedEvent,
   committedEvent,
@@ -5,7 +6,6 @@ import {
   requestedEvent,
   runPhase
 } from '#/reconciler/status-mapper.js'
-import { canBeRunSubmittedAt } from '#/reconciler/run-timing.js'
 
 async function publish ({ events }, event, signal) {
   await events.publish(event, { signal })

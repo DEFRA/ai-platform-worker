@@ -1,10 +1,10 @@
+import { applyInputs } from '#/github/workflow-dispatcher.js'
+import { workflowRun } from '../../../test/fakes/in-memory-github-client.js'
+import { createWorld } from '../../../test/fakes/world.js'
 import {
   TENANTS_REPO,
   exampleApply
 } from '../../../test/fixtures/gitops-messages.js'
-import { workflowRun } from '../../../test/fakes/in-memory-github-client.js'
-import { createWorld } from '../../../test/fakes/world.js'
-import { applyInputs } from '#/github/workflow-dispatcher.js'
 
 const APPLY = exampleApply({ createdAt: '2026-10-26T14:00:00Z' })
 

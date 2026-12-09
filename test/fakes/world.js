@@ -1,12 +1,12 @@
-import { createInMemoryGitHubClient } from './in-memory-github-client.js'
-import { createInMemoryEventsPublisher } from './in-memory-events-publisher.js'
-import { createFakeMetrics } from './fake-metrics.js'
 import { createApplyHandler } from '#/commands/handlers/apply.js'
 import { createReconcileHandler } from '#/commands/handlers/reconcile.js'
 import { createSubmitHandler } from '#/commands/handlers/submit.js'
 import { createWorkflowDispatcher } from '#/github/workflow-dispatcher.js'
 import { createCommitFinder } from '#/reconciler/commit-finder.js'
 import { createRunReader } from '#/reconciler/run-reader.js'
+import { createFakeMetrics } from './fake-metrics.js'
+import { createInMemoryEventsPublisher } from './in-memory-events-publisher.js'
+import { createInMemoryGitHubClient } from './in-memory-github-client.js'
 
 /**
  * A worker's collaborators over in-memory ports and a fixed clock, wired as

@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events'
 
-import { createFakeLogger } from '../../../test/fakes/fake-logger.js'
 import { exitOnUnhandledRejection } from '#/common/helpers/exit-on-unhandled-rejection.js'
+import { createFakeLogger } from '../../../test/fakes/fake-logger.js'
 
 describe('#exitOnUnhandledRejection', () => {
   test('logs the failure and exits non-zero on an unhandled rejection', () => {

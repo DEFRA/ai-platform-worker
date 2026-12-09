@@ -6,10 +6,10 @@ import {
 } from '@aws-sdk/client-sqs'
 import { randomUUID } from 'node:crypto'
 
-import { exampleEvent } from '../../test/fixtures/gitops-messages.js'
 import { createSnsEventsPublisher } from '#/events/sns-events-publisher.js'
 import { createSnsClient } from '#/sns/sns-client.js'
 import { createSqsClient } from '#/sqs/sqs-client.js'
+import { exampleEvent } from '../../test/fixtures/gitops-messages.js'
 
 // Proves what the unit tests cannot: an event the worker publishes to its own
 // FIFO topic reaches the queue subscribed to it, as the same JSON, with no SNS

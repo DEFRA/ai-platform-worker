@@ -1,13 +1,13 @@
+import { createRunReader } from '#/reconciler/run-reader.js'
+import {
+  createInMemoryGitHubClient,
+  workflowRun
+} from '../../test/fakes/in-memory-github-client.js'
 import {
   OPERATION_ID,
   SHA,
   TENANTS_REPO
 } from '../../test/fixtures/gitops-messages.js'
-import {
-  createInMemoryGitHubClient,
-  workflowRun
-} from '../../test/fakes/in-memory-github-client.js'
-import { createRunReader } from '#/reconciler/run-reader.js'
 
 const FROM = '2026-10-26T12:00:00Z'
 const COMMIT = { sha: SHA, committedAt: '2026-10-26T12:00:24Z' }

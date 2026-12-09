@@ -1,11 +1,11 @@
+import { createWorkerRuntime } from '#/worker-runtime.js'
+import { createFakeLogger } from '../test/fakes/fake-logger.js'
+import { createFakeMetrics } from '../test/fakes/fake-metrics.js'
 import {
   DEPLOYMENTS_REPO,
   TENANTS_REPO,
   exampleCommand
 } from '../test/fixtures/gitops-messages.js'
-import { createFakeLogger } from '../test/fakes/fake-logger.js'
-import { createFakeMetrics } from '../test/fakes/fake-metrics.js'
-import { createWorkerRuntime } from '#/worker-runtime.js'
 
 const SETTINGS = {
   commandsQueueUrl:

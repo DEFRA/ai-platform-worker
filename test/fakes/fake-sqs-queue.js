@@ -1,5 +1,5 @@
-import { setTimeout as delay } from 'node:timers/promises'
 import { randomUUID } from 'node:crypto'
+import { setTimeout as delay } from 'node:timers/promises'
 
 /**
  * An in-memory SQS FIFO queue with a dead-letter queue, speaking just enough

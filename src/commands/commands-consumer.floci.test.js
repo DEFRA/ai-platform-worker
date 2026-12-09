@@ -6,11 +6,11 @@ import {
 } from '@aws-sdk/client-sqs'
 import { randomUUID } from 'node:crypto'
 
-import { exampleCommand } from '../../test/fixtures/gitops-messages.js'
-import { createFakeLogger } from '../../test/fakes/fake-logger.js'
-import { createFakeMetrics } from '../../test/fakes/fake-metrics.js'
 import { createCommandsConsumer } from '#/commands/commands-consumer.js'
 import { createSqsClient } from '#/sqs/sqs-client.js'
+import { createFakeLogger } from '../../test/fakes/fake-logger.js'
+import { createFakeMetrics } from '../../test/fakes/fake-metrics.js'
+import { exampleCommand } from '../../test/fixtures/gitops-messages.js'
 
 // Proves the FIFO behaviour `sqs-consumer` does not test (plan DD14): order in
 // a message group, deduplication by ID, redelivery and the dead-letter queue

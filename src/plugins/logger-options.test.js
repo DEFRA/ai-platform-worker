@@ -1,7 +1,6 @@
-import { Writable } from 'node:stream'
-
-import { pino } from 'pino'
 import { getTraceId } from '@defra/hapi-tracing'
+import { Writable } from 'node:stream'
+import { pino } from 'pino'
 
 import { loggerOptions } from '#/plugins/logger-options.js'
 

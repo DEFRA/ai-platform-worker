@@ -1,5 +1,14 @@
 import { Octokit } from 'octokit'
 
+import { createSubmitHandler } from '#/commands/handlers/submit.js'
+import { RunLookupIncompleteError } from '#/github/github-client.js'
+import { createOctokitGitHubClient } from '#/github/octokit-github-client.js'
+import { createWorkflowDispatcher } from '#/github/workflow-dispatcher.js'
+import { createRunReader } from '#/reconciler/run-reader.js'
+import { createFakeGitHub } from '../../../test/fakes/fake-github-http.js'
+import { createFakeMetrics } from '../../../test/fakes/fake-metrics.js'
+import { workflowRun } from '../../../test/fakes/in-memory-github-client.js'
+import { createWorld } from '../../../test/fakes/world.js'
 import {
   CDP_REQUEST_ID,
   OPERATION_ID,
@@ -7,15 +16,6 @@ import {
   TRACEPARENT,
   exampleCommand
 } from '../../../test/fixtures/gitops-messages.js'
-import { createFakeGitHub } from '../../../test/fakes/fake-github-http.js'
-import { createFakeMetrics } from '../../../test/fakes/fake-metrics.js'
-import { workflowRun } from '../../../test/fakes/in-memory-github-client.js'
-import { createWorld } from '../../../test/fakes/world.js'
-import { createSubmitHandler } from '#/commands/handlers/submit.js'
-import { RunLookupIncompleteError } from '#/github/github-client.js'
-import { createOctokitGitHubClient } from '#/github/octokit-github-client.js'
-import { createWorkflowDispatcher } from '#/github/workflow-dispatcher.js'
-import { createRunReader } from '#/reconciler/run-reader.js'
 
 const COMMAND = exampleCommand({ createdAt: '2026-10-26T12:00:00Z' })
 const SUBMIT_RUN_NAME =

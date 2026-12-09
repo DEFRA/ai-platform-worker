@@ -1,4 +1,16 @@
 import {
+  applyInputs,
+  createWorkflowDispatcher,
+  createdFromOf,
+  submitInputs
+} from '#/github/workflow-dispatcher.js'
+import { createRunReader } from '#/reconciler/run-reader.js'
+import { createFakeMetrics } from '../../test/fakes/fake-metrics.js'
+import {
+  createInMemoryGitHubClient,
+  workflowRun
+} from '../../test/fakes/in-memory-github-client.js'
+import {
   DEPLOYMENTS_REPO,
   OPERATION_ID,
   PIN_PATH,
@@ -9,18 +21,6 @@ import {
   exampleCommand,
   exampleReconcile
 } from '../../test/fixtures/gitops-messages.js'
-import {
-  createInMemoryGitHubClient,
-  workflowRun
-} from '../../test/fakes/in-memory-github-client.js'
-import { createFakeMetrics } from '../../test/fakes/fake-metrics.js'
-import { createRunReader } from '#/reconciler/run-reader.js'
-import {
-  applyInputs,
-  createWorkflowDispatcher,
-  createdFromOf,
-  submitInputs
-} from '#/github/workflow-dispatcher.js'
 
 describe('#workflow-dispatcher', () => {
   describe('submitInputs', () => {

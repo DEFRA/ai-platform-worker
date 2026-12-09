@@ -1,9 +1,3 @@
-import {
-  OPERATION_ID,
-  SHA,
-  exampleReconcile
-} from '../../test/fixtures/gitops-messages.js'
-import { workflowRun } from '../../test/fakes/in-memory-github-client.js'
 import { validateEvent } from '#/contracts/message-validators.js'
 import {
   applyVerdict,
@@ -15,6 +9,12 @@ import {
   requestedEvent,
   runPhase
 } from '#/reconciler/status-mapper.js'
+import { workflowRun } from '../../test/fakes/in-memory-github-client.js'
+import {
+  OPERATION_ID,
+  SHA,
+  exampleReconcile
+} from '../../test/fixtures/gitops-messages.js'
 
 const NOW = new Date('2026-10-26T12:10:30Z')
 const COMMIT = { sha: SHA, committedAt: '2026-10-26T12:00:24Z' }

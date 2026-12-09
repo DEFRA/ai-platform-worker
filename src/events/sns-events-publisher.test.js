@@ -1,12 +1,12 @@
 import { PublishCommand } from '@aws-sdk/client-sns'
 
+import { describeEventsPublisherContract } from '#/events/events-publisher-contract.js'
+import { createSnsEventsPublisher } from '#/events/sns-events-publisher.js'
+import { createInMemoryEventsPublisher } from '../../test/fakes/in-memory-events-publisher.js'
 import {
   exampleEvent,
   OPERATION_ID
 } from '../../test/fixtures/gitops-messages.js'
-import { createInMemoryEventsPublisher } from '../../test/fakes/in-memory-events-publisher.js'
-import { describeEventsPublisherContract } from '#/events/events-publisher-contract.js'
-import { createSnsEventsPublisher } from '#/events/sns-events-publisher.js'
 
 const TOPIC_ARN =
   'arn:aws:sns:eu-west-2:000000000000:aip_gitops_events_worker.fifo'

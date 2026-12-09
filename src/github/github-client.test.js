@@ -1,5 +1,5 @@
-import { createInMemoryGitHubClient } from '../../test/fakes/in-memory-github-client.js'
 import { describeGitHubClientContract } from '#/github/github-client-contract.js'
+import { createInMemoryGitHubClient } from '../../test/fakes/in-memory-github-client.js'
 
 describeGitHubClientContract('in-memory fake', () => {
   const client = createInMemoryGitHubClient()

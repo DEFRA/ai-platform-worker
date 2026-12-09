@@ -1,22 +1,5 @@
 import { Octokit } from 'octokit'
 
-import {
-  CDP_REQUEST_ID,
-  OPERATION_ID,
-  SHA,
-  TEAM_PATH,
-  TENANTS_REPO,
-  TRACEPARENT,
-  exampleReconcile
-} from '../../../test/fixtures/gitops-messages.js'
-import { createFakeGitHub } from '../../../test/fakes/fake-github-http.js'
-import { createFakeMetrics } from '../../../test/fakes/fake-metrics.js'
-import { createInMemoryEventsPublisher } from '../../../test/fakes/in-memory-events-publisher.js'
-import {
-  mainCommit,
-  workflowRun
-} from '../../../test/fakes/in-memory-github-client.js'
-import { createWorld } from '../../../test/fakes/world.js'
 import { createReconcileHandler } from '#/commands/handlers/reconcile.js'
 import {
   CommitLookupIncompleteError,
@@ -29,6 +12,23 @@ import {
 } from '#/github/workflow-dispatcher.js'
 import { createCommitFinder } from '#/reconciler/commit-finder.js'
 import { createRunReader } from '#/reconciler/run-reader.js'
+import { createFakeGitHub } from '../../../test/fakes/fake-github-http.js'
+import { createFakeMetrics } from '../../../test/fakes/fake-metrics.js'
+import { createInMemoryEventsPublisher } from '../../../test/fakes/in-memory-events-publisher.js'
+import {
+  mainCommit,
+  workflowRun
+} from '../../../test/fakes/in-memory-github-client.js'
+import { createWorld } from '../../../test/fakes/world.js'
+import {
+  CDP_REQUEST_ID,
+  OPERATION_ID,
+  SHA,
+  TEAM_PATH,
+  TENANTS_REPO,
+  TRACEPARENT,
+  exampleReconcile
+} from '../../../test/fixtures/gitops-messages.js'
 
 const COMMIT_TIME = '2026-10-26T12:00:24Z'
 const OPERATIONS = [{ sha: SHA, operationIds: [OPERATION_ID] }]

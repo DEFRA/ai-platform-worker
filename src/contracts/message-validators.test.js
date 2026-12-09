@@ -1,13 +1,13 @@
 import {
+  validateCommand,
+  validateEvent
+} from '#/contracts/message-validators.js'
+import {
   exampleApply,
   exampleCommand,
   exampleEvent,
   exampleReconcile
 } from '../../test/fixtures/gitops-messages.js'
-import {
-  validateCommand,
-  validateEvent
-} from '#/contracts/message-validators.js'
 
 describe('#message-validators', () => {
   describe('commands', () => {

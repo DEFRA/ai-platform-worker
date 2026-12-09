@@ -1,6 +1,13 @@
 import { EventEmitter } from 'node:events'
 
 import {
+  createCommandsConsumer,
+  createMessageHandler
+} from '#/commands/commands-consumer.js'
+import { createFakeLogger } from '../../test/fakes/fake-logger.js'
+import { createFakeMetrics } from '../../test/fakes/fake-metrics.js'
+import { createFakeSqsQueue } from '../../test/fakes/fake-sqs-queue.js'
+import {
   CDP_REQUEST_ID,
   OID,
   OPERATION_ID,
@@ -10,13 +17,6 @@ import {
   exampleCommand,
   exampleReconcile
 } from '../../test/fixtures/gitops-messages.js'
-import { createFakeLogger } from '../../test/fakes/fake-logger.js'
-import { createFakeMetrics } from '../../test/fakes/fake-metrics.js'
-import { createFakeSqsQueue } from '../../test/fakes/fake-sqs-queue.js'
-import {
-  createCommandsConsumer,
-  createMessageHandler
-} from '#/commands/commands-consumer.js'
 
 const QUEUE_URL =
   'http://floci:4566/000000000000/aip_gitops_commands_worker.fifo'

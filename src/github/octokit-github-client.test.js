@@ -1,12 +1,12 @@
 import { Octokit } from 'octokit'
 
-import { createFakeGitHub } from '../../test/fakes/fake-github-http.js'
+import { describeGitHubClientContract } from '#/github/github-client-contract.js'
 import {
   CommitLookupIncompleteError,
   RunLookupIncompleteError
 } from '#/github/github-client.js'
 import { createOctokitGitHubClient } from '#/github/octokit-github-client.js'
-import { describeGitHubClientContract } from '#/github/github-client-contract.js'
+import { createFakeGitHub } from '../../test/fakes/fake-github-http.js'
 
 const API = 'https://api.github.com'
 const NO_WAIT = { sleep: async () => {}, random: () => 0 }
