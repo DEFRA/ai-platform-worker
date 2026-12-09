@@ -22,7 +22,7 @@ The worker never decides, commits or watches runs on a timer. The backend owns t
 - **Install**: `npm ci` (Node.js 24 required, see `.nvmrc`)
 - **Run locally**: `docker compose up floci -d`, set the queue URLs and the App credentials (README, "Run locally"), then `npm run dev`
 - **Tests**: `npm test` (Vitest with coverage; thresholds 95 on lines, functions, branches and statements). On Windows `npm test` fails on the Unix env prefix: use `$env:TZ='UTC'; npx vitest run --coverage`.
-- **Lint and format**: `npm run lint` (neostandard), `npm run format` then `npm run format:check`
+- **Lint and format**: `npm run lint` (neostandard with its style rules on, the only linter and formatter; there is no Prettier), `npm run lint:fix`
 - **Contracts**: `npm run contracts:check` fails when `src/contracts/aip-gitops/` differs from `ai-platform-infra` at the ref in `VERSION`; `npm run contracts:sync -- {ref}` updates it
 - **Security**: `npm run security-audit` blocks on critical findings; a pull request lists any high finding with its disposition
 - **Pre-commit hook**: `npm run git:pre-commit-hook` runs the audit, format check, lint and tests
@@ -59,7 +59,7 @@ Follow the AICE JavaScript skills, kept in one place in the [ai-platform-agents 
 
 ## Quality gates
 
-CI (`.github/workflows/check-pull-request.yml`) runs `npm run security-audit`, `npm ci`, `npm run format:check`, `npm run lint`, `npm run contracts:check`, `npm test` (95 coverage on every metric), a Docker image build and SonarCloud. SonarCloud new-code coverage must be at least 95, duplication at most 3 and no new issues. CodeQL runs from the repository's default setup.
+CI (`.github/workflows/check-pull-request.yml`) runs `npm run security-audit`, `npm ci`, `npm run lint`, `npm run contracts:check`, `npm test` (95 coverage on every metric), a Docker image build and SonarCloud. SonarCloud new-code coverage must be at least 95, duplication at most 3 and no new issues. CodeQL runs from the repository's default setup.
 
 ## Allowed / discouraged dependencies
 
@@ -85,7 +85,7 @@ CI (`.github/workflows/check-pull-request.yml`) runs `npm run security-audit`, `
 - Follow conventions already in the codebase; check the closest handler, port or adapter first and keep diffs minimal.
 - The site is not live: build to the current design only. Never add legacy support or old-and-new code paths; remove superseded code outright. Ask if unsure.
 - Always include or update tests for changed behaviour; a bug fix ships with a regression test that fails without it.
-- Before every commit or pull request run `npm run format`, then confirm `npm run format:check`, `npm run lint`, `npm run contracts:check` and `npm test` pass. Never skip the hook with `--no-verify`.
+- Before every commit or pull request run `npm run lint:fix`, then confirm `npm run lint`, `npm run contracts:check` and `npm test` pass. Never skip the hook with `--no-verify`.
 - After opening a pull request follow [pull-requests.instructions.md](instructions/pull-requests.instructions.md).
 - If a request conflicts with these instructions, would use a discouraged library, skip tests, hardcode a secret or break a quality gate, flag it explicitly and do not proceed silently.
 

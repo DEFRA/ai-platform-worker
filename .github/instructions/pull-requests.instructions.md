@@ -8,7 +8,7 @@ applyTo: '**'
 ## Before opening
 
 - Branch `<type>/<description>` from current `main`; conventional commits. The first commit and the description cite "D09, revised 25 October 2026" and the decision history entries `#25-october-2026-asynchronous-gitops-operations-scope-and-build-plan` and `#26-october-2026-asynchronous-gitops-operations-build-simplified`, name the plan section built, and say why in one line (plan section 0).
-- Run `npm run format`, then `npm run format:check`, `npm run lint`, `npm run contracts:check` and the tests (`$env:TZ='UTC'; npx vitest run --coverage` on Windows); all pass. Never `--no-verify`.
+- Run `npm run lint:fix`, then `npm run lint`, `npm run contracts:check` and the tests (`$env:TZ='UTC'; npx vitest run --coverage` on Windows); all pass. Never `--no-verify`.
 - Behaviour change means a test change; a bug fix means a regression test that fails without the fix.
 - List any `npm audit --audit-level=high` finding in the description with its disposition; critical findings block.
 - Build to the current design only: no legacy paths or backwards-compatible fallbacks.

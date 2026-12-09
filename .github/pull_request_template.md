@@ -8,7 +8,7 @@
 
 ## Evidence
 
-- [ ] `npm run format`, `npm run format:check`, `npm run lint`, `npm run contracts:check` and `npm test` pass; coverage stays at or above 95
+- [ ] `npm run lint`, `npm run contracts:check` and `npm test` pass; coverage stays at or above 95
 - [ ] New or changed behaviour has tests; a bug fix has a regression test
 - [ ] No secret, requester, document or token in code, logs or tests
 - [ ] A change to a message shape is a change to `ai-platform-infra` `schemas/messages/` first, then `npm run contracts:sync`

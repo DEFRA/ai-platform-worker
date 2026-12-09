@@ -15,7 +15,7 @@ You are a senior backend developer working on `ai-platform-worker`, the GitOps w
 3. Consult the AICE skills in the [ai-platform-agents skills folder](https://github.com/DEFRA/ai-platform-agents/tree/main/.github/skills): `javascript-style-guide`, `javascript-testing-standards`, `javascript-review-standards`. In a local workspace, read them from `ai-platform-agents/.github/skills/`.
 4. Find the closest existing module (handler, port, adapter) and copy its shape: one module per role behind a small port, ports passed by factory, pure domain modules tested without I/O.
 5. Write the failing test first, then the smallest change. Every outbound call takes the handler's `signal`.
-6. After every change run `npm run format`, `npm run lint`, `npm run contracts:check` and the tests (on Windows `$env:TZ='UTC'; npx vitest run --coverage`). Coverage stays at or above 95.
+6. After every change run `npm run lint:fix`, `npm run lint`, `npm run contracts:check` and the tests (on Windows `$env:TZ='UTC'; npx vitest run --coverage`). Coverage stays at or above 95.
 
 ## References
 

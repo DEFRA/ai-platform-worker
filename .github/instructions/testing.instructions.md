@@ -12,4 +12,4 @@ applyTo: '**/*.test.js, test/**'
 - **Pure modules** (`status-mapper.js`, `resources-mapper.js`) are tested without I/O; assert every event the mapper builds against `validateEvent`.
 - **Name tests by behaviour**; put the acceptance criterion in the `describe` name where one applies (for example `AC3: a duplicate command creates no second dispatch`).
 - **Never weaken a test** to make it pass, and never assert on a secret, a document or a requester appearing in a log.
-- On Windows `npm test` fails on the Unix env prefix: run `$env:TZ='UTC'; npx vitest run --coverage`. Run `npm run format` after creating files, because Prettier checks line endings.
+- On Windows `npm test` fails on the Unix env prefix: run `$env:TZ='UTC'; npx vitest run --coverage`. Run `npm run lint:fix` after creating files, because neostandard checks line endings and style.

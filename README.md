@@ -177,7 +177,7 @@ The error names the missing setting (queue URLs or App credentials). `/health` s
 
 ```bash
 npm ci
-npm run format && npm run lint && npm run contracts:check
+npm run lint:fix && npm run lint && npm run contracts:check
 npm test                                      # on Windows: $env:TZ='UTC'; npx vitest run --coverage
 ```
 

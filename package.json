@@ -13,9 +13,7 @@
     "docker:dev": "npm run dev",
     "contracts:check": "node scripts/contracts.mjs check",
     "contracts:sync": "node scripts/contracts.mjs sync",
-    "format": "prettier --write \"**/*.{cjs,js,json,md}\"",
-    "format:check": "prettier --check \"**/*.{cjs,js,json,md}\"",
-    "git:pre-commit-hook": "npm run security-audit && npm run format:check && npm run lint && npm test",
+    "git:pre-commit-hook": "npm run security-audit && npm run lint && npm test",
     "lint": "eslint --cache --cache-strategy content \"**/*.{cjs,js}\"",
     "lint:fix": "npm run lint -- --fix",
     "security-audit": "npm audit --audit-level=critical",
@@ -60,7 +58,6 @@
     "eslint": "9.39.5",
     "husky": "9.1.7",
     "neostandard": "0.14.1",
-    "prettier": "3.10.1",
     "vitest": "5.1.2",
     "vitest-fetch-mock": "0.4.5"
   },
