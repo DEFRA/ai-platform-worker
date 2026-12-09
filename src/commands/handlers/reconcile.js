@@ -27,7 +27,7 @@ const APPLIED_STATES = new Set(['committed', 'deploying'])
  * @param {{reconcileLookbackMs?: number}} [deps.settings]
  * @returns {(command: object, context: {signal?: AbortSignal, logger?: import('pino').Logger}) => Promise<string>}
  */
-export function createReconcileHandler({
+export function createReconcileHandler ({
   metrics,
   now = Date.now,
   settings = {},
@@ -44,7 +44,7 @@ export function createReconcileHandler({
   const requested = createRequestedReconciler(deps)
   const applied = createAppliedReconciler(deps)
 
-  async function reconcileState(command, context) {
+  async function reconcileState (command, context) {
     if (command.state === 'requested') {
       return requested(command, context)
     }
@@ -56,7 +56,7 @@ export function createReconcileHandler({
     return NOTHING_TO_RECONCILE
   }
 
-  return async function handleReconcile(command, context) {
+  return async function handleReconcile (command, context) {
     const outcome = await reconcileState(command, context)
 
     await metrics.counter('reconciles', 1, { state: command.state, outcome })

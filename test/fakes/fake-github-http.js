@@ -3,7 +3,7 @@
 // stand in for api.github.com under a real Octokit, so no test touches the
 // network. Requests are recorded for assertions.
 
-function patternOf(path) {
+function patternOf (path) {
   const escaped = path
     .replace(/[.+?^$()|[\]\\]/g, '\\$&')
     .replace(/\{(\w+)\}/g, '(?<$1>[^/?]+)')
@@ -15,7 +15,7 @@ function patternOf(path) {
  * @param {Record<string, (request: {params: Record<string,string>, query: URLSearchParams, body: any, headers: Record<string,string>}) => object>} routes
  * @returns {{fetch: typeof fetch, requests: Array<{method: string, path: string, query: URLSearchParams, body: any, headers: Record<string,string>, signal?: AbortSignal}>}}
  */
-export function createFakeGitHub(routes) {
+export function createFakeGitHub (routes) {
   const compiled = Object.entries(routes).map(([key, handler]) => {
     const [method, path] = key.split(' ')
 
@@ -23,7 +23,7 @@ export function createFakeGitHub(routes) {
   })
   const requests = []
 
-  async function fetchFake(input, init = {}) {
+  async function fetchFake (input, init = {}) {
     init.signal?.throwIfAborted()
 
     const request = typeof input === 'string' ? { url: input } : input

@@ -15,7 +15,7 @@ export const PIN_PATH = 'environments/infradev/platform.json'
 let sequence = 0
 
 // A UUIDv7-shaped command ID, unique per call, as the backend creates them.
-export function nextCommandId() {
+export function nextCommandId () {
   sequence += 1
 
   return `0198a1b2-c3d4-7e5f-8a6b-${String(sequence).padStart(12, '0')}`
@@ -25,7 +25,7 @@ export function nextCommandId() {
  * A valid submit command; `overrides` replace any field.
  * @param {object} [overrides]
  */
-export function exampleCommand(overrides = {}) {
+export function exampleCommand (overrides = {}) {
   return {
     schema: 'aip.gitops.command/1',
     type: 'submit',
@@ -53,7 +53,7 @@ export function exampleCommand(overrides = {}) {
  * @param {string} state
  * @param {object} [overrides]
  */
-export function exampleReconcile(state, overrides = {}) {
+export function exampleReconcile (state, overrides = {}) {
   const { action, document, expectedRevision, ...target } = exampleCommand()
 
   return {
@@ -70,7 +70,7 @@ export function exampleReconcile(state, overrides = {}) {
  * A valid apply command for no operation, as `command-apply.json`.
  * @param {object} [overrides]
  */
-export function exampleApply(overrides = {}) {
+export function exampleApply (overrides = {}) {
   return {
     schema: 'aip.gitops.command/1',
     type: 'apply',
@@ -108,7 +108,7 @@ const SOURCE_OF = {
 }
 
 // The fields a status carries beyond the common ones (plan 5, event table).
-function statusFields(status) {
+function statusFields (status) {
   if (['committed', 'deploying', 'deployed'].includes(status)) {
     return { commitSha: SHA, committedAt: '2026-10-26T12:00:24Z' }
   }
@@ -142,7 +142,7 @@ const EXTRAS = {
  * @param {string} status
  * @param {object} [overrides]
  */
-export function exampleEvent(status, overrides = {}) {
+export function exampleEvent (status, overrides = {}) {
   const source = overrides.source ?? SOURCE_OF[status]
   const runId = overrides.runId ?? RUNS[source]
   const runAttempt = overrides.runAttempt ?? 1

@@ -7,6 +7,6 @@ import { awsClientOptions } from '#/aws/client-options.js'
  * @param {{endpoint?: string, region?: string}} [options]
  * @returns {SQSClient}
  */
-export function createSqsClient(options) {
+export function createSqsClient (options) {
   return new SQSClient(awsClientOptions(options))
 }

@@ -4,14 +4,14 @@
 
 const OPERATION_ID_LINE = /^Operation-Id:[ \t]*(\S+)[ \t]*$/gim
 
-function operationIdsIn(message) {
+function operationIdsIn (message) {
   return [...message.matchAll(OPERATION_ID_LINE)].map(([, id]) => id)
 }
 
 /**
  * @param {{github: import('#/github/github-client.js').GitHubClient}} deps
  */
-export function createCommitFinder({ github }) {
+export function createCommitFinder ({ github }) {
   return {
     /**
      * The newest commit on main that touched `path` since `since` and names
@@ -20,7 +20,7 @@ export function createCommitFinder({ github }) {
      * @param {{repository: string, path: string, operationId: string, since: string, signal?: AbortSignal}} params
      * @returns {Promise<{sha: string, committedAt: string}|null>}
      */
-    async find({ repository, path, operationId, since, signal }) {
+    async find ({ repository, path, operationId, since, signal }) {
       const commits = await github.listCommits({
         repository,
         path,

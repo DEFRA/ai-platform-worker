@@ -33,7 +33,7 @@ describeEventsPublisherContract('SNS adapter', () => {
   }
 })
 
-function setup(send = vi.fn().mockResolvedValue({})) {
+function setup (send = vi.fn().mockResolvedValue({})) {
   const client = { send }
 
   return {

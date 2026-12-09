@@ -27,7 +27,7 @@ const SETTINGS = {
   shutdownWaitMs: 20000
 }
 
-function setup({ handlers, handlerTimeoutMs = 30000 } = {}) {
+function setup ({ handlers, handlerTimeoutMs = 30000 } = {}) {
   const logger = createFakeLogger()
   const metrics = createFakeMetrics()
   const allHandlers = {
@@ -218,7 +218,7 @@ describe('#commands-consumer (the real sqs-consumer over an in-memory FIFO queue
   let consumer
   let queue
 
-  function start({ handlers } = {}) {
+  function start ({ handlers } = {}) {
     queue = createFakeSqsQueue({ maxReceiveCount: 3 })
 
     const world = setup({ handlers })
@@ -330,7 +330,7 @@ describe('#commands-consumer (the real sqs-consumer over an in-memory FIFO queue
 })
 
 describe('#commands-consumer options and events', () => {
-  function fakeLibrary() {
+  function fakeLibrary () {
     const emitter = new EventEmitter()
     const created = []
     const status = { isRunning: false }
@@ -349,7 +349,7 @@ describe('#commands-consumer options and events', () => {
     return {
       library,
       created,
-      createConsumer(options) {
+      createConsumer (options) {
         created.push(options)
 
         return library
@@ -357,7 +357,7 @@ describe('#commands-consumer options and events', () => {
     }
   }
 
-  function build() {
+  function build () {
     const fake = fakeLibrary()
     const logger = createFakeLogger()
     const consumer = createCommandsConsumer({

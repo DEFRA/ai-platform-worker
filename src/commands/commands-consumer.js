@@ -12,7 +12,7 @@ import { validateCommand } from '#/contracts/message-validators.js'
 // being handled.
 const DEFAULT_ERROR_PAUSE_MS = 10000
 
-function parse(message) {
+function parse (message) {
   let command
 
   try {
@@ -37,7 +37,7 @@ function parse(message) {
 }
 
 // IDs only (plan 7): never the document, the requester or a token.
-function bindingsOf(command) {
+function bindingsOf (command) {
   return {
     commandId: command.commandId,
     operationId: command.operationId,
@@ -63,14 +63,14 @@ function bindingsOf(command) {
  * @param {{counter: Function}} deps.metrics
  * @returns {(message: {Body?: string, MessageId?: string}) => Promise<void>}
  */
-export function createMessageHandler({
+export function createMessageHandler ({
   handlers,
   allowedRepositories,
   handlerTimeoutMs,
   logger,
   metrics
 }) {
-  async function run(command, log) {
+  async function run (command, log) {
     assertCommandTarget(command, allowedRepositories)
 
     const outcome = await handlers[command.type](command, {
@@ -85,7 +85,7 @@ export function createMessageHandler({
     log.info({ outcome }, 'Command handled')
   }
 
-  return async function handleMessage(message) {
+  return async function handleMessage (message) {
     let command
 
     try {
@@ -138,7 +138,7 @@ export function createMessageHandler({
  * @param {typeof Consumer.create} [deps.createConsumer]
  * @returns {{start: () => void, stop: () => Promise<void>, isRunning: boolean}}
  */
-export function createCommandsConsumer({
+export function createCommandsConsumer ({
   queueUrl,
   sqs,
   handling,
@@ -182,10 +182,10 @@ export function createCommandsConsumer({
   })
 
   return {
-    start() {
+    start () {
       consumer.start()
     },
-    stop() {
+    stop () {
       if (!consumer.status.isRunning) {
         return Promise.resolve()
       }
@@ -195,7 +195,7 @@ export function createCommandsConsumer({
         consumer.stop({ abort: true })
       })
     },
-    get isRunning() {
+    get isRunning () {
       return consumer.status.isRunning
     }
   }

@@ -17,7 +17,7 @@ const DEFAULT_RUN = {
  * @param {string} [repository]
  * @returns {import('#/github/github-client.js').WorkflowRun}
  */
-export function workflowRun(
+export function workflowRun (
   overrides = {},
   repository = 'DEFRA/ai-platform-tenants'
 ) {
@@ -36,7 +36,7 @@ export function workflowRun(
  * A commit on main in the port's shape; `overrides` replace any field.
  * @param {object} [overrides]
  */
-export function mainCommit(overrides = {}) {
+export function mainCommit (overrides = {}) {
   return {
     sha: '0123456789abcdef0123456789abcdef01234567',
     message:
@@ -46,7 +46,7 @@ export function mainCommit(overrides = {}) {
   }
 }
 
-function aborted(signal) {
+function aborted (signal) {
   signal?.throwIfAborted()
 }
 
@@ -57,7 +57,7 @@ function aborted(signal) {
  * @param {object} [options]
  * @param {number} [options.firstRunId] - the ID of the first dispatched run
  */
-export function createInMemoryGitHubClient({ firstRunId = 9001 } = {}) {
+export function createInMemoryGitHubClient ({ firstRunId = 9001 } = {}) {
   const runs = new Map()
   const commits = new Map()
   const reports = new Map()
@@ -68,7 +68,7 @@ export function createInMemoryGitHubClient({ firstRunId = 9001 } = {}) {
   const failures = new Map()
   let nextRunId = firstRunId
 
-  function record(method, params) {
+  function record (method, params) {
     calls.push({ method, ...params })
     aborted(params.signal)
 
@@ -82,29 +82,29 @@ export function createInMemoryGitHubClient({ firstRunId = 9001 } = {}) {
 
   return {
     // Seeding.
-    seedRuns(repository, workflowId, list) {
+    seedRuns (repository, workflowId, list) {
       runs.set(`${repository}:${workflowId}`, list)
     },
-    seedCommits(repository, list) {
+    seedCommits (repository, list) {
       commits.set(repository, list)
     },
-    seedReport(repository, runId, environment, report) {
+    seedReport (repository, runId, environment, report) {
       reports.set(`${repository}:${runId}:${environment}`, report)
     },
-    seedAncestor(repository, ancestor, descendant) {
+    seedAncestor (repository, ancestor, descendant) {
       ancestry.add(`${repository}:${ancestor}:${descendant}`)
     },
-    seedJobs(repository, runId, names) {
+    seedJobs (repository, runId, names) {
       jobs.set(`${repository}:${runId}`, names)
     },
-    failNext(method, error) {
+    failNext (method, error) {
       failures.set(method, error)
     },
     // Observation.
     dispatches,
     calls,
     // The port.
-    async dispatchWorkflow(params) {
+    async dispatchWorkflow (params) {
       record('dispatchWorkflow', params)
       const { repository, workflowId, inputs } = params
       const runId = nextRunId
@@ -117,7 +117,7 @@ export function createInMemoryGitHubClient({ firstRunId = 9001 } = {}) {
         runUrl: `https://github.com/${repository}/actions/runs/${runId}`
       }
     },
-    async listWorkflowRuns(params) {
+    async listWorkflowRuns (params) {
       record('listWorkflowRuns', params)
       const { repository, workflowId, createdFrom } = params
 
@@ -125,7 +125,7 @@ export function createInMemoryGitHubClient({ firstRunId = 9001 } = {}) {
         .filter((run) => Date.parse(run.createdAt) >= Date.parse(createdFrom))
         .toSorted((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
     },
-    async getRunReport(params) {
+    async getRunReport (params) {
       record('getRunReport', params)
       const { repository, runId, runAttempt, environment } = params
 
@@ -134,7 +134,7 @@ export function createInMemoryGitHubClient({ firstRunId = 9001 } = {}) {
         runAttempt
       )
     },
-    async listCommits(params) {
+    async listCommits (params) {
       record('listCommits', params)
       const { repository, path, since } = params
 
@@ -149,12 +149,12 @@ export function createInMemoryGitHubClient({ firstRunId = 9001 } = {}) {
         )
         .map(({ sha, message, committedAt }) => ({ sha, message, committedAt }))
     },
-    async listRunJobNames(params) {
+    async listRunJobNames (params) {
       record('listRunJobNames', params)
 
       return jobs.get(`${params.repository}:${params.runId}`) ?? []
     },
-    async isAncestor(params) {
+    async isAncestor (params) {
       record('isAncestor', params)
       const { repository, ancestor, descendant } = params
 

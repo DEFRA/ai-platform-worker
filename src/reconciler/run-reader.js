@@ -17,7 +17,7 @@ const PUSH_RUN_NAME = 'apply changed environments'
 
 // One run at a time, in order, until enough are found: each check costs GitHub
 // calls, so the runs are not checked together.
-async function collectContaining(runs, contains, found = []) {
+async function collectContaining (runs, contains, found = []) {
   if (runs.length === 0 || found.length >= MAX_APPLY_RUNS) {
     return found
   }
@@ -34,7 +34,7 @@ async function collectContaining(runs, contains, found = []) {
 // A dispatched apply names its environment. A push apply covers every
 // environment that changed, so its jobs say which: a reusable workflow's
 // job reads `{caller job} / {job}`, and the matrix job is the environment.
-async function appliesTo(github, { repository, environment, run, signal }) {
+async function appliesTo (github, { repository, environment, run, signal }) {
   const named = APPLY_RUN_NAME.exec(run.name)
 
   if (named && !run.name.startsWith(PUSH_RUN_NAME)) {
@@ -50,7 +50,7 @@ async function appliesTo(github, { repository, environment, run, signal }) {
   return jobs.some((job) => job.split(' / ').includes(environment))
 }
 
-async function containsCommit(github, params) {
+async function containsCommit (github, params) {
   const { repository, commit, run, signal } = params
 
   if (!(await appliesTo(github, params))) {
@@ -69,7 +69,7 @@ async function containsCommit(github, params) {
   })
 }
 
-async function findSubmitRuns(
+async function findSubmitRuns (
   github,
   { repository, operationId, createdFrom, signal }
 ) {
@@ -84,7 +84,7 @@ async function findSubmitRuns(
   return runs.filter((run) => run.name.includes(`(${operationId})`))
 }
 
-async function findDispatchedApply(
+async function findDispatchedApply (
   github,
   { repository, commandId, createdFrom, signal }
 ) {
@@ -98,7 +98,7 @@ async function findDispatchedApply(
   return runs.find((run) => run.name.includes(commandId))
 }
 
-async function findAppliesContaining(github, params) {
+async function findAppliesContaining (github, params) {
   const { repository, environment, commit, signal } = params
   const runs = await github.listWorkflowRuns({
     repository,
@@ -135,7 +135,7 @@ async function findAppliesContaining(github, params) {
  * apply is this command's, which applies contain a commit.
  * @param {{github: import('#/github/github-client.js').GitHubClient}} deps
  */
-export function createRunReader({ github }) {
+export function createRunReader ({ github }) {
   return {
     /**
      * The submit runs of an operation created from the time, newest first.

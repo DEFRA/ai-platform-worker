@@ -6,7 +6,7 @@
 
 const MAX_RESOURCES = 500
 
-function entry(type, name, id) {
+function entry (type, name, id) {
   return name && id ? [{ type, name: String(name), id: String(id) }] : []
 }
 
@@ -15,7 +15,7 @@ function entry(type, name, id) {
  * @param {string|null} team - the team slug
  * @returns {Array<{type: string, name: string, id: string}>} empty for a removal, a pin, or a team with no outputs
  */
-export function resourcesOf(report, team) {
+export function resourcesOf (report, team) {
   const outputs = report?.outputs?.teams?.value?.[team]
 
   if (!outputs) {

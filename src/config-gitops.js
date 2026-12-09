@@ -15,7 +15,7 @@ const VISIBILITY_TIMEOUT_MS = QUEUE_VISIBILITY_TIMEOUT_SECONDS * MS_PER_SECOND
 export const handlerTimeoutFormat = {
   name: 'handler-timeout-ms',
   coerce: Number,
-  validate(value) {
+  validate (value) {
     if (
       !Number.isInteger(value) ||
       value < 0 ||

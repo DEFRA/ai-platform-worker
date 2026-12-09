@@ -63,7 +63,7 @@ export class RunLookupIncompleteError extends Error {
   /**
    * @param {{repository: string, workflowId: string, budget: string}} details - `budget` says what was filled, such as "3 pages"
    */
-  constructor({ repository, workflowId, budget }) {
+  constructor ({ repository, workflowId, budget }) {
     super(
       `The runs of ${workflowId} in ${repository} fill ${budget}, so the search for a run is incomplete`
     )
@@ -78,7 +78,7 @@ export class RunLookupIncompleteError extends Error {
  * command.
  */
 export class CommitLookupIncompleteError extends Error {
-  constructor({ repository, path, pages }) {
+  constructor ({ repository, path, pages }) {
     super(
       `The commits of ${path} in ${repository} fill ${pages} pages, so the search for a commit is incomplete`
     )

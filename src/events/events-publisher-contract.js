@@ -9,7 +9,7 @@ import { exampleEvent } from '../../test/fixtures/gitops-messages.js'
  * @param {string} name
  * @param {() => {publisher: import('#/events/events-publisher.js').EventsPublisher, published: () => object[]}} createHarness
  */
-export function describeEventsPublisherContract(name, createHarness) {
+export function describeEventsPublisherContract (name, createHarness) {
   describe(`EventsPublisher contract: ${name}`, () => {
     let harness
 

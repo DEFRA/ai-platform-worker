@@ -12,7 +12,7 @@ import { createRunReader } from '#/reconciler/run-reader.js'
 const FROM = '2026-10-26T12:00:00Z'
 const COMMIT = { sha: SHA, committedAt: '2026-10-26T12:00:24Z' }
 
-function setup() {
+function setup () {
   const github = createInMemoryGitHubClient()
 
   return { github, reader: createRunReader({ github }) }

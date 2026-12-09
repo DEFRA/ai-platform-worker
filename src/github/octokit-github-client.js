@@ -23,7 +23,7 @@ const ROUTES = {
     'POST /repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches'
 }
 
-function parseRepository(repository) {
+function parseRepository (repository) {
   const [owner, repo] = repository.split('/')
 
   return { owner, repo }
@@ -31,7 +31,7 @@ function parseRepository(repository) {
 
 // The run report is uploaded unzipped (`archive: false`), so the download is
 // the JSON file itself, whatever content type the storage host labels it.
-function parseReport(data) {
+function parseReport (data) {
   if (typeof data === 'string') {
     return JSON.parse(data)
   }
@@ -43,7 +43,7 @@ function parseReport(data) {
   return data
 }
 
-function toRun(run) {
+function toRun (run) {
   return {
     id: run.id,
     name: run.display_title ?? run.name,
@@ -58,7 +58,7 @@ function toRun(run) {
   }
 }
 
-function toCommit(commit) {
+function toCommit (commit) {
   return {
     sha: commit.sha,
     message: commit.commit.message,
@@ -66,13 +66,13 @@ function toCommit(commit) {
   }
 }
 
-function newestFirst(a, b) {
+function newestFirst (a, b) {
   return Date.parse(b.createdAt) - Date.parse(a.createdAt) || b.id - a.id
 }
 
 // Pages are read until one is short; a full page at the budget means more
 // may lie beyond it, so the caller gets the error, not a partial list.
-async function readAllPages(readPage, incomplete, page = 1, items = []) {
+async function readAllPages (readPage, incomplete, page = 1, items = []) {
   if (page > MAX_PAGES) {
     throw incomplete()
   }
@@ -87,8 +87,8 @@ async function readAllPages(readPage, incomplete, page = 1, items = []) {
 
 // Every read goes through `retry`; a request that must not be repeated (the
 // dispatch) goes through `send` alone. Each call carries the handler's signal.
-function createTransport(clientFor, retryOptions) {
-  function send(repository, route, params, signal) {
+function createTransport (clientFor, retryOptions) {
+  function send (repository, route, params, signal) {
     return clientFor(repository).request(route, {
       ...parseRepository(repository),
       ...params,
@@ -96,14 +96,14 @@ function createTransport(clientFor, retryOptions) {
     })
   }
 
-  function read(repository, route, params, signal) {
+  function read (repository, route, params, signal) {
     return retry(() => send(repository, route, params, signal), {
       signal,
       ...retryOptions
     })
   }
 
-  function download(repository, url, signal) {
+  function download (repository, url, signal) {
     return retry(
       () =>
         clientFor(repository).request({
@@ -118,7 +118,7 @@ function createTransport(clientFor, retryOptions) {
   return { send, read, download }
 }
 
-async function listRunPage({ read }, params, page) {
+async function listRunPage ({ read }, params, page) {
   const { repository, workflowId, createdFrom, signal } = params
   const { data } = await read(
     repository,
@@ -136,7 +136,7 @@ async function listRunPage({ read }, params, page) {
   return data.workflow_runs
 }
 
-async function listCommitPage({ read }, params, page) {
+async function listCommitPage ({ read }, params, page) {
   const { repository, path, since, signal } = params
   const { data } = await read(
     repository,
@@ -148,7 +148,7 @@ async function listCommitPage({ read }, params, page) {
   return data
 }
 
-async function findReportArtifact({ read }, params, name) {
+async function findReportArtifact ({ read }, params, name) {
   const { repository, runId, signal } = params
   const { data } = await read(
     repository,
@@ -168,11 +168,11 @@ async function findReportArtifact({ read }, params, name) {
   )
 }
 
-function createRunMethods(transport) {
+function createRunMethods (transport) {
   const { send, read, download } = transport
 
   return {
-    async dispatchWorkflow({ repository, workflowId, inputs, signal }) {
+    async dispatchWorkflow ({ repository, workflowId, inputs, signal }) {
       const { data } = await send(
         repository,
         ROUTES.dispatch,
@@ -191,7 +191,7 @@ function createRunMethods(transport) {
       }
     },
 
-    async listWorkflowRuns(params) {
+    async listWorkflowRuns (params) {
       const runs = await readAllPages(
         (page) => listRunPage(transport, params, page),
         () =>
@@ -205,7 +205,7 @@ function createRunMethods(transport) {
       return runs.map(toRun).toSorted(newestFirst)
     },
 
-    async getRunReport(params) {
+    async getRunReport (params) {
       const { repository, runAttempt, environment, signal } = params
       const artifact = await findReportArtifact(
         transport,
@@ -226,7 +226,7 @@ function createRunMethods(transport) {
       return reportOfAttempt(parseReport(file), runAttempt)
     },
 
-    async listRunJobNames({ repository, runId, signal }) {
+    async listRunJobNames ({ repository, runId, signal }) {
       const { data } = await read(
         repository,
         ROUTES.jobs,
@@ -239,9 +239,9 @@ function createRunMethods(transport) {
   }
 }
 
-function createCommitMethods(transport) {
+function createCommitMethods (transport) {
   return {
-    async listCommits(params) {
+    async listCommits (params) {
       const commits = await readAllPages(
         (page) => listCommitPage(transport, params, page),
         () =>
@@ -255,7 +255,7 @@ function createCommitMethods(transport) {
       return commits.map(toCommit)
     },
 
-    async isAncestor({ repository, ancestor, descendant, signal }) {
+    async isAncestor ({ repository, ancestor, descendant, signal }) {
       try {
         const { data } = await transport.read(
           repository,
@@ -287,7 +287,7 @@ function createCommitMethods(transport) {
  * @param {object} [deps.retryOptions] - passed to `retry`
  * @returns {import('#/github/github-client.js').GitHubClient}
  */
-export function createOctokitGitHubClient({ clientFor, retryOptions = {} }) {
+export function createOctokitGitHubClient ({ clientFor, retryOptions = {} }) {
   const transport = createTransport(clientFor, retryOptions)
 
   return {

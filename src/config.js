@@ -8,7 +8,7 @@ convict.addFormats(convictFormatWithValidator)
 convict.addFormat(handlerTimeoutFormat)
 convict.addFormat({
   name: 'repository',
-  validate(value) {
+  validate (value) {
     if (!/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(value)) {
       throw new Error('must be a repository as owner/name')
     }

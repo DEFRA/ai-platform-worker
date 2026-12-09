@@ -11,7 +11,7 @@ import { requestTracing } from '#/plugins/request-tracing.js'
 import { gitopsWorker } from '#/plugins/gitops-worker.js'
 import { metrics } from '@defra/cdp-metrics'
 
-export async function createServer({ worker = gitopsWorker } = {}) {
+export async function createServer ({ worker = gitopsWorker } = {}) {
   const server = Hapi.server({
     host: config.get('host'),
     port: config.get('port'),

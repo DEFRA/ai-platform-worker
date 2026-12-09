@@ -17,7 +17,7 @@ const CREDENTIALS = {
 const DISPATCH =
   'POST /repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches'
 
-function setup({ onRateLimit, routes = {} } = {}) {
+function setup ({ onRateLimit, routes = {} } = {}) {
   const github = createFakeGitHub({
     'GET /repos/{owner}/{repo}/commits': () => ({
       body: [],
@@ -263,7 +263,7 @@ describe('#github-app-client', () => {
     })
 
     // The token exchange either answers or stalls until its own signal aborts.
-    function realAuthSetup({ stallExchange = false } = {}) {
+    function realAuthSetup ({ stallExchange = false } = {}) {
       const exchanges = []
       const github = createFakeGitHub({
         [TOKEN_ROUTE]: () => ({

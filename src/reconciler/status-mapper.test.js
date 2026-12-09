@@ -21,7 +21,7 @@ const COMMIT = { sha: SHA, committedAt: '2026-10-26T12:00:24Z' }
 const REQUESTED = exampleReconcile('requested')
 const COMMITTED = exampleReconcile('committed')
 
-function facts(extra = {}) {
+function facts (extra = {}) {
   return {
     command: REQUESTED,
     run: workflowRun({ id: 25000000001 }),
@@ -31,7 +31,7 @@ function facts(extra = {}) {
   }
 }
 
-function expectValid(event) {
+function expectValid (event) {
   expect(validateEvent(event)).toEqual({ valid: true, errors: [] })
 }
 

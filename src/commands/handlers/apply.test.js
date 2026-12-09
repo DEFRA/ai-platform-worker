@@ -8,7 +8,7 @@ import { applyInputs } from '#/github/workflow-dispatcher.js'
 
 const APPLY = exampleApply({ createdAt: '2026-10-26T14:00:00Z' })
 
-function seedApplyRunOf(world, command) {
+function seedApplyRunOf (world, command) {
   world.github.seedRuns(TENANTS_REPO, 'apply.yml', [
     workflowRun({
       id: 8,

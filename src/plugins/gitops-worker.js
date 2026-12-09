@@ -9,7 +9,7 @@ import { createWorkerRuntime } from '#/worker-runtime.js'
 export const gitopsWorker = {
   plugin: {
     name: 'gitops-worker',
-    register(server, options = {}) {
+    register (server, options = {}) {
       const { createRuntime = createWorkerRuntime } = options
       const consumer = createRuntime({
         logger: server.logger,

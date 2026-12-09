@@ -11,7 +11,7 @@ import { describeGitHubClientContract } from '#/github/github-client-contract.js
 const API = 'https://api.github.com'
 const NO_WAIT = { sleep: async () => {}, random: () => 0 }
 
-function restRun(run) {
+function restRun (run) {
   return {
     id: run.id,
     name: run.name,
@@ -29,7 +29,7 @@ function restRun(run) {
 
 // api.github.com as the contract's harness sees it: seeded with what GitHub
 // would hold, and recording what was dispatched.
-function createHarness() {
+function createHarness () {
   const state = {
     runs: new Map(),
     commits: new Map(),
@@ -183,7 +183,7 @@ function createHarness() {
 
 describeGitHubClientContract('Octokit adapter', createHarness)
 
-function clientOver(routes, retryOptions = NO_WAIT) {
+function clientOver (routes, retryOptions = NO_WAIT) {
   const { fetch, requests } = createFakeGitHub(routes)
   const octokit = new Octokit({
     request: { fetch, retries: 0 },
@@ -302,7 +302,7 @@ describe('#octokit-github-client', () => {
     const PAGE = 100
     const MAX_PAGES = 3
 
-    function restRuns(count) {
+    function restRuns (count) {
       return Array.from({ length: count }, (_, index) => ({
         id: index + 1,
         name: 'submit',
@@ -315,7 +315,7 @@ describe('#octokit-github-client', () => {
       }))
     }
 
-    function clientWithPages(lengths) {
+    function clientWithPages (lengths) {
       const pages = []
       const { client } = clientOver({
         [RUNS_ROUTE]: ({ query }) => {
@@ -371,7 +371,7 @@ describe('#octokit-github-client', () => {
       since: '2026-10-26T12:00:00Z'
     }
 
-    function restCommits(count, message = 'chore: another change') {
+    function restCommits (count, message = 'chore: another change') {
       return Array.from({ length: count }, (_, index) => ({
         sha: String(index + 1).padStart(40, '0'),
         commit: {
@@ -381,7 +381,7 @@ describe('#octokit-github-client', () => {
       }))
     }
 
-    function clientWithPages(pagesOfCommits) {
+    function clientWithPages (pagesOfCommits) {
       const pages = []
       const { client } = clientOver({
         [COMMITS_ROUTE]: ({ query }) => {

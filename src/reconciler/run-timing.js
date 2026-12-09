@@ -12,7 +12,7 @@
  * @param {string} submittedAt - ISO 8601
  * @returns {boolean}
  */
-export function canBeRunSubmittedAt(run, submittedAt) {
+export function canBeRunSubmittedAt (run, submittedAt) {
   return (
     run.status !== 'completed' ||
     Date.parse(run.updatedAt) >= Date.parse(submittedAt)

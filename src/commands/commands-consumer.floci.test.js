@@ -27,7 +27,7 @@ describe.skipIf(!endpoint)('commands consumer on Floci (FIFO)', () => {
   let deadLetterUrl
   let consumer
 
-  async function createFifo(name, attributes = {}) {
+  async function createFifo (name, attributes = {}) {
     const { QueueUrl } = await sqs.send(
       new CreateQueueCommand({
         QueueName: name,
@@ -42,7 +42,7 @@ describe.skipIf(!endpoint)('commands consumer on Floci (FIFO)', () => {
     return QueueUrl
   }
 
-  async function arnOf(url) {
+  async function arnOf (url) {
     const { Attributes } = await sqs.send(
       new GetQueueAttributesCommand({
         QueueUrl: url,
@@ -53,7 +53,7 @@ describe.skipIf(!endpoint)('commands consumer on Floci (FIFO)', () => {
     return Attributes.QueueArn
   }
 
-  function send(command) {
+  function send (command) {
     return sqs.send(
       new SendMessageCommand({
         QueueUrl: queueUrl,
@@ -64,7 +64,7 @@ describe.skipIf(!endpoint)('commands consumer on Floci (FIFO)', () => {
     )
   }
 
-  function start(handler) {
+  function start (handler) {
     consumer = createCommandsConsumer({
       queueUrl,
       sqs,

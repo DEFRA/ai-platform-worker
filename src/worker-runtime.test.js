@@ -22,7 +22,7 @@ const SETTINGS = {
   shutdownWaitMs: 20000
 }
 
-function build(settings = SETTINGS) {
+function build (settings = SETTINGS) {
   const logger = createFakeLogger()
   const metrics = createFakeMetrics()
   const consumer = { start: vi.fn(), stop: vi.fn(), isRunning: false }

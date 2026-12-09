@@ -2,7 +2,7 @@ import { config } from '#/config.js'
 
 import { createServer } from '#/server.js'
 
-export async function startServer(options) {
+export async function startServer (options) {
   const server = await createServer(options)
   await server.start()
 

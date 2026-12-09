@@ -17,7 +17,7 @@ const SERVER_ERROR = 500
  * @param {Error & {status?: number, code?: string, cause?: {code?: string}}} error
  * @returns {boolean}
  */
-export function isTransientError(error) {
+export function isTransientError (error) {
   if (error.name === 'AbortError' || error.name === 'TimeoutError') {
     return false
   }
@@ -30,7 +30,7 @@ export function isTransientError(error) {
 }
 
 // Waits, and stops waiting the moment the handler's signal aborts.
-function sleepUnlessAborted(ms, signal) {
+function sleepUnlessAborted (ms, signal) {
   return delay(ms, undefined, { signal }).catch((error) => {
     throw signal?.aborted ? signal.reason : error
   })
@@ -52,7 +52,7 @@ function sleepUnlessAborted(ms, signal) {
  * @param {(ms: number, signal?: AbortSignal) => Promise<void>} [options.sleep]
  * @returns {Promise<T>}
  */
-export async function retry(
+export async function retry (
   operation,
   {
     retries = 2,
@@ -64,7 +64,7 @@ export async function retry(
     sleep = sleepUnlessAborted
   } = {}
 ) {
-  async function attempt(number) {
+  async function attempt (number) {
     try {
       return await operation()
     } catch (error) {

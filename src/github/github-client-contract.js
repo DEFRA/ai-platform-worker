@@ -30,7 +30,7 @@ const THIRD_RUN_ID = 3
  * @param {string} character
  * @returns {string} a commit SHA made of the one character
  */
-function sha(character) {
+function sha (character) {
   return character.repeat(SHA_LENGTH)
 }
 
@@ -44,7 +44,7 @@ function sha(character) {
  * @param {string} name
  * @param {() => object} createHarness
  */
-export function describeGitHubClientContract(name, createHarness) {
+export function describeGitHubClientContract (name, createHarness) {
   describe(`GitHubClient contract: ${name}`, () => {
     const context = {}
 
@@ -68,7 +68,7 @@ export function describeGitHubClientContract(name, createHarness) {
  * @param {number} runAttempt
  * @returns {Promise<object|null>} the report the client reads for the run
  */
-function readReport({ harness }, runId, runAttempt) {
+function readReport ({ harness }, runId, runAttempt) {
   return harness.client.getRunReport({
     repository: REPO,
     runId,
@@ -77,7 +77,7 @@ function readReport({ harness }, runId, runAttempt) {
   })
 }
 
-function describeDispatchWorkflow(context) {
+function describeDispatchWorkflow (context) {
   describe('dispatchWorkflow', () => {
     test('dispatches the workflow with its inputs and returns the run it created', async () => {
       const { harness } = context
@@ -114,7 +114,7 @@ function describeDispatchWorkflow(context) {
   })
 }
 
-function describeListWorkflowRuns(context) {
+function describeListWorkflowRuns (context) {
   describe('listWorkflowRuns', () => {
     const inProgressRun = () =>
       workflowRun({
@@ -160,7 +160,7 @@ function describeListWorkflowRuns(context) {
   })
 }
 
-function describeGetRunReport(context) {
+function describeGetRunReport (context) {
   describe('getRunReport', () => {
     test('returns the parsed run report of the run', async () => {
       const report = { outcome: 'success', operations: [] }
@@ -191,7 +191,7 @@ function describeGetRunReport(context) {
 // A rerun keeps its run ID and the workflows' artifact name has no overwrite,
 // so the report an earlier attempt uploaded is still on the run. Its events say
 // which attempt wrote it.
-function describeGetRunReportAttempts(context) {
+function describeGetRunReportAttempts (context) {
   describe('getRunReport across attempts', () => {
     test('returns the report whose events belong to the attempt asked for', async () => {
       const report = {
@@ -258,7 +258,7 @@ function describeGetRunReportAttempts(context) {
   })
 }
 
-function describeListCommits(context) {
+function describeListCommits (context) {
   describe('listCommits', () => {
     test('lists the commits on main for the path since the time, newest first', async () => {
       const { harness } = context
@@ -301,7 +301,7 @@ function describeListCommits(context) {
   })
 }
 
-function describeListRunJobNames(context) {
+function describeListRunJobNames (context) {
   describe('listRunJobNames', () => {
     test('lists the names of the jobs of a run', async () => {
       const jobNames = ['apply / infradev', 'apply / pause infradev']
@@ -327,7 +327,7 @@ function describeListRunJobNames(context) {
   })
 }
 
-function describeIsAncestor(context) {
+function describeIsAncestor (context) {
   describe('isAncestor', () => {
     const isAncestor = (ancestor, descendant) =>
       context.harness.client.isAncestor({

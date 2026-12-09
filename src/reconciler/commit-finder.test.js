@@ -12,7 +12,7 @@ import { createCommitFinder } from '#/reconciler/commit-finder.js'
 
 const SINCE = '2026-10-26T12:00:00Z'
 
-function setup(commits) {
+function setup (commits) {
   const github = createInMemoryGitHubClient()
 
   github.seedCommits(TENANTS_REPO, commits)

@@ -7,8 +7,8 @@
  * @param {ReturnType<import('#/github/workflow-dispatcher.js').createWorkflowDispatcher>} deps.dispatcher
  * @returns {(command: object, context: {signal?: AbortSignal, logger?: import('pino').Logger}) => Promise<'dispatched'|'duplicate'>}
  */
-export function createApplyHandler({ dispatcher }) {
-  return async function handleApply(command, { signal, logger }) {
+export function createApplyHandler ({ dispatcher }) {
+  return async function handleApply (command, { signal, logger }) {
     const { dispatched } = await dispatcher.dispatchApply(command, { signal })
 
     if (!dispatched) {

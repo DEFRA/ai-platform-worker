@@ -4,16 +4,16 @@ import { assertPublishableEvent } from '#/events/events-publisher.js'
  * An in-memory `EventsPublisher`: it refuses an invalid event as the real one
  * does, records every event it accepts, and can fail the next publish.
  */
-export function createInMemoryEventsPublisher() {
+export function createInMemoryEventsPublisher () {
   const events = []
   let failure = null
 
   return {
     events,
-    failNext(error) {
+    failNext (error) {
       failure = error
     },
-    async publish(event, { signal } = {}) {
+    async publish (event, { signal } = {}) {
       signal?.throwIfAborted()
       assertPublishableEvent(event)
 

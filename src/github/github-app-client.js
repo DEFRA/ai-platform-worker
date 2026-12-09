@@ -35,7 +35,7 @@ const ALLOWED_WRITE_ROUTES = new Set([
 ])
 const ALLOWED_WORKFLOWS = new Set([SUBMIT_WORKFLOW, APPLY_WORKFLOW])
 
-function assertScope(repositoryNames, permissions) {
+function assertScope (repositoryNames, permissions) {
   if (
     !Array.isArray(repositoryNames) ||
     repositoryNames.length === 0 ||
@@ -65,7 +65,7 @@ function assertScope(repositoryNames, permissions) {
  * @param {string | null} base64PrivateKey
  * @returns {string | null}
  */
-export function toPemPrivateKey(base64PrivateKey) {
+export function toPemPrivateKey (base64PrivateKey) {
   return base64PrivateKey
     ? Buffer.from(base64PrivateKey, 'base64').toString('utf8')
     : null
@@ -75,7 +75,7 @@ export function toPemPrivateKey(base64PrivateKey) {
  * The App credentials from configuration.
  * @returns {{appId: string|null, installationId: string|null, privateKey: string|null}}
  */
-export function credentialsFromConfig() {
+export function credentialsFromConfig () {
   return {
     appId: config.get('github.appId'),
     installationId: config.get('github.installationId'),
@@ -90,11 +90,11 @@ const HOUR_MS = 60 * 60 * 1000
 const TOKEN_EXPIRY_MARGIN_MS = 60 * 1000
 const TOKEN_CACHE_TTL_MS = HOUR_MS - TOKEN_EXPIRY_MARGIN_MS
 
-function createTokenCache(now = Date.now) {
+function createTokenCache (now = Date.now) {
   const entries = new Map()
 
   return {
-    get(key) {
+    get (key) {
       const entry = entries.get(key)
 
       if (entry && entry.expiresAt <= now()) {
@@ -104,7 +104,7 @@ function createTokenCache(now = Date.now) {
 
       return entry?.value
     },
-    set(key, value) {
+    set (key, value) {
       entries.set(key, { value, expiresAt: now() + TOKEN_CACHE_TTL_MS })
     }
   }
@@ -113,7 +113,7 @@ function createTokenCache(now = Date.now) {
 // Every caller owns its resilience (the adapter retries reads, the handler
 // owns the dispatch), so Octokit's bundled retry and throttling plugins, which
 // would sleep inside a request for minutes, are both off.
-function createBaseOctokit({ auth, fetch } = {}) {
+function createBaseOctokit ({ auth, fetch } = {}) {
   const octokit = new Octokit({
     auth,
     request: { retries: 0, ...(fetch ? { fetch } : {}) },
@@ -131,7 +131,7 @@ function createBaseOctokit({ auth, fetch } = {}) {
 // whatever token the client holds. Octokit runs the hook registered last
 // first, so this is registered after the authentication hook and refuses
 // before a token is minted.
-function refuseUnlistedWrites(octokit) {
+function refuseUnlistedWrites (octokit) {
   octokit.hook.before('request', (options) => {
     const route = `${options.method} ${options.url}`
 
@@ -156,7 +156,7 @@ function refuseUnlistedWrites(octokit) {
   return octokit
 }
 
-function reportRateLimit(octokit, onRateLimit) {
+function reportRateLimit (octokit, onRateLimit) {
   octokit.hook.after('request', (response) => {
     const remaining = Number(response.headers?.['x-ratelimit-remaining'])
 
@@ -182,7 +182,7 @@ function reportRateLimit(octokit, onRateLimit) {
  * @param {(remaining: number) => void} [deps.onRateLimit]
  * @returns {Octokit}
  */
-export function createGithubAppClient(
+export function createGithubAppClient (
   { repositoryNames, permissions = WORKER_PERMISSIONS } = {},
   {
     credentials = credentialsFromConfig(),

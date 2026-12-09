@@ -40,7 +40,7 @@ const requested = () =>
 const committed = (state = 'committed') =>
   exampleReconcile(state, { createdAt: '2026-10-26T12:10:00Z' })
 
-function submitRun(overrides = {}) {
+function submitRun (overrides = {}) {
   return workflowRun({
     id: 25000000001,
     name: SUBMIT_RUN_NAME,
@@ -49,7 +49,7 @@ function submitRun(overrides = {}) {
   })
 }
 
-function applyRun(overrides = {}) {
+function applyRun (overrides = {}) {
   return workflowRun({
     id: 25000000010,
     name: 'apply infradev',
@@ -59,13 +59,13 @@ function applyRun(overrides = {}) {
   })
 }
 
-function withCommit(world) {
+function withCommit (world) {
   world.github.seedCommits(TENANTS_REPO, [
     mainCommit({ path: TEAM_PATH, sha: SHA, committedAt: COMMIT_TIME })
   ])
 }
 
-function context(world) {
+function context (world) {
   return { logger: world.logger }
 }
 
@@ -214,7 +214,7 @@ describe('#reconcile handler', () => {
         ]
       }
 
-      function seedRefusedRun(world, runTimes) {
+      function seedRefusedRun (world, runTimes) {
         world.github.seedRuns(TENANTS_REPO, 'submit.yml', [
           submitRun({ conclusion: 'failure', ...runTimes })
         ])
@@ -852,7 +852,7 @@ describe('#reconcile handler', () => {
       createdAt: '2026-10-26T12:01:00Z'
     })
 
-    function seedProbe(world) {
+    function seedProbe (world) {
       withCommit(world)
       world.github.seedAncestor(TENANTS_REPO, SHA, 'b'.repeat(40))
       world.github.seedRuns(TENANTS_REPO, 'apply.yml', [
@@ -893,7 +893,7 @@ describe('#reconcile handler', () => {
       })
 
       // Newer applies of another environment, newest first once sorted.
-      function prodRuns(count) {
+      function prodRuns (count) {
         return Array.from({ length: count }, (_, index) =>
           applyRun({
             id: 4000 + index,
@@ -906,7 +906,7 @@ describe('#reconcile handler', () => {
         )
       }
 
-      function seedBehind(world, count) {
+      function seedBehind (world, count) {
         withCommit(world)
         world.github.seedAncestor(TENANTS_REPO, SHA, 'b'.repeat(40))
         world.github.seedRuns(TENANTS_REPO, 'apply.yml', [
@@ -1125,7 +1125,7 @@ describe('#reconcile handler', () => {
     const DISPATCH_ROUTE =
       'POST /repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches'
 
-    function newerChanges(count) {
+    function newerChanges (count) {
       return Array.from({ length: count }, (_, index) => ({
         sha: String(index + 1).padStart(40, '0'),
         commit: {
@@ -1145,7 +1145,7 @@ describe('#reconcile handler', () => {
 
     // GitHub as the reconcile reads it: one succeeded submit run, the
     // path's history in pages of 100, and a record of what was dispatched.
-    function reconcilerOver(history) {
+    function reconcilerOver (history) {
       const pages = []
       const dispatches = []
       const { fetch } = createFakeGitHub({

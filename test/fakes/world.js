@@ -13,7 +13,7 @@ import { createRunReader } from '#/reconciler/run-reader.js'
  * the composition root wires them, for handler tests.
  * @param {{nowIso?: string}} [options]
  */
-export function createWorld({ nowIso = '2026-10-26T12:15:00Z' } = {}) {
+export function createWorld ({ nowIso = '2026-10-26T12:15:00Z' } = {}) {
   const github = createInMemoryGitHubClient()
   const events = createInMemoryEventsPublisher()
   const metrics = createFakeMetrics()

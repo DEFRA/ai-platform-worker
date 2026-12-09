@@ -18,7 +18,7 @@ import { validateEvent } from '#/contracts/message-validators.js'
  * the event, which carries a requester.
  * @param {unknown} event
  */
-export function assertPublishableEvent(event) {
+export function assertPublishableEvent (event) {
   const { valid, errors } = validateEvent(event)
 
   if (!valid) {
@@ -38,7 +38,7 @@ export function assertPublishableEvent(event) {
  * @param {{operationId: string|null, action: string, commitSha?: string, environment: string}} event
  * @returns {string}
  */
-export function eventGroupId({ operationId, action, commitSha, environment }) {
+export function eventGroupId ({ operationId, action, commitSha, environment }) {
   if (operationId) {
     return operationId
   }

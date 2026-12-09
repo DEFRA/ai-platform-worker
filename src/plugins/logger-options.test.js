@@ -7,10 +7,10 @@ import { loggerOptions } from '#/plugins/logger-options.js'
 
 vi.mock('@defra/hapi-tracing', () => ({ getTraceId: vi.fn() }))
 
-function capture() {
+function capture () {
   const lines = []
   const stream = new Writable({
-    write(chunk, _encoding, callback) {
+    write (chunk, _encoding, callback) {
       lines.push(JSON.parse(chunk.toString()))
       callback()
     }

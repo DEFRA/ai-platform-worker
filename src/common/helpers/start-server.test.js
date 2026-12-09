@@ -10,7 +10,7 @@ describe('#startServer', () => {
   const worker = {
     plugin: {
       name: 'gitops-worker',
-      register(server) {
+      register (server) {
         server.decorate('server', 'gitopsConsumer', { isRunning: true })
       }
     }

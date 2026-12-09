@@ -1,7 +1,7 @@
 import { gitopsWorker } from '#/plugins/gitops-worker.js'
 import { createServer } from '#/server.js'
 
-function fakeConsumer() {
+function fakeConsumer () {
   const state = { running: false }
 
   return {
@@ -12,13 +12,13 @@ function fakeConsumer() {
     stop: vi.fn(async () => {
       state.running = false
     }),
-    get isRunning() {
+    get isRunning () {
       return state.running
     }
   }
 }
 
-async function serverWith(consumer) {
+async function serverWith (consumer) {
   const createRuntime = vi.fn().mockReturnValue(consumer)
   const server = await createServer({
     worker: { plugin: gitopsWorker.plugin, options: { createRuntime } }

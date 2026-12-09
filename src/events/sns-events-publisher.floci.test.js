@@ -25,7 +25,7 @@ describe.skipIf(!endpoint)(
     let queueUrl
     let publisher
 
-    async function receiveAll() {
+    async function receiveAll () {
       const { Messages = [] } = await sqs.send(
         new ReceiveMessageCommand({
           QueueUrl: queueUrl,

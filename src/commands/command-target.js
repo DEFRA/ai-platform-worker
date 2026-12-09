@@ -9,7 +9,7 @@ export class CommandRefusedError extends Error {
    * @param {string} code - a stable code
    * @param {string} message - never includes the command's document or requester
    */
-  constructor(code, message) {
+  constructor (code, message) {
     super(message)
     this.name = 'CommandRefusedError'
     this.code = code
@@ -23,7 +23,7 @@ export class CommandRefusedError extends Error {
  * @param {{repository: string, environment: string, path: string|null}} command
  * @param {Set<string>} allowedRepositories - `owner/name`
  */
-export function assertCommandTarget(command, allowedRepositories) {
+export function assertCommandTarget (command, allowedRepositories) {
   if (!allowedRepositories.has(command.repository)) {
     throw new CommandRefusedError(
       'repository-refused',

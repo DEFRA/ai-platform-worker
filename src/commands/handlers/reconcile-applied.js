@@ -10,13 +10,13 @@ import {
 // among the latest, and a reconcile must not spend the rate budget.
 const MAX_REPORT_READS = 5
 
-async function freshApply({ dispatcher }, command, signal, outcome) {
+async function freshApply ({ dispatcher }, command, signal, outcome) {
   await dispatcher.dispatchApply(command, { signal })
 
   return outcome
 }
 
-async function publishFromReport(
+async function publishFromReport (
   { events, now },
   { command, run, commit, report, signal }
 ) {
@@ -39,7 +39,7 @@ async function publishFromReport(
   return 'deploy-failed'
 }
 
-async function reportOfRun({ github }, command, run, signal) {
+async function reportOfRun ({ github }, command, run, signal) {
   return github.getRunReport({
     repository: command.repository,
     runId: run.id,
@@ -51,7 +51,7 @@ async function reportOfRun({ github }, command, run, signal) {
 
 // The runs newest first: an active run is the answer, a completed one answers
 // through its report, and the rest are passed over. Null when none answers.
-async function reconcileRuns(deps, { command, runs, commit, signal }) {
+async function reconcileRuns (deps, { command, runs, commit, signal }) {
   let reportsRead = 0
 
   for (const run of runs) {
@@ -103,10 +103,10 @@ async function reconcileRuns(deps, { command, runs, commit, signal }) {
  * @param {object} deps
  * @returns {(command: object, context: {signal?: AbortSignal, logger?: import('pino').Logger}) => Promise<string>}
  */
-export function createAppliedReconciler(deps) {
+export function createAppliedReconciler (deps) {
   const { runReader, commitFinder, now, settings } = deps
 
-  return async function reconcileApplied(command, { signal, logger }) {
+  return async function reconcileApplied (command, { signal, logger }) {
     const commit = await commitFinder.find({
       repository: command.repository,
       path: command.path,

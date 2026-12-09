@@ -12,11 +12,11 @@ import { createRunReader } from '#/reconciler/run-reader.js'
 import { createSnsClient } from '#/sns/sns-client.js'
 import { createSqsClient } from '#/sqs/sqs-client.js'
 
-function nameOf(repository) {
+function nameOf (repository) {
   return repository.split('/')[1]
 }
 
-function requireMessaging({ commandsQueueUrl, eventsTopicArn }) {
+function requireMessaging ({ commandsQueueUrl, eventsTopicArn }) {
   if (!commandsQueueUrl || !eventsTopicArn) {
     throw new Error(
       'GITOPS_COMMANDS_QUEUE_URL and GITOPS_EVENTS_TOPIC_ARN must both be set'
@@ -34,7 +34,7 @@ function requireMessaging({ commandsQueueUrl, eventsTopicArn }) {
  * @param {object} [overrides] - the parts to replace, for a test
  * @returns {ReturnType<typeof createCommandsConsumer>}
  */
-export function createWorkerRuntime(
+export function createWorkerRuntime (
   { logger, metrics },
   {
     settings = config.get('gitops'),

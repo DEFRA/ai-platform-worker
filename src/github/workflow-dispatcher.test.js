@@ -141,7 +141,7 @@ describe('#workflow-dispatcher', () => {
   })
 
   describe('dispatcher', () => {
-    function setup() {
+    function setup () {
       const github = createInMemoryGitHubClient()
       const metrics = createFakeMetrics()
       let clock = 1000

@@ -11,7 +11,7 @@ import { randomUUID } from 'node:crypto'
  * @param {{maxReceiveCount?: number}} [options]
  */
 // The body as the test enqueued it: JSON when it parses, else the text.
-function bodyOf({ Body }) {
+function bodyOf ({ Body }) {
   try {
     return JSON.parse(Body)
   } catch {
@@ -19,13 +19,13 @@ function bodyOf({ Body }) {
   }
 }
 
-export function createFakeSqsQueue({ maxReceiveCount = 3 } = {}) {
+export function createFakeSqsQueue ({ maxReceiveCount = 3 } = {}) {
   const visible = []
   const inFlight = new Map()
   const deadLetters = []
   const deleted = []
 
-  function releaseUndeleted() {
+  function releaseUndeleted () {
     for (const message of inFlight.values()) {
       if (message.receives >= maxReceiveCount) {
         deadLetters.push(bodyOf(message))
@@ -37,7 +37,7 @@ export function createFakeSqsQueue({ maxReceiveCount = 3 } = {}) {
     inFlight.clear()
   }
 
-  async function receive(abortSignal) {
+  async function receive (abortSignal) {
     abortSignal?.throwIfAborted()
     releaseUndeleted()
 
@@ -68,17 +68,17 @@ export function createFakeSqsQueue({ maxReceiveCount = 3 } = {}) {
   return {
     deadLetters,
     deleted,
-    enqueue(body) {
+    enqueue (body) {
       visible.push({
         MessageId: randomUUID(),
         Body: typeof body === 'string' ? body : JSON.stringify(body),
         receives: 0
       })
     },
-    get pending() {
+    get pending () {
       return visible.length + inFlight.size
     },
-    async send(command, { abortSignal } = {}) {
+    async send (command, { abortSignal } = {}) {
       switch (command.constructor.name) {
         case 'ReceiveMessageCommand':
           return receive(abortSignal)

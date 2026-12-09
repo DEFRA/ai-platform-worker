@@ -19,9 +19,9 @@ import {
  * @param {string} deps.topicArn
  * @returns {import('#/events/events-publisher.js').EventsPublisher}
  */
-export function createSnsEventsPublisher({ client, topicArn }) {
+export function createSnsEventsPublisher ({ client, topicArn }) {
   return {
-    async publish(event, { signal } = {}) {
+    async publish (event, { signal } = {}) {
       assertPublishableEvent(event)
 
       await client.send(
