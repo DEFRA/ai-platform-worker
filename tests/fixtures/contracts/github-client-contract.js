@@ -75,7 +75,7 @@ function readReport ({ harness }, runId, runAttempt) {
 }
 
 function describeDispatchWorkflow (context) {
-  describe('dispatchWorkflow', () => {
+  describe('dispatching a workflow', () => {
     test(
       'dispatches the workflow with its inputs and ' +
         'returns the run it created',
@@ -116,7 +116,7 @@ function describeDispatchWorkflow (context) {
 }
 
 function describeListWorkflowRuns (context) {
-  describe('listWorkflowRuns', () => {
+  describe('listing the runs of a workflow', () => {
     const inProgressRun = () =>
       workflowRun({
         id: THIRD_RUN_ID,
@@ -165,7 +165,7 @@ function describeListWorkflowRuns (context) {
 }
 
 function describeGetRunReport (context) {
-  describe('getRunReport', () => {
+  describe('reading the report of a run', () => {
     test('returns the parsed run report of the run', async () => {
       const report = { outcome: 'success', operations: [] }
 
@@ -196,7 +196,7 @@ function describeGetRunReport (context) {
 // so the report an earlier attempt uploaded is still on the run. Its events say
 // which attempt wrote it.
 function describeGetRunReportAttempts (context) {
-  describe('getRunReport across attempts', () => {
+  describe('reading the report of a run with several attempts', () => {
     test(
       'returns the report whose events belong to the attempt asked for',
       async () => {
@@ -243,9 +243,7 @@ function describeGetRunReportAttempts (context) {
     )
 
     test(
-      'returns null for a report that names no attempt ' +
-        'when the run is a rerun, as it cannot be shown ' +
-        'to belong to it',
+      'returns null for a report naming no attempt when the run is a rerun',
       async () => {
         context.harness.seedReport(
           REPO,
@@ -261,9 +259,7 @@ function describeGetRunReportAttempts (context) {
     )
 
     test(
-      'returns a report that names no attempt for the ' +
-        'first attempt, the only one that could have ' +
-        'uploaded it',
+      'returns a report naming no attempt for the first attempt of a run',
       async () => {
         const report = { outcome: 'failure' }
 
@@ -283,7 +279,7 @@ function describeGetRunReportAttempts (context) {
 }
 
 function describeListCommits (context) {
-  describe('listCommits', () => {
+  describe('listing the commits that changed a path', () => {
     test(
       'lists the commits on main for the path since ' +
         'the time, newest first',
@@ -333,7 +329,7 @@ function describeListCommits (context) {
 }
 
 function describeListRunJobNames (context) {
-  describe('listRunJobNames', () => {
+  describe('listing the job names of a run', () => {
     test('lists the names of the jobs of a run', async () => {
       const jobNames = ['apply / infradev', 'apply / pause infradev']
 
@@ -359,7 +355,7 @@ function describeListRunJobNames (context) {
 }
 
 function describeIsAncestor (context) {
-  describe('isAncestor', () => {
+  describe('checking whether a commit is an ancestor', () => {
     const isAncestor = (ancestor, descendant) =>
       context.harness.client.isAncestor({
         repository: REPO,

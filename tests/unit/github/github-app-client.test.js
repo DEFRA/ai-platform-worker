@@ -47,7 +47,7 @@ function setup ({ onRateLimit, routes = {} } = {}) {
 }
 
 describe('the GitHub App client', () => {
-  describe('scope', () => {
+  describe('the scope of the token', () => {
     test('needs explicit repositories and permissions', () => {
       const deps = { credentials: CREDENTIALS }
 
@@ -90,8 +90,7 @@ describe('the GitHub App client', () => {
     })
 
     test(
-      'refuses to start without the App credentials, ' +
-        'naming the settings and not their values',
+      'refuses to start without App credentials, naming settings not values',
       () => {
         expect(() =>
           createGithubAppClient(
@@ -106,10 +105,9 @@ describe('the GitHub App client', () => {
     )
   })
 
-  describe('requests', () => {
+  describe('requests to GitHub', () => {
     test(
-      'mints an installation token down-scoped to the ' +
-        'repository and the allow-listed permissions',
+      'mints a token down-scoped to the repository and allowed permissions',
       async () => {
         const { client, github, tokens } = setup()
 
@@ -164,9 +162,7 @@ describe('the GitHub App client', () => {
     )
 
     test.each(['pause.yml', 'reconcile-all.yml', 'validate.yml', '12345'])(
-      'R2-F6: refuses a dispatch of %s, because the ' +
-        'App is exempt from the admin check and the ' +
-        'worker dispatches submit and apply only',
+      'refuses a dispatch of %s, which the worker never dispatches',
       async (workflow) => {
         const { client, github, tokens } = setup()
 
@@ -361,8 +357,7 @@ describe('the GitHub App client', () => {
       )
 
       test(
-        'binds each exchange to its own request signal, ' +
-          'so one handler timeout never aborts another',
+        'a handler timeout never aborts another handler’s token exchange',
         async () => {
           const { read, exchanges } = realAuthSetup({ stallExchange: true })
           const first = new AbortController()
@@ -420,7 +415,7 @@ describe('the GitHub App client', () => {
     }
   )
 
-  describe('credentials', () => {
+  describe('reading the App credentials', () => {
     test('decodes the base64 private key a CDP secret holds', () => {
       expect(
         toPemPrivateKey(Buffer.from('line1\nline2').toString('base64'))

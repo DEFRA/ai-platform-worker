@@ -23,7 +23,7 @@ import {
 } from '../../fixtures/gitops-messages.js'
 
 describe('dispatching workflows', () => {
-  describe('submitInputs', () => {
+  describe('the submit workflow inputs of a command', () => {
     test(
       'maps a team file write to the submit.yml ' +
         'inputs, with its revision and no base',
@@ -120,7 +120,7 @@ describe('dispatching workflows', () => {
     })
   })
 
-  describe('applyInputs', () => {
+  describe('the apply workflow inputs of a command', () => {
     test('names the environment and the command in the reason', () => {
       expect(
         applyInputs({
@@ -145,7 +145,7 @@ describe('dispatching workflows', () => {
     })
   })
 
-  describe('createdFromOf', () => {
+  describe('the earliest run time to search for a command', () => {
     test('is the command time less five seconds for clock difference', () => {
       expect(createdFromOf({ createdAt: '2026-10-26T12:00:10Z' })).toBe(
         '2026-10-26T12:00:05.000Z'
@@ -153,7 +153,7 @@ describe('dispatching workflows', () => {
     })
   })
 
-  describe('dispatcher', () => {
+  describe('dispatching the workflow of a command', () => {
     function setup () {
       const github = createInMemoryGitHubClient()
       const metrics = createFakeMetrics()

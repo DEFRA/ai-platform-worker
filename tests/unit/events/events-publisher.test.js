@@ -5,7 +5,7 @@ import {
 import { exampleEvent, SHA } from '../../fixtures/gitops-messages.js'
 
 describe('publishable events and their message groups', () => {
-  describe('assertPublishableEvent', () => {
+  describe('checking that an event can be published', () => {
     test('accepts a valid event', () => {
       expect(() =>
         assertPublishableEvent(exampleEvent('requested'))
@@ -38,7 +38,7 @@ describe('publishable events and their message groups', () => {
     )
   })
 
-  describe('eventGroupId', () => {
+  describe('choosing the message group of an event', () => {
     test('is the operation ID for an event with an operation', () => {
       expect(eventGroupId(exampleEvent('committed'))).toBe('op-7f3c9a1e')
     })

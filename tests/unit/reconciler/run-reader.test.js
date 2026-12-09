@@ -19,7 +19,7 @@ function setup () {
 }
 
 describe('reading workflow runs', () => {
-  describe('findSubmitRuns', () => {
+  describe('finding the submit runs of a command', () => {
     test(
       'keeps the submit runs whose name carries the ' +
         'operation ID, newest first',
@@ -80,7 +80,7 @@ describe('reading workflow runs', () => {
     )
   })
 
-  describe('findDispatchedApply', () => {
+  describe('finding the apply run dispatched for a command', () => {
     const COMMAND_ID = '0198a1b2-c3d4-7e5f-8a6b-000000000042'
 
     test('finds the apply run whose name carries the command ID', async () => {
@@ -116,7 +116,7 @@ describe('reading workflow runs', () => {
     })
   })
 
-  describe('findAppliesContaining', () => {
+  describe('finding the apply runs that contain a commit', () => {
     test(
       'keeps the runs whose head is the commit or a ' +
         'descendant, newest first',

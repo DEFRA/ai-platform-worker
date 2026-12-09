@@ -45,8 +45,7 @@ describe('the GitOps worker plugin', () => {
   )
 
   test(
-    'starts the consumer once the server has ' +
-      'started, and stops it in onPreStop, awaiting it',
+    'starts the consumer once the server starts, and stops it in onPreStop',
     async () => {
       const consumer = fakeConsumer()
       let release

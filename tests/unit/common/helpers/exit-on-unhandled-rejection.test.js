@@ -40,7 +40,7 @@ describe('exiting on an unhandled rejection', () => {
     expect(exit).toHaveBeenCalledWith(1)
   })
 
-  test('exits through process.exit by default', () => {
+  test('exits the process with code 1 by default', () => {
     const target = new EventEmitter()
     const logger = { fatal: vi.fn() }
     const exit = vi.spyOn(process, 'exit').mockImplementation(() => undefined)
@@ -51,7 +51,7 @@ describe('exiting on an unhandled rejection', () => {
     expect(exit).toHaveBeenCalledWith(1)
   })
 
-  test('registers on the process, with the shared logger, by default', () => {
+  test('listens for unhandled rejections on the process by default', () => {
     const on = vi.spyOn(process, 'on').mockImplementation(() => process)
 
     exitOnUnhandledRejection()

@@ -361,9 +361,7 @@ describe('the Octokit GitHub client', () => {
     )
 
     test(
-      'stops at the page budget and refuses to answer, ' +
-        'rather than reading an incomplete search as ' +
-        'absence',
+      'refuses to answer when the run search hits the page budget',
       async () => {
         const { client, pages } = clientWithPages([PAGE, PAGE, PAGE, PAGE])
 
@@ -438,9 +436,7 @@ describe('the Octokit GitHub client', () => {
     )
 
     test(
-      'stops at the page budget and refuses to answer, ' +
-        'rather than reading an incomplete search as ' +
-        'absence',
+      'refuses to answer when the commit search hits the page budget',
       async () => {
         const { client, pages } = clientWithPages(
           Array.from({ length: MAX_PAGES + 1 }, () => restCommits(PAGE))
@@ -573,8 +569,7 @@ describe('the Octokit GitHub client', () => {
   })
 
   test(
-    'is not an ancestor when GitHub does not know ' +
-      'the commit, and surfaces other errors',
+    'is not an ancestor for an unknown commit, and surfaces other errors',
     async () => {
       const { client } = clientOver({})
       const params = {

@@ -47,9 +47,7 @@ function setup (send = vi.fn().mockResolvedValue({})) {
 
 describe('the SNS events publisher', () => {
   test(
-    'publishes the event as JSON with its operation ' +
-      'as the group and its event ID as the ' +
-      'deduplication ID',
+    'publishes JSON grouped by operation and deduplicated by event ID',
     async () => {
       const { client, publisher } = setup()
       const event = exampleEvent('committed', { source: 'reconciler' })

@@ -36,7 +36,7 @@ function expectValid (event) {
 }
 
 describe('mapping run state to events', () => {
-  describe('runPhase', () => {
+  describe('telling the phase of a run', () => {
     test.each([
       [{ status: 'queued', conclusion: null }, 'active'],
       [{ status: 'in_progress', conclusion: null }, 'active'],
@@ -53,7 +53,7 @@ describe('mapping run state to events', () => {
     })
   })
 
-  describe('applyVerdict', () => {
+  describe('judging the outcome of an apply run', () => {
     const operations = [{ sha: SHA, operationIds: [OPERATION_ID] }]
 
     test.each([
@@ -80,7 +80,7 @@ describe('mapping run state to events', () => {
     })
   })
 
-  describe('events', () => {
+  describe('building the event for each status', () => {
     test(
       'requested carries the target and audit fields ' +
         'of the command and the run',

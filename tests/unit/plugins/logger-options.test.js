@@ -20,9 +20,7 @@ function capture () {
 
 describe('the logger options', () => {
   test(
-    'never logs a document, a requester, a token or ' +
-      'a private key, at the top level or one level ' +
-      'down',
+    'never logs a document, requester, token or private key, nested or not',
     () => {
       const { lines, stream } = capture()
       const logger = pino({ redact: loggerOptions.redact }, stream)

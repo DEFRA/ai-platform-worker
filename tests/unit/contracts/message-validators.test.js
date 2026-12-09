@@ -10,7 +10,7 @@ import {
 } from '../../fixtures/gitops-messages.js'
 
 describe('validating messages against the contracts', () => {
-  describe('commands', () => {
+  describe('validating commands', () => {
     test('accepts a submit, a reconcile from each state and an apply', () => {
       expect(validateCommand(exampleCommand())).toEqual({
         valid: true,
@@ -50,9 +50,7 @@ describe('validating messages against the contracts', () => {
     })
 
     test(
-      'accepts a reconcile from requested with the ' +
-        'time of its submission, and refuses one on a ' +
-        'submit',
+      'accepts submittedAt on a requested reconcile and refuses it on a submit',
       () => {
         const submittedAt = '2026-10-26T12:09:30Z'
 
@@ -78,7 +76,7 @@ describe('validating messages against the contracts', () => {
     })
   })
 
-  describe('events', () => {
+  describe('validating events', () => {
     test.each([
       'requested',
       'checks-failed',

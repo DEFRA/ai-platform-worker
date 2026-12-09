@@ -73,8 +73,7 @@ describe('the worker configuration', () => {
   // handler that may run that long could still be working when the message
   // reaches another worker, and FIFO exclusion would no longer hold.
   test.each(['120000', '60000'])(
-    'refuses a handler timeout of %s ms, which the ' +
-      'queue visibility timeout does not outlast',
+    'refuses a handler timeout of %s ms, not under the visibility timeout',
     async (value) => {
       vi.resetModules()
       vi.stubEnv('HANDLER_TIMEOUT_MS', value)
@@ -112,8 +111,7 @@ describe('the worker configuration', () => {
   )
 
   test(
-    'in production logs ECS JSON, redacts headers ' +
-      'and still redacts documents and requesters',
+    'in production logs ECS JSON and redacts headers, documents and requesters',
     async () => {
       vi.resetModules()
       vi.stubEnv('NODE_ENV', 'production')

@@ -73,9 +73,7 @@ describe('the submit handler', () => {
     )
 
     test(
-      'a run of an earlier attempt does not count: a ' +
-        'resubmission, with its own command ID, is ' +
-        'delivered',
+      'a run of an earlier attempt does not count for a resubmission',
       async () => {
         const world = createWorld()
         const resubmission = exampleCommand({
@@ -163,9 +161,7 @@ describe('the submit handler', () => {
       )
 
       test(
-        'a redelivery of the same command, its run ' +
-          'completed after it was created, dispatches ' +
-          'nothing',
+        'a redelivery whose run completed after creation dispatches nothing',
         async () => {
           const world = createWorld()
 
@@ -183,8 +179,7 @@ describe('the submit handler', () => {
       )
 
       test(
-        'a run that completed at the very time the ' +
-          'command was created belongs to the command',
+        'a run completed at the very time of the command belongs to it',
         async () => {
           const world = createWorld()
 
@@ -254,9 +249,7 @@ describe('the submit handler', () => {
     // and the worker reads three pages. A command whose run lies behind 300
     // newer runs must not be taken for a new one.
     test(
-      'a redelivered command whose run is on page four ' +
-        'dispatches nothing: an incomplete search is not ' +
-        'absence',
+      'a redelivery whose run is on page four dispatches nothing',
       async () => {
         const dispatches = []
         const pages = []

@@ -55,8 +55,7 @@ const message = (body) => ({ MessageId: 'm-1', Body: JSON.stringify(body) })
 
 describe('the commands consumer message handler', () => {
   test(
-    'runs the handler for the command type with a ' +
-      'signal and a logger bound to its IDs',
+    'runs the command type handler with a signal and a logger bound to IDs',
     async () => {
       const { handleMessage, handlers, logger } = setup()
       const command = exampleCommand()
@@ -95,8 +94,7 @@ describe('the commands consumer message handler', () => {
   })
 
   test(
-    'AC13: binds the CDP request ID as the trace ID, ' +
-      'and omits it when the command has none',
+    'AC13: binds the CDP request ID as the trace ID, omitting it when absent',
     async () => {
       const { handleMessage, logger } = setup()
 
@@ -138,8 +136,7 @@ describe('the commands consumer message handler', () => {
   })
 
   test(
-    'a handler failure is logged with its code and ' +
-      'rethrown, so the message is not acknowledged',
+    'a handler failure is logged and rethrown, so it is not acknowledged',
     async () => {
       const error = Object.assign(new Error('GitHub is down'), {
         code: 'x-down'
@@ -215,8 +212,7 @@ describe('the commands consumer message handler', () => {
   )
 
   test(
-    'the handler signal aborts at the handler ' +
-      'timeout (every outbound call stops with it)',
+    'the handler signal aborts at the handler timeout, stopping every call',
     async () => {
       const { handleMessage, handlers } = setup({
         handlerTimeoutMs: 20,
@@ -282,8 +278,7 @@ describe('the commands consumer over an in-memory FIFO queue', () => {
   })
 
   test(
-    'AC8: a command that fails three times reaches ' +
-      'the dead-letter queue and is never deleted',
+    'AC8: a command that fails three times is dead-lettered and not deleted',
     async () => {
       const handler = vi.fn().mockRejectedValue(new Error('GitHub is down'))
 
@@ -341,9 +336,7 @@ describe('the commands consumer over an in-memory FIFO queue', () => {
   )
 
   test(
-    'a duplicate delivery of one command is handled ' +
-      'twice but each handler call is safe: the ' +
-      'handler decides (AC3)',
+    'AC3: a duplicate delivery is handled twice, and the handler decides',
     async () => {
       const world = start()
       const command = exampleCommand()
@@ -446,9 +439,7 @@ describe('the commands consumer options and events', () => {
   })
 
   test(
-    'takes the visibility timeout from the settings ' +
-      'when given, so a test queue can redeliver ' +
-      'quickly',
+    'takes the visibility timeout from the settings when given',
     () => {
       const fake = fakeLibrary()
 

@@ -39,7 +39,7 @@ describe('retrying an operation', () => {
     }
   )
 
-  test('caps the delay at maxMs', async () => {
+  test('caps the delay at the configured maximum', async () => {
     const sleep = vi.fn().mockResolvedValue()
     const operation = vi
       .fn()

@@ -101,8 +101,7 @@ describe('the reconcile handler', () => {
     )
 
     test(
-      'a commit on main with the Operation-Id trailer: ' +
-        'publishes committed, with the run that made it',
+      'a commit with the Operation-Id trailer publishes committed with its run',
       async () => {
         const world = createWorld()
 
@@ -136,9 +135,7 @@ describe('the reconcile handler', () => {
     })
 
     test(
-      'R2-F7: a commit with no submit run to name ' +
-        'dispatches submit again, which reports the ' +
-        'existing commit with a run',
+      'a commit with no submit run to name: dispatches submit again',
       async () => {
         const world = createWorld()
 
@@ -158,8 +155,7 @@ describe('the reconcile handler', () => {
     )
 
     test(
-      'a run that ended with checks failed: publishes ' +
-        'checks-failed with the reason it recorded',
+      'a run ending in checks failed: publishes checks-failed with its reason',
       async () => {
         const world = createWorld()
 
@@ -191,8 +187,7 @@ describe('the reconcile handler', () => {
     )
 
     test(
-      'a run that ended with a retryable refusal: ' +
-        'publishes it from the run and never resubmits',
+      'a run ending in a retryable refusal: publishes it, never resubmits',
       async () => {
         const world = createWorld()
 
@@ -253,9 +248,7 @@ describe('the reconcile handler', () => {
       }
 
       test(
-        'a resubmission that never reached GitHub after ' +
-          'a handled retryable refusal: dispatches submit ' +
-          'again and publishes nothing stale',
+        'a resubmission that never reached GitHub is dispatched again',
         async () => {
           const world = createWorld()
           const command = { ...requested(), submittedAt: SUBMITTED_AT }
@@ -300,9 +293,7 @@ describe('the reconcile handler', () => {
       )
 
       test(
-        'a run that finished exactly at submittedAt can ' +
-          'be the resubmission’s: the comparison allows no ' +
-          'slack either way',
+        'a run that finished exactly at submittedAt is the resubmission’s',
         async () => {
           const world = createWorld()
           const command = { ...requested(), submittedAt: SUBMITTED_AT }
@@ -383,9 +374,7 @@ describe('the reconcile handler', () => {
     )
 
     test(
-      'a rerun does not republish the failure an ' +
-        'earlier attempt recorded: the report is of ' +
-        'attempt 1, the run is attempt 2',
+      'a rerun does not republish a failure that an earlier attempt recorded',
       async () => {
         const world = createWorld()
 
@@ -600,8 +589,7 @@ describe('the reconcile handler', () => {
     )
 
     test(
-      'an apply run whose report lists the operation ' +
-        'with outcome success: publishes deployed',
+      'an apply report listing the operation as success publishes deployed',
       async () => {
         const world = createWorld()
 
@@ -639,9 +627,7 @@ describe('the reconcile handler', () => {
     )
 
     test(
-      'a report with a failing outcome: publishes ' +
-        'deploy-failed, attributable when the report ' +
-        'says so',
+      'a report with a failing outcome publishes deploy-failed',
       async () => {
         const world = createWorld()
 
@@ -780,8 +766,7 @@ describe('the reconcile handler', () => {
     })
 
     test(
-      'a fresh apply is dispatched once for a command: ' +
-        'its run, already on GitHub, is found instead',
+      'dispatches one apply for a command, then finds that run on GitHub',
       async () => {
         const command = committed()
         const second = createWorld()
@@ -807,8 +792,7 @@ describe('the reconcile handler', () => {
     )
 
     test(
-      'the newest run decides: a newer apply still ' +
-        'running beats an older one that failed',
+      'the newest run decides: a newer running apply beats an older failed one',
       async () => {
         const world = createWorld()
 
@@ -893,8 +877,7 @@ describe('the reconcile handler', () => {
     })
 
     test(
-      'no commit names the operation: dispatches a ' +
-        'fresh apply, publishes nothing and warns',
+      'no commit names the operation: dispatches apply, publishes nothing',
       async () => {
         const world = createWorld()
 
@@ -978,9 +961,7 @@ describe('the reconcile handler', () => {
       }
 
       test(
-        'a running apply for prod does not hide the ' +
-          'infradev run that deployed the operation (the ' +
-          'reviewer’s probe)',
+        'a running prod apply does not hide the infradev run that deployed it',
         async () => {
           const world = createWorld()
 
@@ -1031,10 +1012,7 @@ describe('the reconcile handler', () => {
         }
 
         test(
-          'the environment’s apply behind 30 newer runs of ' +
-            'another environment fails closed: nothing is ' +
-            'dispatched or published, so the command is ' +
-            'redelivered',
+          'an apply behind 30 newer runs of another environment fails closed',
           async () => {
             const world = createWorld()
 
@@ -1068,8 +1046,7 @@ describe('the reconcile handler', () => {
         )
 
         test(
-          '30 runs of another environment and no more is ' +
-            'the whole list: a fresh apply is dispatched',
+          '30 runs of another environment is the whole list: dispatches apply',
           async () => {
             const world = createWorld()
 
@@ -1090,9 +1067,7 @@ describe('the reconcile handler', () => {
       })
 
       test(
-        'an apply for another environment is never ' +
-          'reported as deploying, and a fresh apply is ' +
-          'dispatched',
+        'an apply for another environment is never reported as deploying',
         async () => {
           const world = createWorld()
 
@@ -1108,8 +1083,7 @@ describe('the reconcile handler', () => {
       )
 
       test(
-        'a push apply that is running and has a job for ' +
-          'the environment is this operation’s deploying',
+        'a running push apply with a job for the environment is its deploying',
         async () => {
           const world = createWorld()
 
@@ -1186,8 +1160,7 @@ describe('the reconcile handler', () => {
       )
 
       test(
-        'an environment name that only starts like ' +
-          'another is not a match (prod versus prod2)',
+        'an environment that only starts like another is not a match',
         async () => {
           const world = createWorld()
 
@@ -1378,9 +1351,7 @@ describe('the reconcile handler', () => {
       }
 
       test(
-        'recovers the operation commit that lies behind ' +
-          '100 newer changes to the path, and dispatches ' +
-          'nothing',
+        'recovers the commit behind 100 newer changes, dispatching nothing',
         async () => {
           const { reconcile, pages, dispatches, events } = reconcilerOver([
             ...newerChanges(100),
