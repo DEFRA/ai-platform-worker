@@ -1,21 +1,21 @@
 // Valid `aip.gitops.command/1` and `aip.gitops.event/1` messages for tests,
 // built from the shapes in ai-platform-infra's `schemas/messages/examples/`.
 
-export const SHA = '0123456789abcdef0123456789abcdef01234567'
-export const OID = '00000000-0000-0000-0000-000000000001'
-export const TRACEPARENT =
+const SHA = '0123456789abcdef0123456789abcdef01234567'
+const OID = '00000000-0000-0000-0000-000000000001'
+const TRACEPARENT =
   '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01'
-export const CDP_REQUEST_ID = '3f2b8d1c-6a4e-4c7b-9d2a-1e5f0a7b8c9d'
-export const TENANTS_REPO = 'DEFRA/ai-platform-tenants'
-export const DEPLOYMENTS_REPO = 'DEFRA/ai-platform-deployments'
-export const OPERATION_ID = 'op-7f3c9a1e'
-export const TEAM_PATH = 'environments/infradev/alpha.json'
-export const PIN_PATH = 'environments/infradev/platform.json'
+const CDP_REQUEST_ID = '3f2b8d1c-6a4e-4c7b-9d2a-1e5f0a7b8c9d'
+const TENANTS_REPO = 'DEFRA/ai-platform-tenants'
+const DEPLOYMENTS_REPO = 'DEFRA/ai-platform-deployments'
+const OPERATION_ID = 'op-7f3c9a1e'
+const TEAM_PATH = 'environments/infradev/alpha.json'
+const PIN_PATH = 'environments/infradev/platform.json'
 
 let sequence = 0
 
 // A UUIDv7-shaped command ID, unique per call, as the backend creates them.
-export function nextCommandId () {
+function nextCommandId () {
   sequence += 1
 
   return `0198a1b2-c3d4-7e5f-8a6b-${String(sequence).padStart(12, '0')}`
@@ -25,7 +25,7 @@ export function nextCommandId () {
  * A valid submit command; `overrides` replace any field.
  * @param {object} [overrides]
  */
-export function exampleCommand (overrides = {}) {
+function exampleCommand (overrides = {}) {
   return {
     schema: 'aip.gitops.command/1',
     type: 'submit',
@@ -53,7 +53,7 @@ export function exampleCommand (overrides = {}) {
  * @param {string} state
  * @param {object} [overrides]
  */
-export function exampleReconcile (state, overrides = {}) {
+function exampleReconcile (state, overrides = {}) {
   const { action, document, expectedRevision, ...target } = exampleCommand()
 
   return {
@@ -70,7 +70,7 @@ export function exampleReconcile (state, overrides = {}) {
  * A valid apply command for no operation, as `command-apply.json`.
  * @param {object} [overrides]
  */
-export function exampleApply (overrides = {}) {
+function exampleApply (overrides = {}) {
   return {
     schema: 'aip.gitops.command/1',
     type: 'apply',
@@ -142,7 +142,7 @@ const EXTRAS = {
  * @param {string} status
  * @param {object} [overrides]
  */
-export function exampleEvent (status, overrides = {}) {
+function exampleEvent (status, overrides = {}) {
   const source = overrides.source ?? SOURCE_OF[status]
   const runId = overrides.runId ?? RUNS[source]
   const runAttempt = overrides.runAttempt ?? 1
@@ -172,4 +172,21 @@ export function exampleEvent (status, overrides = {}) {
     ...EXTRAS[status],
     ...overrides
   }
+}
+
+export {
+  SHA,
+  OID,
+  TRACEPARENT,
+  CDP_REQUEST_ID,
+  TENANTS_REPO,
+  DEPLOYMENTS_REPO,
+  OPERATION_ID,
+  TEAM_PATH,
+  PIN_PATH,
+  nextCommandId,
+  exampleCommand,
+  exampleReconcile,
+  exampleApply,
+  exampleEvent
 }

@@ -17,7 +17,7 @@ import { createInMemoryGitHubClient } from './in-memory-github-client.js'
  * the composition root wires them, for handler tests.
  * @param {{nowIso?: string}} [options]
  */
-export function createWorld ({ nowIso = '2026-10-26T12:15:00Z' } = {}) {
+function createWorld ({ nowIso = '2026-10-26T12:15:00Z' } = {}) {
   const github = createInMemoryGitHubClient()
   const events = createInMemoryEventsPublisher()
   const metrics = createFakeMetrics()
@@ -57,4 +57,8 @@ export function createWorld ({ nowIso = '2026-10-26T12:15:00Z' } = {}) {
       now
     })
   }
+}
+
+export {
+  createWorld
 }

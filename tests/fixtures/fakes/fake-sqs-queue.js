@@ -19,7 +19,7 @@ function bodyOf ({ Body }) {
   }
 }
 
-export function createFakeSqsQueue ({ maxReceiveCount = 3 } = {}) {
+function createFakeSqsQueue ({ maxReceiveCount = 3 } = {}) {
   const visible = []
   const inFlight = new Map()
   const deadLetters = []
@@ -95,4 +95,8 @@ export function createFakeSqsQueue ({ maxReceiveCount = 3 } = {}) {
       }
     }
   }
+}
+
+export {
+  createFakeSqsQueue
 }

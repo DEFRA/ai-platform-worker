@@ -5,7 +5,7 @@
  * @returns {{info: Function, warn: Function, error: Function, debug: Function,
  *   child: Function, bindings: object[]}}
  */
-export function createFakeLogger () {
+function createFakeLogger () {
   const bindings = []
   const logger = {
     info: vi.fn(),
@@ -21,4 +21,8 @@ export function createFakeLogger () {
   }
 
   return logger
+}
+
+export {
+  createFakeLogger
 }

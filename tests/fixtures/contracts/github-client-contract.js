@@ -41,7 +41,7 @@ function sha (character) {
  * @param {string} name
  * @param {() => object} createHarness
  */
-export function describeGitHubClientContract (name, createHarness) {
+function describeGitHubClientContract (name, createHarness) {
   describe(`GitHubClient contract: ${name}`, () => {
     const context = {}
 
@@ -378,4 +378,8 @@ function describeIsAncestor (context) {
       await expect(isAncestor(sha('c'), sha('b'))).resolves.toBe(false)
     })
   })
+}
+
+export {
+  describeGitHubClientContract
 }

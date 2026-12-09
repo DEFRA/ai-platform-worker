@@ -11,7 +11,7 @@ import { exampleEvent } from '../gitops-messages.js'
  *   import('../../../src/events/events-publisher.js').EventsPublisher,
  *   published: () => object[]}} createHarness
  */
-export function describeEventsPublisherContract (name, createHarness) {
+function describeEventsPublisherContract (name, createHarness) {
   describe(`EventsPublisher contract: ${name}`, () => {
     let harness
 
@@ -52,4 +52,8 @@ export function describeEventsPublisherContract (name, createHarness) {
       expect(harness.published()).toEqual([])
     })
   })
+}
+
+export {
+  describeEventsPublisherContract
 }

@@ -17,7 +17,7 @@ const DEFAULT_RUN = {
  * @param {string} [repository]
  * @returns {import('../../../src/github/github-client.js').WorkflowRun}
  */
-export function workflowRun (
+function workflowRun (
   overrides = {},
   repository = 'DEFRA/ai-platform-tenants'
 ) {
@@ -36,7 +36,7 @@ export function workflowRun (
  * A commit on main in the port's shape; `overrides` replace any field.
  * @param {object} [overrides]
  */
-export function mainCommit (overrides = {}) {
+function mainCommit (overrides = {}) {
   return {
     sha: '0123456789abcdef0123456789abcdef01234567',
     message:
@@ -59,7 +59,7 @@ function aborted (signal) {
  * @param {object} [options]
  * @param {number} [options.firstRunId] - the ID of the first dispatched run
  */
-export function createInMemoryGitHubClient ({ firstRunId = 9001 } = {}) {
+function createInMemoryGitHubClient ({ firstRunId = 9001 } = {}) {
   const runs = new Map()
   const commits = new Map()
   const reports = new Map()
@@ -166,4 +166,10 @@ export function createInMemoryGitHubClient ({ firstRunId = 9001 } = {}) {
       )
     }
   }
+}
+
+export {
+  workflowRun,
+  mainCommit,
+  createInMemoryGitHubClient
 }

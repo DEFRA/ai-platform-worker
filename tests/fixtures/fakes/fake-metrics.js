@@ -5,10 +5,14 @@
  * @returns {{counter: import('vitest').Mock, millis: import('vitest').Mock,
  *   gauge: import('vitest').Mock}}
  */
-export function createFakeMetrics () {
+function createFakeMetrics () {
   return {
     counter: vi.fn().mockResolvedValue(),
     millis: vi.fn().mockResolvedValue(),
     gauge: vi.fn().mockResolvedValue()
   }
+}
+
+export {
+  createFakeMetrics
 }

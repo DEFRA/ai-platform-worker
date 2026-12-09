@@ -19,7 +19,7 @@ function patternOf (path) {
  *   string, query: URLSearchParams, body: any, headers: Record<string,string>,
  *   signal?: AbortSignal}>}}
  */
-export function createFakeGitHub (routes) {
+function createFakeGitHub (routes) {
   const compiled = Object.entries(routes).map(([key, handler]) => {
     const [method, path] = key.split(' ')
 
@@ -81,4 +81,8 @@ export function createFakeGitHub (routes) {
   }
 
   return { fetch: fetchFake, requests }
+}
+
+export {
+  createFakeGitHub
 }
