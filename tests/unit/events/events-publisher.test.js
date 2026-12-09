@@ -12,24 +12,30 @@ describe('publishable events and their message groups', () => {
       ).not.toThrow()
     })
 
-    test('refuses an invalid event naming the failing paths and never the data', () => {
-      const event = exampleEvent('requested', {
-        requestedBy: 'Jo Bloggs',
-        surprise: true
-      })
+    test(
+      'refuses an invalid event naming the failing ' +
+        'paths and never the data',
+      () => {
+        const event = exampleEvent('requested', {
+          requestedBy: 'Jo Bloggs',
+          surprise: true
+        })
 
-      let thrown
+        let thrown
 
-      try {
-        assertPublishableEvent(event)
-      } catch (error) {
-        thrown = error
+        try {
+          assertPublishableEvent(event)
+        } catch (error) {
+          thrown = error
+        }
+
+        expect(thrown.code).toBe('invalid-event')
+        expect(thrown.message).toMatch(
+          /^Refusing to publish an invalid event: /
+        )
+        expect(thrown.message).not.toContain('Jo Bloggs')
       }
-
-      expect(thrown.code).toBe('invalid-event')
-      expect(thrown.message).toMatch(/^Refusing to publish an invalid event: /)
-      expect(thrown.message).not.toContain('Jo Bloggs')
-    })
+    )
   })
 
   describe('eventGroupId', () => {

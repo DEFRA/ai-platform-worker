@@ -9,7 +9,8 @@ import { validateEvent } from '../contracts/message-validators.js'
  * schema, so a bug can never put a bad message on the queue.
  *
  * @typedef {object} EventsPublisher
- * @property {(event: object, options?: {signal?: AbortSignal}) => Promise<void>} publish
+ * @property {(event: object, options?: {signal?: AbortSignal}) =>
+ *   Promise<void>} publish
  */
 
 /**
@@ -35,7 +36,8 @@ function assertPublishableEvent (event) {
  * SHA for `break-glass`, or the environment for `pause` and a run with no
  * operation. Events of one operation stay in order; operations run in
  * parallel.
- * @param {{operationId: string|null, action: string, commitSha?: string, environment: string}} event
+ * @param {{operationId: string|null, action: string, commitSha?: string,
+ *   environment: string}} event
  * @returns {string}
  */
 function eventGroupId ({ operationId, action, commitSha, environment }) {

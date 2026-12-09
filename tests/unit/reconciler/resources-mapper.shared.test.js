@@ -14,11 +14,14 @@ const SHARED_CASES = JSON.parse(
   )
 )
 
-describe('mapping resources against the fixture shared with the workflows', () => {
-  test.each(SHARED_CASES.map((entry) => [entry.name, entry]))(
-    'R3-F3: %s',
-    (_name, { report, team, expected }) => {
-      expect(resourcesOf(report, team)).toEqual(expected)
-    }
-  )
-})
+describe(
+  'mapping resources against the fixture shared with the workflows',
+  () => {
+    test.each(SHARED_CASES.map((entry) => [entry.name, entry]))(
+      'R3-F3: %s',
+      (_name, { report, team, expected }) => {
+        expect(resourcesOf(report, team)).toEqual(expected)
+      }
+    )
+  }
+)

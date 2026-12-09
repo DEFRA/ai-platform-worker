@@ -42,7 +42,8 @@ async function createServer ({ worker = gitopsWorker } = {}) {
   // requestTracing - trace header logging and propagation
   // secureContext  - loads CA certificates from environment config
   // pulse          - provides shutdown handlers
-  // gitopsWorker   - the commands consumer: starts after the server, stops in onPreStop
+  // gitopsWorker   - the commands consumer: starts after the server, stops in
+  // onPreStop
   // router         - routes used in the app (only /health)
   await server.register([
     requestLogger,

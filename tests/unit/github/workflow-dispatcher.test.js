@@ -24,22 +24,26 @@ import {
 
 describe('dispatching workflows', () => {
   describe('submitInputs', () => {
-    test('maps a team file write to the submit.yml inputs, with its revision and no base', () => {
-      const command = exampleCommand()
+    test(
+      'maps a team file write to the submit.yml ' +
+        'inputs, with its revision and no base',
+      () => {
+        const command = exampleCommand()
 
-      expect(submitInputs(command)).toEqual({
-        action: 'write',
-        environment: 'infradev',
-        path: 'environments/infradev/alpha.json',
-        document: command.document,
-        operation_id: OPERATION_ID,
-        expected_revision: '3',
-        expected_base: '',
-        requested_by: command.requestedBy,
-        trace_parent: TRACEPARENT,
-        cdp_request_id: CDP_REQUEST_ID
-      })
-    })
+        expect(submitInputs(command)).toEqual({
+          action: 'write',
+          environment: 'infradev',
+          path: 'environments/infradev/alpha.json',
+          document: command.document,
+          operation_id: OPERATION_ID,
+          expected_revision: '3',
+          expected_base: '',
+          requested_by: command.requestedBy,
+          trace_parent: TRACEPARENT,
+          cdp_request_id: CDP_REQUEST_ID
+        })
+      }
+    )
 
     test('maps a removal with an empty document', () => {
       expect(
@@ -79,24 +83,33 @@ describe('dispatching workflows', () => {
       }
     )
 
-    test('maps the first pin, which has no blob, to the 0 the workflow requires', () => {
-      expect(
-        submitInputs(
-          exampleCommand({
-            team: 'platform',
-            path: PIN_PATH,
-            expectedRevision: undefined,
-            expectedBase: null
-          })
-        ).expected_base
-      ).toBe('0')
-    })
+    test(
+      'maps the first pin, which has no blob, to the 0 ' +
+        'the workflow requires',
+      () => {
+        expect(
+          submitInputs(
+            exampleCommand({
+              team: 'platform',
+              path: PIN_PATH,
+              expectedRevision: undefined,
+              expectedBase: null
+            })
+          ).expected_base
+        ).toBe('0')
+      }
+    )
 
-    test('maps a missing traceparent and CDP request ID to empty inputs', () => {
-      expect(
-        submitInputs(exampleCommand({ traceparent: null, cdpRequestId: null }))
-      ).toMatchObject({ trace_parent: '', cdp_request_id: '' })
-    })
+    test(
+      'maps a missing traceparent and CDP request ID to empty inputs',
+      () => {
+        expect(
+          submitInputs(
+            exampleCommand({ traceparent: null, cdpRequestId: null })
+          )
+        ).toMatchObject({ trace_parent: '', cdp_request_id: '' })
+      }
+    )
 
     test('carries a reconcile from requested the same way as a submit', () => {
       expect(submitInputs(exampleReconcile('requested'))).toMatchObject({
@@ -159,38 +172,44 @@ describe('dispatching workflows', () => {
       return { github, metrics, dispatcher }
     }
 
-    test('dispatches submit.yml on the command repository and times it', async () => {
-      const { github, metrics, dispatcher } = setup()
-      const command = exampleCommand()
-      const signal = new AbortController().signal
+    test(
+      'dispatches submit.yml on the command repository and times it',
+      async () => {
+        const { github, metrics, dispatcher } = setup()
+        const command = exampleCommand()
+        const signal = new AbortController().signal
 
-      const run = await dispatcher.dispatchSubmit(command, { signal })
+        const run = await dispatcher.dispatchSubmit(command, { signal })
 
-      expect(run.runId).toBe(9001)
-      expect(github.dispatches).toEqual([
-        {
-          repository: TENANTS_REPO,
-          workflowId: 'submit.yml',
-          inputs: submitInputs(command)
-        }
-      ])
-      expect(github.calls[0].signal).toBe(signal)
-      expect(metrics.millis).toHaveBeenCalledWith('dispatchDuration', 40, {
-        workflow: 'submit.yml'
-      })
-    })
+        expect(run.runId).toBe(9001)
+        expect(github.dispatches).toEqual([
+          {
+            repository: TENANTS_REPO,
+            workflowId: 'submit.yml',
+            inputs: submitInputs(command)
+          }
+        ])
+        expect(github.calls[0].signal).toBe(signal)
+        expect(metrics.millis).toHaveBeenCalledWith('dispatchDuration', 40, {
+          workflow: 'submit.yml'
+        })
+      }
+    )
 
-    test('times a dispatch that fails, and lets the failure through', async () => {
-      const { github, metrics, dispatcher } = setup()
-      const error = new Error('GitHub is down')
+    test(
+      'times a dispatch that fails, and lets the failure through',
+      async () => {
+        const { github, metrics, dispatcher } = setup()
+        const error = new Error('GitHub is down')
 
-      github.failNext('dispatchWorkflow', error)
+        github.failNext('dispatchWorkflow', error)
 
-      await expect(dispatcher.dispatchSubmit(exampleCommand())).rejects.toBe(
-        error
-      )
-      expect(metrics.millis).toHaveBeenCalledTimes(1)
-    })
+        await expect(dispatcher.dispatchSubmit(exampleCommand())).rejects.toBe(
+          error
+        )
+        expect(metrics.millis).toHaveBeenCalledTimes(1)
+      }
+    )
 
     test('dispatches apply.yml once for a command', async () => {
       const { github, dispatcher } = setup()
@@ -208,39 +227,45 @@ describe('dispatching workflows', () => {
       ])
     })
 
-    test('dispatches nothing when the run for the command is already there', async () => {
-      const { github, dispatcher } = setup()
-      const command = exampleApply()
+    test(
+      'dispatches nothing when the run for the command is already there',
+      async () => {
+        const { github, dispatcher } = setup()
+        const command = exampleApply()
 
-      github.seedRuns(TENANTS_REPO, 'apply.yml', [
-        workflowRun({
-          id: 5,
-          name: `apply infradev ${applyInputs(command).reason}`,
-          createdAt: '2026-10-26T14:00:01Z'
+        github.seedRuns(TENANTS_REPO, 'apply.yml', [
+          workflowRun({
+            id: 5,
+            name: `apply infradev ${applyInputs(command).reason}`,
+            createdAt: '2026-10-26T14:00:01Z'
+          })
+        ])
+
+        await expect(dispatcher.dispatchApply(command)).resolves.toEqual({
+          dispatched: false
         })
-      ])
+        expect(github.dispatches).toEqual([])
+      }
+    )
 
-      await expect(dispatcher.dispatchApply(command)).resolves.toEqual({
-        dispatched: false
-      })
-      expect(github.dispatches).toEqual([])
-    })
+    test(
+      'looks for an existing apply run only from the command time',
+      async () => {
+        const { github, dispatcher } = setup()
+        const command = exampleApply()
 
-    test('looks for an existing apply run only from the command time', async () => {
-      const { github, dispatcher } = setup()
-      const command = exampleApply()
+        github.seedRuns(TENANTS_REPO, 'apply.yml', [
+          workflowRun({
+            id: 5,
+            name: `apply infradev ${applyInputs(command).reason}`,
+            createdAt: '2026-10-26T13:00:00Z'
+          })
+        ])
 
-      github.seedRuns(TENANTS_REPO, 'apply.yml', [
-        workflowRun({
-          id: 5,
-          name: `apply infradev ${applyInputs(command).reason}`,
-          createdAt: '2026-10-26T13:00:00Z'
+        await expect(dispatcher.dispatchApply(command)).resolves.toEqual({
+          dispatched: true
         })
-      ])
-
-      await expect(dispatcher.dispatchApply(command)).resolves.toEqual({
-        dispatched: true
-      })
-    })
+      }
+    )
   })
 })

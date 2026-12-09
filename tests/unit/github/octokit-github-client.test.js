@@ -4,8 +4,12 @@ import {
   CommitLookupIncompleteError,
   RunLookupIncompleteError
 } from '../../../src/github/github-client.js'
-import { createOctokitGitHubClient } from '../../../src/github/octokit-github-client.js'
-import { describeGitHubClientContract } from '../../fixtures/contracts/github-client-contract.js'
+import {
+  createOctokitGitHubClient
+} from '../../../src/github/octokit-github-client.js'
+import {
+  describeGitHubClientContract
+} from '../../fixtures/contracts/github-client-contract.js'
 import { createFakeGitHub } from '../../fixtures/fakes/fake-github-http.js'
 
 const API = 'https://api.github.com'
@@ -56,7 +60,9 @@ function createHarness () {
       return {
         body: {
           workflow_run_id: runId,
-          run_url: `${API}/repos/${params.owner}/${params.repo}/actions/runs/${runId}`,
+          run_url:
+            `${API}/repos/${params.owner}/${params.repo}` +
+            `/actions/runs/${runId}`,
           html_url: `https://github.com/${params.owner}/${params.repo}/actions/runs/${runId}`
         }
       }
@@ -91,7 +97,9 @@ function createHarness () {
           artifacts: found.map((candidate) => ({
             name: `run-report-${candidate.split(':').at(-1)}.json`,
             expired: state.reports.get(candidate) === null,
-            archive_download_url: `${API}/repos/${params.owner}/${params.repo}/actions/artifacts/${params.run_id}/zip`
+            archive_download_url:
+              `${API}/repos/${params.owner}/${params.repo}` +
+              `/actions/artifacts/${params.run_id}/zip`
           }))
         }
       }
@@ -249,38 +257,45 @@ describe('the Octokit GitHub client', () => {
     ).resolves.toEqual({ runId: null, runUrl: null })
   })
 
-  test('never retries a dispatch, so a lost response cannot start a second run', async () => {
-    let calls = 0
-    const { client } = clientOver({
-      'POST /repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches':
-        () => {
+  test(
+    'never retries a dispatch, so a lost response ' +
+      'cannot start a second run',
+    async () => {
+      let calls = 0
+      const { client } = clientOver({
+        'POST /repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches':
+          () => {
+            calls += 1
+
+            return { status: 502, body: { message: 'Bad Gateway' } }
+          }
+      })
+
+      await expect(
+        client.dispatchWorkflow({ ...PARAMS, inputs: {} })
+      ).rejects.toMatchObject({ status: 502 })
+      expect(calls).toBe(1)
+    }
+  )
+
+  test(
+    'retries a read that fails with a server error, then succeeds',
+    async () => {
+      let calls = 0
+      const { client } = clientOver({
+        [RUNS_ROUTE]: () => {
           calls += 1
 
-          return { status: 502, body: { message: 'Bad Gateway' } }
+          return calls === 1
+            ? { status: 502, body: { message: 'Bad Gateway' } }
+            : { body: { workflow_runs: [] } }
         }
-    })
+      })
 
-    await expect(
-      client.dispatchWorkflow({ ...PARAMS, inputs: {} })
-    ).rejects.toMatchObject({ status: 502 })
-    expect(calls).toBe(1)
-  })
-
-  test('retries a read that fails with a server error, then succeeds', async () => {
-    let calls = 0
-    const { client } = clientOver({
-      [RUNS_ROUTE]: () => {
-        calls += 1
-
-        return calls === 1
-          ? { status: 502, body: { message: 'Bad Gateway' } }
-          : { body: { workflow_runs: [] } }
-      }
-    })
-
-    await expect(client.listWorkflowRuns(PARAMS)).resolves.toEqual([])
-    expect(calls).toBe(2)
-  })
+      await expect(client.listWorkflowRuns(PARAMS)).resolves.toEqual([])
+      expect(calls).toBe(2)
+    }
+  )
 
   test('does not retry a read GitHub refuses', async () => {
     let calls = 0
@@ -332,33 +347,44 @@ describe('the Octokit GitHub client', () => {
       return { client, pages }
     }
 
-    test('reads the pages until one is short, and returns every run', async () => {
-      const { client, pages } = clientWithPages([PAGE, PAGE, 99])
+    test(
+      'reads the pages until one is short, and returns every run',
+      async () => {
+        const { client, pages } = clientWithPages([PAGE, PAGE, 99])
 
-      const runs = await client.listWorkflowRuns(PARAMS)
+        const runs = await client.listWorkflowRuns(PARAMS)
 
-      expect(pages).toEqual(['1', '2', '3'])
-      expect(runs).toHaveLength(299)
-      expect(runs[0].runAttempt).toBe(1)
-    })
+        expect(pages).toEqual(['1', '2', '3'])
+        expect(runs).toHaveLength(299)
+        expect(runs[0].runAttempt).toBe(1)
+      }
+    )
 
-    test('stops at the page budget and refuses to answer, rather than reading an incomplete search as absence', async () => {
-      const { client, pages } = clientWithPages([PAGE, PAGE, PAGE, PAGE])
+    test(
+      'stops at the page budget and refuses to answer, ' +
+        'rather than reading an incomplete search as ' +
+        'absence',
+      async () => {
+        const { client, pages } = clientWithPages([PAGE, PAGE, PAGE, PAGE])
 
-      await expect(client.listWorkflowRuns(PARAMS)).rejects.toBeInstanceOf(
-        RunLookupIncompleteError
-      )
-      expect(pages).toEqual(['1', '2', '3'])
-      expect(pages).toHaveLength(MAX_PAGES)
-    })
+        await expect(client.listWorkflowRuns(PARAMS)).rejects.toBeInstanceOf(
+          RunLookupIncompleteError
+        )
+        expect(pages).toEqual(['1', '2', '3'])
+        expect(pages).toHaveLength(MAX_PAGES)
+      }
+    )
 
-    test('names the repository and workflow it could not search to the end', async () => {
-      const { client } = clientWithPages([PAGE, PAGE, PAGE])
+    test(
+      'names the repository and workflow it could not search to the end',
+      async () => {
+        const { client } = clientWithPages([PAGE, PAGE, PAGE])
 
-      await expect(client.listWorkflowRuns(PARAMS)).rejects.toThrow(
-        /submit\.yml.*DEFRA\/ai-platform-tenants/
-      )
-    })
+        await expect(client.listWorkflowRuns(PARAMS)).rejects.toThrow(
+          /submit\.yml.*DEFRA\/ai-platform-tenants/
+        )
+      }
+    )
   })
 
   describe('the commit lookup is paged, bounded and fails closed', () => {
@@ -396,38 +422,50 @@ describe('the Octokit GitHub client', () => {
       return { client, pages }
     }
 
-    test('finds the operation commit that lies behind a full first page of newer changes', async () => {
-      const older = restCommits(1, 'feat: write\n\nOperation-Id: op-7f3c9a1e')
-      const { client, pages } = clientWithPages([restCommits(PAGE), older])
+    test(
+      'finds the operation commit that lies behind a ' +
+        'full first page of newer changes',
+      async () => {
+        const older = restCommits(1, 'feat: write\n\nOperation-Id: op-7f3c9a1e')
+        const { client, pages } = clientWithPages([restCommits(PAGE), older])
 
-      const commits = await client.listCommits(COMMIT_PARAMS)
+        const commits = await client.listCommits(COMMIT_PARAMS)
 
-      expect(pages).toEqual([1, 2])
-      expect(commits).toHaveLength(PAGE + 1)
-      expect(commits.at(-1).message).toContain('Operation-Id: op-7f3c9a1e')
-    })
+        expect(pages).toEqual([1, 2])
+        expect(commits).toHaveLength(PAGE + 1)
+        expect(commits.at(-1).message).toContain('Operation-Id: op-7f3c9a1e')
+      }
+    )
 
-    test('stops at the page budget and refuses to answer, rather than reading an incomplete search as absence', async () => {
-      const { client, pages } = clientWithPages(
-        Array.from({ length: MAX_PAGES + 1 }, () => restCommits(PAGE))
-      )
+    test(
+      'stops at the page budget and refuses to answer, ' +
+        'rather than reading an incomplete search as ' +
+        'absence',
+      async () => {
+        const { client, pages } = clientWithPages(
+          Array.from({ length: MAX_PAGES + 1 }, () => restCommits(PAGE))
+        )
 
-      await expect(client.listCommits(COMMIT_PARAMS)).rejects.toBeInstanceOf(
-        CommitLookupIncompleteError
-      )
-      expect(pages).toEqual([1, 2, 3])
-      expect(pages).toHaveLength(MAX_PAGES)
-    })
+        await expect(client.listCommits(COMMIT_PARAMS)).rejects.toBeInstanceOf(
+          CommitLookupIncompleteError
+        )
+        expect(pages).toEqual([1, 2, 3])
+        expect(pages).toHaveLength(MAX_PAGES)
+      }
+    )
 
-    test('names the repository and path it could not search to the end', async () => {
-      const { client } = clientWithPages(
-        Array.from({ length: MAX_PAGES }, () => restCommits(PAGE))
-      )
+    test(
+      'names the repository and path it could not search to the end',
+      async () => {
+        const { client } = clientWithPages(
+          Array.from({ length: MAX_PAGES }, () => restCommits(PAGE))
+        )
 
-      await expect(client.listCommits(COMMIT_PARAMS)).rejects.toThrow(
-        /environments\/infradev\/alpha\.json.*DEFRA\/ai-platform-tenants/
-      )
-    })
+        await expect(client.listCommits(COMMIT_PARAMS)).rejects.toThrow(
+          /environments\/infradev\/alpha\.json.*DEFRA\/ai-platform-tenants/
+        )
+      }
+    )
   })
 
   test('asks only for runs on main from the time', async () => {
@@ -441,35 +479,38 @@ describe('the Octokit GitHub client', () => {
     expect(requests[0].query.get('created')).toBe('>=2026-10-26T12:00:00Z')
   })
 
-  test('reads a run report served as bytes, whatever its content type', async () => {
-    const report = { outcome: 'success' }
-    const { client } = clientOver({
-      'GET /repos/{owner}/{repo}/actions/runs/{run_id}/artifacts': () => ({
-        body: {
-          artifacts: [
-            {
-              name: 'run-report-infradev.json',
-              expired: false,
-              archive_download_url: `${API}/repos/o/r/actions/artifacts/1/zip`
-            }
-          ]
-        }
-      }),
-      'GET /repos/{owner}/{repo}/actions/artifacts/{id}/zip': () => ({
-        body: report,
-        headers: { 'content-type': 'application/octet-stream' }
+  test(
+    'reads a run report served as bytes, whatever its content type',
+    async () => {
+      const report = { outcome: 'success' }
+      const { client } = clientOver({
+        'GET /repos/{owner}/{repo}/actions/runs/{run_id}/artifacts': () => ({
+          body: {
+            artifacts: [
+              {
+                name: 'run-report-infradev.json',
+                expired: false,
+                archive_download_url: `${API}/repos/o/r/actions/artifacts/1/zip`
+              }
+            ]
+          }
+        }),
+        'GET /repos/{owner}/{repo}/actions/artifacts/{id}/zip': () => ({
+          body: report,
+          headers: { 'content-type': 'application/octet-stream' }
+        })
       })
-    })
 
-    await expect(
-      client.getRunReport({
-        repository: 'DEFRA/ai-platform-tenants',
-        runId: 9,
-        runAttempt: 1,
-        environment: 'infradev'
-      })
-    ).resolves.toEqual(report)
-  })
+      await expect(
+        client.getRunReport({
+          repository: 'DEFRA/ai-platform-tenants',
+          runId: 9,
+          runAttempt: 1,
+          environment: 'infradev'
+        })
+      ).resolves.toEqual(report)
+    }
+  )
 
   test('reads a run report served as text', async () => {
     const { client } = clientOver({
@@ -531,25 +572,29 @@ describe('the Octokit GitHub client', () => {
     ).rejects.toMatchObject({ status: 403 })
   })
 
-  test('is not an ancestor when GitHub does not know the commit, and surfaces other errors', async () => {
-    const { client } = clientOver({})
-    const params = {
-      repository: 'DEFRA/ai-platform-tenants',
-      ancestor: 'a'.repeat(40),
-      descendant: 'b'.repeat(40)
-    }
+  test(
+    'is not an ancestor when GitHub does not know ' +
+      'the commit, and surfaces other errors',
+    async () => {
+      const { client } = clientOver({})
+      const params = {
+        repository: 'DEFRA/ai-platform-tenants',
+        ancestor: 'a'.repeat(40),
+        descendant: 'b'.repeat(40)
+      }
 
-    await expect(client.isAncestor(params)).resolves.toBe(false)
+      await expect(client.isAncestor(params)).resolves.toBe(false)
 
-    const failing = clientOver({
-      'GET /repos/{owner}/{repo}/compare/{basehead}': () => ({
-        status: 403,
-        body: { message: 'forbidden' }
+      const failing = clientOver({
+        'GET /repos/{owner}/{repo}/compare/{basehead}': () => ({
+          status: 403,
+          body: { message: 'forbidden' }
+        })
       })
-    })
 
-    await expect(failing.client.isAncestor(params)).rejects.toMatchObject({
-      status: 403
-    })
-  })
+      await expect(failing.client.isAncestor(params)).rejects.toMatchObject({
+        status: 403
+      })
+    }
+  )
 })

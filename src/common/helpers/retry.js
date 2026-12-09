@@ -14,7 +14,8 @@ const SERVER_ERROR = 500
  * Whether an outbound call may be tried again: a server error or a dropped
  * connection. Never an abort or a timeout, because the handler's deadline has
  * passed, and never a client error, which a retry cannot fix.
- * @param {Error & {status?: number, code?: string, cause?: {code?: string}}} error
+ * @param {Error & {status?: number, code?: string, cause?: {code?: string}}}
+ *   error
  * @returns {boolean}
  */
 function isTransientError (error) {

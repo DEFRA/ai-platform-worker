@@ -28,77 +28,89 @@ async function serverWith (consumer) {
 }
 
 describe('the GitOps worker plugin', () => {
-  test('builds the runtime from the server logger and metrics, and does not start it yet', async () => {
-    const consumer = fakeConsumer()
-    const { server, createRuntime } = await serverWith(consumer)
+  test(
+    'builds the runtime from the server logger and ' +
+      'metrics, and does not start it yet',
+    async () => {
+      const consumer = fakeConsumer()
+      const { server, createRuntime } = await serverWith(consumer)
 
-    expect(createRuntime).toHaveBeenCalledWith({
-      logger: server.logger,
-      metrics: server.metrics
-    })
-    expect(consumer.start).not.toHaveBeenCalled()
-    expect(server.gitopsConsumer).toBe(consumer)
-  })
+      expect(createRuntime).toHaveBeenCalledWith({
+        logger: server.logger,
+        metrics: server.metrics
+      })
+      expect(consumer.start).not.toHaveBeenCalled()
+      expect(server.gitopsConsumer).toBe(consumer)
+    }
+  )
 
-  test('starts the consumer once the server has started, and stops it in onPreStop, awaiting it', async () => {
-    const consumer = fakeConsumer()
-    let release
-    const stopping = new Promise((resolve) => {
-      release = resolve
-    })
+  test(
+    'starts the consumer once the server has ' +
+      'started, and stops it in onPreStop, awaiting it',
+    async () => {
+      const consumer = fakeConsumer()
+      let release
+      const stopping = new Promise((resolve) => {
+        release = resolve
+      })
 
-    consumer.stop.mockImplementation(async () => {
-      await stopping
-      consumer.state.running = false
-    })
+      consumer.stop.mockImplementation(async () => {
+        await stopping
+        consumer.state.running = false
+      })
 
-    const { server } = await serverWith(consumer)
+      const { server } = await serverWith(consumer)
 
-    await server.initialize()
-    await server.start()
+      await server.initialize()
+      await server.start()
 
-    expect(consumer.start).toHaveBeenCalledTimes(1)
-    expect(consumer.isRunning).toBe(true)
+      expect(consumer.start).toHaveBeenCalledTimes(1)
+      expect(consumer.isRunning).toBe(true)
 
-    let stopped = false
-    const stopPromise = server.stop().then(() => {
-      stopped = true
-    })
+      let stopped = false
+      const stopPromise = server.stop().then(() => {
+        stopped = true
+      })
 
-    await new Promise((resolve) => setTimeout(resolve, 20))
+      await new Promise((resolve) => setTimeout(resolve, 20))
 
-    expect(consumer.stop).toHaveBeenCalledTimes(1)
-    expect(stopped).toBe(false)
+      expect(consumer.stop).toHaveBeenCalledTimes(1)
+      expect(stopped).toBe(false)
 
-    release()
-    await stopPromise
+      release()
+      await stopPromise
 
-    expect(stopped).toBe(true)
-    expect(consumer.isRunning).toBe(false)
-  })
+      expect(stopped).toBe(true)
+      expect(consumer.isRunning).toBe(false)
+    }
+  )
 
-  test('/health is 200 while the consumer runs and 503 when it is not running', async () => {
-    const consumer = fakeConsumer()
-    const { server } = await serverWith(consumer)
+  test(
+    '/health is 200 while the consumer runs and 503 ' +
+      'when it is not running',
+    async () => {
+      const consumer = fakeConsumer()
+      const { server } = await serverWith(consumer)
 
-    await server.initialize()
+      await server.initialize()
 
-    expect((await server.inject('/health')).statusCode).toBe(503)
+      expect((await server.inject('/health')).statusCode).toBe(503)
 
-    consumer.start()
+      consumer.start()
 
-    const running = await server.inject('/health')
+      const running = await server.inject('/health')
 
-    expect(running.statusCode).toBe(200)
-    expect(running.result).toEqual({ message: 'success' })
+      expect(running.statusCode).toBe(200)
+      expect(running.result).toEqual({ message: 'success' })
 
-    await consumer.stop()
+      await consumer.stop()
 
-    const stopped = await server.inject('/health')
+      const stopped = await server.inject('/health')
 
-    expect(stopped.statusCode).toBe(503)
-    expect(stopped.result).toEqual({ message: 'consumer stopped' })
-  })
+      expect(stopped.statusCode).toBe(503)
+      expect(stopped.result).toEqual({ message: 'consumer stopped' })
+    }
+  )
 
   test('the only route is /health', async () => {
     const { server } = await serverWith(fakeConsumer())

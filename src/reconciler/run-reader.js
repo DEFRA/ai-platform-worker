@@ -130,6 +130,10 @@ async function findAppliesContaining (github, params) {
 }
 
 /**
+ * @typedef {ReturnType<typeof createRunReader>} RunReader
+ */
+
+/**
  * Reads the runs a reconcile and a dispatch look for (plan 6.1). Pure
  * selection over the GitHub port: which run is this operation's submit, which
  * apply is this command's, which applies contain a commit.
@@ -139,7 +143,8 @@ function createRunReader ({ github }) {
   return {
     /**
      * The submit runs of an operation created from the time, newest first.
-     * @param {{repository: string, operationId: string, createdFrom: string, signal?: AbortSignal}} params
+     * @param {{repository: string, operationId: string, createdFrom: string,
+     *   signal?: AbortSignal}} params
      * @returns {Promise<import('../github/github-client.js').WorkflowRun[]>}
      */
     findSubmitRuns: (params) => findSubmitRuns(github, params),
@@ -147,8 +152,10 @@ function createRunReader ({ github }) {
     /**
      * The apply run a command already dispatched, found by its command ID in
      * the run name (the dispatch's `reason`), or undefined.
-     * @param {{repository: string, commandId: string, createdFrom: string, signal?: AbortSignal}} params
-     * @returns {Promise<import('../github/github-client.js').WorkflowRun|undefined>}
+     * @param {{repository: string, commandId: string, createdFrom: string,
+     *   signal?: AbortSignal}} params
+     * @returns {Promise<
+     *   import('../github/github-client.js').WorkflowRun|undefined>}
      */
     findDispatchedApply: (params) => findDispatchedApply(github, params),
 
@@ -160,7 +167,8 @@ function createRunReader ({ github }) {
      * says nothing about this operation. Throws `RunLookupIncompleteError`
      * when more runs lie beyond the ones inspected and too few were found, as
      * a missing run must not be read as the absence of an apply.
-     * @param {{repository: string, environment: string, commit: {sha: string, committedAt: string}, signal?: AbortSignal}} params
+     * @param {{repository: string, environment: string, commit: {sha: string,
+     *   committedAt: string}, signal?: AbortSignal}} params
      * @returns {Promise<import('../github/github-client.js').WorkflowRun[]>}
      */
     findAppliesContaining: (params) => findAppliesContaining(github, params)

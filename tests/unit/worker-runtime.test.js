@@ -79,20 +79,24 @@ describe('the worker runtime', () => {
     )
   })
 
-  test('has one handler per command type and acts only on the two state repositories', () => {
-    const { createConsumer } = build()
-    const { handling } = createConsumer.mock.calls[0][0]
+  test(
+    'has one handler per command type and acts only ' +
+      'on the two state repositories',
+    () => {
+      const { createConsumer } = build()
+      const { handling } = createConsumer.mock.calls[0][0]
 
-    expect(Object.keys(handling.handlers).sort()).toEqual([
-      'apply',
-      'reconcile',
-      'submit'
-    ])
-    expect(handling.allowedRepositories).toEqual(
-      new Set([TENANTS_REPO, DEPLOYMENTS_REPO])
-    )
-    expect(handling.handlerTimeoutMs).toBe(30000)
-  })
+      expect(Object.keys(handling.handlers).sort()).toEqual([
+        'apply',
+        'reconcile',
+        'submit'
+      ])
+      expect(handling.allowedRepositories).toEqual(
+        new Set([TENANTS_REPO, DEPLOYMENTS_REPO])
+      )
+      expect(handling.handlerTimeoutMs).toBe(30000)
+    }
+  )
 
   test('creates the SQS client for the local endpoint and region', () => {
     const { createClient } = build()
@@ -129,14 +133,18 @@ describe('the worker runtime', () => {
     })
   })
 
-  test('mints one token per state repository, scoped to that repository alone', () => {
-    const { createAppClient } = build()
+  test(
+    'mints one token per state repository, scoped to ' +
+      'that repository alone',
+    () => {
+      const { createAppClient } = build()
 
-    expect(createAppClient.mock.calls.map(([scope]) => scope)).toEqual([
-      { repositoryNames: ['ai-platform-tenants'] },
-      { repositoryNames: ['ai-platform-deployments'] }
-    ])
-  })
+      expect(createAppClient.mock.calls.map(([scope]) => scope)).toEqual([
+        { repositoryNames: ['ai-platform-tenants'] },
+        { repositoryNames: ['ai-platform-deployments'] }
+      ])
+    }
+  )
 
   test('reports the GitHub rate limit that remains as a gauge', () => {
     const { createAppClient, metrics } = build()
@@ -171,33 +179,36 @@ describe('the worker runtime', () => {
     ).toThrow(/GITHUB_APP_ID, GITHUB_APP_INSTALLATION_ID/)
   })
 
-  test('hands each handler a client scoped to the repository it works on', async () => {
-    const { createAppClient, createConsumer } = build()
-    const request = vi.fn().mockResolvedValue({ data: { workflow_runs: [] } })
+  test(
+    'hands each handler a client scoped to the repository it works on',
+    async () => {
+      const { createAppClient, createConsumer } = build()
+      const request = vi.fn().mockResolvedValue({ data: { workflow_runs: [] } })
 
-    createAppClient.mockReturnValue({ request })
+      createAppClient.mockReturnValue({ request })
 
-    createConsumer.mockClear()
-    createWorkerRuntime(
-      { logger: createFakeLogger(), metrics: createFakeMetrics() },
-      {
-        settings: SETTINGS,
-        createClient: vi.fn().mockReturnValue({ send: vi.fn() }),
-        createTopicClient: vi.fn().mockReturnValue({ send: vi.fn() }),
-        createAppClient,
-        createConsumer
-      }
-    )
+      createConsumer.mockClear()
+      createWorkerRuntime(
+        { logger: createFakeLogger(), metrics: createFakeMetrics() },
+        {
+          settings: SETTINGS,
+          createClient: vi.fn().mockReturnValue({ send: vi.fn() }),
+          createTopicClient: vi.fn().mockReturnValue({ send: vi.fn() }),
+          createAppClient,
+          createConsumer
+        }
+      )
 
-    const { handling } = createConsumer.mock.calls[0][0]
+      const { handling } = createConsumer.mock.calls[0][0]
 
-    await handling.handlers.submit(exampleCommand(), {})
+      await handling.handlers.submit(exampleCommand(), {})
 
-    expect(request).toHaveBeenCalledWith(
-      expect.stringContaining('/runs'),
-      expect.objectContaining({ owner: 'DEFRA', repo: 'ai-platform-tenants' })
-    )
-  })
+      expect(request).toHaveBeenCalledWith(
+        expect.stringContaining('/runs'),
+        expect.objectContaining({ owner: 'DEFRA', repo: 'ai-platform-tenants' })
+      )
+    }
+  )
 
   test('reads its settings from configuration by default', () => {
     expect(() =>

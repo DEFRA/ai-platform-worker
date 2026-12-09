@@ -7,7 +7,8 @@
 class CommandRefusedError extends Error {
   /**
    * @param {string} code - a stable code
-   * @param {string} message - never includes the command's document or requester
+   * @param {string} message - never includes the command's document or
+   *   requester
    */
   constructor (code, message) {
     super(message)

@@ -1,9 +1,6 @@
 import { PublishCommand } from '@aws-sdk/client-sns'
 
-import {
-  assertPublishableEvent,
-  eventGroupId
-} from './events-publisher.js'
+import { assertPublishableEvent, eventGroupId } from './events-publisher.js'
 
 /**
  * Creates the SNS FIFO `EventsPublisher`. The worker owns the topic; CDP

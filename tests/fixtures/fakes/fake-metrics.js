@@ -2,7 +2,8 @@
 // worker only ever sends counters, durations and gauges.
 
 /**
- * @returns {{counter: import('vitest').Mock, millis: import('vitest').Mock, gauge: import('vitest').Mock}}
+ * @returns {{counter: import('vitest').Mock, millis: import('vitest').Mock,
+ *   gauge: import('vitest').Mock}}
  */
 export function createFakeMetrics () {
   return {

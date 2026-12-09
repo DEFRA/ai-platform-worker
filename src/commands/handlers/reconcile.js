@@ -18,14 +18,18 @@ const APPLIED_STATES = new Set(['committed', 'deploying'])
  * and nothing is sent.
  * @param {object} deps
  * @param {import('../../github/github-client.js').GitHubClient} deps.github
- * @param {ReturnType<import('../../reconciler/run-reader.js').createRunReader>} deps.runReader
- * @param {ReturnType<import('../../reconciler/commit-finder.js').createCommitFinder>} deps.commitFinder
- * @param {ReturnType<import('../../github/workflow-dispatcher.js').createWorkflowDispatcher>} deps.dispatcher
- * @param {import('../../events/events-publisher.js').EventsPublisher} deps.events
+ * @param {import('../../reconciler/run-reader.js').RunReader} deps.runReader
+ * @param {import('../../reconciler/commit-finder.js').CommitFinder}
+ *   deps.commitFinder
+ * @param {import('../../github/workflow-dispatcher.js').WorkflowDispatcher}
+ *   deps.dispatcher
+ * @param {import('../../events/events-publisher.js').EventsPublisher}
+ *   deps.events
  * @param {{counter: Function}} deps.metrics
  * @param {() => number} [deps.now]
  * @param {{reconcileLookbackMs?: number}} [deps.settings]
- * @returns {(command: object, context: {signal?: AbortSignal, logger?: import('pino').Logger}) => Promise<string>}
+ * @returns {(command: object, context: {signal?: AbortSignal, logger?:
+ *   import('pino').Logger}) => Promise<string>}
  */
 function createReconcileHandler ({
   metrics,

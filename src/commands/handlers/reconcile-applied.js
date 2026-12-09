@@ -101,7 +101,8 @@ async function reconcileRuns (deps, { command, runs, commit, signal }) {
  * - no run, or runs cancelled, superseded or without a report: dispatch a
  *   fresh apply for the environment (once per command).
  * @param {object} deps
- * @returns {(command: object, context: {signal?: AbortSignal, logger?: import('pino').Logger}) => Promise<string>}
+ * @returns {(command: object, context: {signal?: AbortSignal, logger?:
+ *   import('pino').Logger}) => Promise<string>}
  */
 function createAppliedReconciler (deps) {
   const { runReader, commitFinder, now, settings } = deps
@@ -117,7 +118,8 @@ function createAppliedReconciler (deps) {
 
     if (!commit) {
       logger?.warn(
-        'No commit names the operation, so a fresh apply was dispatched without an event'
+        'No commit names the operation, so a fresh apply ' +
+          'was dispatched without an event'
       )
 
       return freshApply(deps, command, signal, 'dispatched-without-commit')

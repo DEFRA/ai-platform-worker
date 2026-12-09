@@ -107,7 +107,8 @@ function requestedEvent ({ command, run, now }) {
 /**
  * `committed`: the commit with the operation's trailer is on main; the run is
  * the submit run that made it.
- * @param {{command: object, run: object, commit: {sha: string, committedAt: string}, now: Date}} facts
+ * @param {{command: object, run: object, commit: {sha: string, committedAt:
+ *   string}, now: Date}} facts
  */
 function committedEvent ({ command, run, commit, now }) {
   return {
@@ -119,7 +120,8 @@ function committedEvent ({ command, run, commit, now }) {
 
 /**
  * `deploying`: an apply run containing the commit is queued or running.
- * @param {{command: object, run: object, commit: {sha: string, committedAt: string}, now: Date}} facts
+ * @param {{command: object, run: object, commit: {sha: string, committedAt:
+ *   string}, now: Date}} facts
  */
 function deployingEvent ({ command, run, commit, now }) {
   return {
@@ -132,7 +134,8 @@ function deployingEvent ({ command, run, commit, now }) {
 /**
  * `deployed`: the apply run's report lists the operation and its outcome is
  * `success`. `appliedSha` is the report's, else the run's own head.
- * @param {{command: object, run: object, commit: {sha: string, committedAt: string}, report: object, now: Date}} facts
+ * @param {{command: object, run: object, commit: {sha: string, committedAt:
+ *   string}, report: object, now: Date}} facts
  */
 function deployedEvent ({ command, run, commit, report, now }) {
   return {
@@ -149,7 +152,8 @@ function deployedEvent ({ command, run, commit, report, now }) {
  * `success`. A `paused` outcome is the retryable refusal; any other failure
  * is attributable only when the report names this operation's team as failing
  * and says the failure was not unattributed, as the workflows decide.
- * @param {{command: object, run: object, commit: {sha: string, committedAt: string}, report: object, now: Date}} facts
+ * @param {{command: object, run: object, commit: {sha: string, committedAt:
+ *   string}, report: object, now: Date}} facts
  */
 function deployFailedEvent ({ command, run, commit, report, now }) {
   const paused = report.outcome === PAUSED_OUTCOME
@@ -207,7 +211,9 @@ function checksFailedEvent ({ command, run, report, now }) {
         }
       : {
           code: 'submit-failed',
-          message: `The submit run ended with ${run.conclusion}; the run has the details.`,
+          message:
+            `The submit run ended with ${run.conclusion}; ` +
+            'the run has the details.',
           retryable: false
         }
   }

@@ -43,7 +43,8 @@ function submitInputs (command) {
  * redelivered command finds the run it already started by its run name
  * (`apply {environment} {reason}`); the operation, when there is one, is
  * there for a person reading the run list.
- * @param {{environment: string, operationId: string|null, commandId: string}} command
+ * @param {{environment: string, operationId: string|null, commandId: string}}
+ *   command
  * @returns {{environment: string, reason: string}}
  */
 function applyInputs ({ environment, operationId, commandId }) {
@@ -64,13 +65,18 @@ function createdFromOf ({ createdAt }) {
 }
 
 /**
+ * @typedef {ReturnType<typeof createWorkflowDispatcher>} WorkflowDispatcher
+ */
+
+/**
  * Dispatches `submit.yml` and `apply.yml` on a state repository (plan 6.1:
  * `github/workflow-dispatcher.js`). The one place that turns a command into a
  * workflow dispatch, and the one that times it.
  * @param {object} deps
  * @param {import('./github-client.js').GitHubClient} deps.github
- * @param {ReturnType<import('../reconciler/run-reader.js').createRunReader>} deps.runReader
- * @param {{millis: (name: string, value: number, dimensions?: object) => Promise<void>}} deps.metrics
+ * @param {import('../reconciler/run-reader.js').RunReader} deps.runReader
+ * @param {{millis: (name: string, value: number, dimensions?: object) =>
+ *   Promise<void>}} deps.metrics
  * @param {() => number} [deps.now]
  */
 function createWorkflowDispatcher ({

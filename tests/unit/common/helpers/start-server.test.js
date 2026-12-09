@@ -19,7 +19,8 @@ describe('starting the server', () => {
   beforeAll(async () => {
     vi.stubEnv('PORT', '3098')
     createServerImport = await import('../../../../src/server.js')
-    startServerImport = await import('../../../../src/common/helpers/start-server.js')
+    startServerImport =
+      await import('../../../../src/common/helpers/start-server.js')
 
     createServerSpy = vi.spyOn(createServerImport, 'createServer')
     hapiServerSpy = vi.spyOn(hapi, 'server')
@@ -31,14 +32,17 @@ describe('starting the server', () => {
   })
 
   describe('when the server starts', () => {
-    test('creates the server and starts it with the given plugins', async () => {
-      const server = await startServerImport.startServer({ worker })
+    test(
+      'creates the server and starts it with the given plugins',
+      async () => {
+        const server = await startServerImport.startServer({ worker })
 
-      expect(createServerSpy).toHaveBeenCalledWith({ worker })
-      expect(hapiServerSpy).toHaveBeenCalled()
+        expect(createServerSpy).toHaveBeenCalledWith({ worker })
+        expect(hapiServerSpy).toHaveBeenCalled()
 
-      await server.stop()
-    })
+        await server.stop()
+      }
+    )
   })
 
   describe('when the server fails to start', () => {

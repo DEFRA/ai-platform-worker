@@ -9,7 +9,8 @@ const LOCAL_CREDENTIAL = 'test'
  * adds static local credentials; without one it relies on the default AWS
  * provider chain.
  * @param {{endpoint?: string, region?: string}} [options]
- * @returns {{region: string, endpoint?: string, credentials?: {accessKeyId: string, secretAccessKey: string}}}
+ * @returns {{region: string, endpoint?: string, credentials?: {accessKeyId:
+ *   string, secretAccessKey: string}}}
  */
 function awsClientOptions ({ endpoint, region } = {}) {
   return {

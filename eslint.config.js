@@ -10,11 +10,19 @@ export default [
   {
     plugins: { 'import-x': importX },
     rules: {
+      // The AICE style guide limits a line to 80 characters
+      '@stylistic/max-len': [
+        'error',
+        { code: 80, tabWidth: 2, ignoreUrls: true }
+      ],
       // External libraries first, then internal modules, each alphabetical
       'import-x/order': [
         'error',
         {
-          groups: [['builtin', 'external'], ['internal', 'parent', 'sibling', 'index']],
+          groups: [
+            ['builtin', 'external'],
+            ['internal', 'parent', 'sibling', 'index']
+          ],
           'newlines-between': 'always',
           alphabetize: { order: 'asc', caseInsensitive: true }
         }

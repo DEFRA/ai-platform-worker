@@ -73,7 +73,8 @@ function toPemPrivateKey (base64PrivateKey) {
 
 /**
  * The App credentials from configuration.
- * @returns {{appId: string|null, installationId: string|null, privateKey: string|null}}
+ * @returns {{appId: string|null, installationId: string|null, privateKey:
+ *   string|null}}
  */
 function credentialsFromConfig () {
   return {
@@ -146,7 +147,8 @@ function refuseUnlistedWrites (octokit) {
       )
     ) {
       const error = new Error(
-        `The worker's GitHub client may only read and dispatch ${[...ALLOWED_WORKFLOWS].join(' and ')}; refused ${route}`
+        'The worker\'s GitHub client may only read and dispatch ' +
+          `${[...ALLOWED_WORKFLOWS].join(' and ')}; refused ${route}`
       )
       error.code = 'github-write-refused'
       throw error
@@ -197,7 +199,8 @@ function createGithubAppClient (
 
   if (!appId || !installationId || !privateKey) {
     throw new Error(
-      'GITHUB_APP_ID, GITHUB_APP_INSTALLATION_ID and GITHUB_APP_PRIVATE_KEY must all be set'
+      'GITHUB_APP_ID, GITHUB_APP_INSTALLATION_ID and ' +
+        'GITHUB_APP_PRIVATE_KEY must all be set'
     )
   }
 

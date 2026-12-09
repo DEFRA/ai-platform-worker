@@ -40,7 +40,9 @@ export function mainCommit (overrides = {}) {
   return {
     sha: '0123456789abcdef0123456789abcdef01234567',
     message:
-      'Change alpha\n\nOperation-Id: op-7f3c9a1e\nRequested-By: entra:00000000-0000-0000-0000-000000000001',
+      'Change alpha\n\nOperation-Id: ' +
+      'op-7f3c9a1e\nRequested-By: ' +
+      'entra:00000000-0000-0000-0000-000000000001',
     committedAt: '2026-10-26T12:00:24Z',
     ...overrides
   }

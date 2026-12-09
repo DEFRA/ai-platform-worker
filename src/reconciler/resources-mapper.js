@@ -1,7 +1,8 @@
 // Pure: a team's resources as the apply's run report holds them
 // (`outputs.teams.value[slug]`, from ai-platform-infra `modules/team`
 // `resources`) become the event's `resources[] {type, name, id}`. The type
-// names follow the infra examples (`schemas/messages/examples/event-deployed.json`)
+// names follow the infra examples
+// (`schemas/messages/examples/event-deployed.json`)
 // and the patterns the backend reads them by (`operation-projection.js`).
 
 const MAX_RESOURCES = 500
@@ -13,7 +14,8 @@ function entry (type, name, id) {
 /**
  * @param {object|null} report - the run report
  * @param {string|null} team - the team slug
- * @returns {Array<{type: string, name: string, id: string}>} empty for a removal, a pin, or a team with no outputs
+ * @returns {Array<{type: string, name: string, id: string}>} empty for a
+ *   removal, a pin, or a team with no outputs
  */
 function resourcesOf (report, team) {
   const outputs = report?.outputs?.teams?.value?.[team]

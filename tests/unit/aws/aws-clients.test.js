@@ -21,13 +21,17 @@ describe.each([
     })
   })
 
-  test('uses the default provider chain and the standard region without an endpoint', async () => {
-    vi.stubEnv('AWS_REGION', 'eu-west-1')
+  test(
+    'uses the default provider chain and the ' +
+      'standard region without an endpoint',
+    async () => {
+      vi.stubEnv('AWS_REGION', 'eu-west-1')
 
-    const client = createClient()
+      const client = createClient()
 
-    expect(await client.config.region()).toBe('eu-west-1')
-  })
+      expect(await client.config.region()).toBe('eu-west-1')
+    }
+  )
 
   test('falls back to eu-west-2 when nothing names a region', async () => {
     vi.stubEnv('AWS_REGION', undefined)

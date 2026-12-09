@@ -1,7 +1,4 @@
-import {
-  mainCommit,
-  workflowRun
-} from '../fakes/in-memory-github-client.js'
+import { mainCommit, workflowRun } from '../fakes/in-memory-github-client.js'
 
 const REPO = 'DEFRA/ai-platform-tenants'
 const OTHER_REPO = 'DEFRA/ai-platform-deployments'
@@ -79,24 +76,28 @@ function readReport ({ harness }, runId, runAttempt) {
 
 function describeDispatchWorkflow (context) {
   describe('dispatchWorkflow', () => {
-    test('dispatches the workflow with its inputs and returns the run it created', async () => {
-      const { harness } = context
-      const inputs = { environment: ENVIRONMENT, operation_id: 'op-7f3c9a1e' }
+    test(
+      'dispatches the workflow with its inputs and ' +
+        'returns the run it created',
+      async () => {
+        const { harness } = context
+        const inputs = { environment: ENVIRONMENT, operation_id: 'op-7f3c9a1e' }
 
-      const run = await harness.client.dispatchWorkflow({
-        repository: REPO,
-        workflowId: WORKFLOW,
-        inputs
-      })
+        const run = await harness.client.dispatchWorkflow({
+          repository: REPO,
+          workflowId: WORKFLOW,
+          inputs
+        })
 
-      expect(run.runId).toEqual(expect.any(Number))
-      expect(run.runUrl).toBe(
-        `https://github.com/${REPO}/actions/runs/${run.runId}`
-      )
-      expect(harness.dispatches()).toEqual([
-        { repository: REPO, workflowId: WORKFLOW, inputs }
-      ])
-    })
+        expect(run.runId).toEqual(expect.any(Number))
+        expect(run.runUrl).toBe(
+          `https://github.com/${REPO}/actions/runs/${run.runId}`
+        )
+        expect(harness.dispatches()).toEqual([
+          { repository: REPO, workflowId: WORKFLOW, inputs }
+        ])
+      }
+    )
 
     test('stops when the signal has aborted, dispatching nothing', async () => {
       const { harness } = context
@@ -144,19 +145,22 @@ function describeListWorkflowRuns (context) {
       expect(runs[0]).toEqual(inProgressRun())
     })
 
-    test('lists nothing for a workflow with no runs, or another repository', async () => {
-      const { harness } = context
+    test(
+      'lists nothing for a workflow with no runs, or another repository',
+      async () => {
+        const { harness } = context
 
-      harness.seedRuns(OTHER_REPO, WORKFLOW, [workflowRun({ id: 1 })])
+        harness.seedRuns(OTHER_REPO, WORKFLOW, [workflowRun({ id: 1 })])
 
-      await expect(
-        harness.client.listWorkflowRuns({
-          repository: REPO,
-          workflowId: WORKFLOW,
-          createdFrom: '2026-10-26T00:00:00Z'
-        })
-      ).resolves.toEqual([])
-    })
+        await expect(
+          harness.client.listWorkflowRuns({
+            repository: REPO,
+            workflowId: WORKFLOW,
+            createdFrom: '2026-10-26T00:00:00Z'
+          })
+        ).resolves.toEqual([])
+      }
+    )
   })
 }
 
@@ -193,111 +197,138 @@ function describeGetRunReport (context) {
 // which attempt wrote it.
 function describeGetRunReportAttempts (context) {
   describe('getRunReport across attempts', () => {
-    test('returns the report whose events belong to the attempt asked for', async () => {
-      const report = {
-        events: [{ status: CHECKS_FAILED, runAttempt: RERUN_ATTEMPT }]
+    test(
+      'returns the report whose events belong to the attempt asked for',
+      async () => {
+        const report = {
+          events: [{ status: CHECKS_FAILED, runAttempt: RERUN_ATTEMPT }]
+        }
+
+        context.harness.seedReport(REPO, RUN_ID_OF_ATTEMPT, ENVIRONMENT, report)
+
+        await expect(
+          readReport(context, RUN_ID_OF_ATTEMPT, RERUN_ATTEMPT)
+        ).resolves.toEqual(report)
       }
+    )
 
-      context.harness.seedReport(REPO, RUN_ID_OF_ATTEMPT, ENVIRONMENT, report)
+    test(
+      'returns null for a report an earlier attempt of the run uploaded',
+      async () => {
+        context.harness.seedReport(REPO, RUN_ID_EARLIER_ATTEMPT, ENVIRONMENT, {
+          events: [{ status: CHECKS_FAILED, runAttempt: FIRST_ATTEMPT }]
+        })
 
-      await expect(
-        readReport(context, RUN_ID_OF_ATTEMPT, RERUN_ATTEMPT)
-      ).resolves.toEqual(report)
-    })
+        await expect(
+          readReport(context, RUN_ID_EARLIER_ATTEMPT, RERUN_ATTEMPT)
+        ).resolves.toBeNull()
+      }
+    )
 
-    test('returns null for a report an earlier attempt of the run uploaded', async () => {
-      context.harness.seedReport(REPO, RUN_ID_EARLIER_ATTEMPT, ENVIRONMENT, {
-        events: [{ status: CHECKS_FAILED, runAttempt: FIRST_ATTEMPT }]
-      })
+    test(
+      'returns null for a report that is not wholly of ' +
+        'the attempt asked for',
+      async () => {
+        context.harness.seedReport(REPO, RUN_ID_MIXED_ATTEMPTS, ENVIRONMENT, {
+          events: [
+            { status: 'requested', runAttempt: RERUN_ATTEMPT },
+            { status: CHECKS_FAILED, runAttempt: FIRST_ATTEMPT }
+          ]
+        })
 
-      await expect(
-        readReport(context, RUN_ID_EARLIER_ATTEMPT, RERUN_ATTEMPT)
-      ).resolves.toBeNull()
-    })
+        await expect(
+          readReport(context, RUN_ID_MIXED_ATTEMPTS, RERUN_ATTEMPT)
+        ).resolves.toBeNull()
+      }
+    )
 
-    test('returns null for a report that is not wholly of the attempt asked for', async () => {
-      context.harness.seedReport(REPO, RUN_ID_MIXED_ATTEMPTS, ENVIRONMENT, {
-        events: [
-          { status: 'requested', runAttempt: RERUN_ATTEMPT },
-          { status: CHECKS_FAILED, runAttempt: FIRST_ATTEMPT }
-        ]
-      })
+    test(
+      'returns null for a report that names no attempt ' +
+        'when the run is a rerun, as it cannot be shown ' +
+        'to belong to it',
+      async () => {
+        context.harness.seedReport(
+          REPO,
+          RUN_ID_UNNAMED_ATTEMPT_RERUN,
+          ENVIRONMENT,
+          { outcome: 'failure' }
+        )
 
-      await expect(
-        readReport(context, RUN_ID_MIXED_ATTEMPTS, RERUN_ATTEMPT)
-      ).resolves.toBeNull()
-    })
+        await expect(
+          readReport(context, RUN_ID_UNNAMED_ATTEMPT_RERUN, RERUN_ATTEMPT)
+        ).resolves.toBeNull()
+      }
+    )
 
-    test('returns null for a report that names no attempt when the run is a rerun, as it cannot be shown to belong to it', async () => {
-      context.harness.seedReport(
-        REPO,
-        RUN_ID_UNNAMED_ATTEMPT_RERUN,
-        ENVIRONMENT,
-        { outcome: 'failure' }
-      )
+    test(
+      'returns a report that names no attempt for the ' +
+        'first attempt, the only one that could have ' +
+        'uploaded it',
+      async () => {
+        const report = { outcome: 'failure' }
 
-      await expect(
-        readReport(context, RUN_ID_UNNAMED_ATTEMPT_RERUN, RERUN_ATTEMPT)
-      ).resolves.toBeNull()
-    })
+        context.harness.seedReport(
+          REPO,
+          RUN_ID_UNNAMED_ATTEMPT_FIRST,
+          ENVIRONMENT,
+          report
+        )
 
-    test('returns a report that names no attempt for the first attempt, the only one that could have uploaded it', async () => {
-      const report = { outcome: 'failure' }
-
-      context.harness.seedReport(
-        REPO,
-        RUN_ID_UNNAMED_ATTEMPT_FIRST,
-        ENVIRONMENT,
-        report
-      )
-
-      await expect(
-        readReport(context, RUN_ID_UNNAMED_ATTEMPT_FIRST, FIRST_ATTEMPT)
-      ).resolves.toEqual(report)
-    })
+        await expect(
+          readReport(context, RUN_ID_UNNAMED_ATTEMPT_FIRST, FIRST_ATTEMPT)
+        ).resolves.toEqual(report)
+      }
+    )
   })
 }
 
 function describeListCommits (context) {
   describe('listCommits', () => {
-    test('lists the commits on main for the path since the time, newest first', async () => {
-      const { harness } = context
+    test(
+      'lists the commits on main for the path since ' +
+        'the time, newest first',
+      async () => {
+        const { harness } = context
 
-      harness.seedCommits(REPO, [
-        mainCommit({
+        harness.seedCommits(REPO, [
+          mainCommit({
+            path: PATH,
+            sha: sha('a'),
+            committedAt: '2026-10-26T12:05:00Z'
+          }),
+          mainCommit({
+            path: PATH,
+            sha: sha('b'),
+            committedAt: '2026-10-26T12:20:00Z'
+          }),
+          mainCommit({
+            path: PATH,
+            sha: sha('c'),
+            committedAt: '2026-10-26T10:00:00Z'
+          }),
+          mainCommit({
+            path: 'environments/infradev/beta.json',
+            sha: sha('d')
+          })
+        ])
+
+        const commits = await harness.client.listCommits({
+          repository: REPO,
           path: PATH,
-          sha: sha('a'),
-          committedAt: '2026-10-26T12:05:00Z'
-        }),
-        mainCommit({
-          path: PATH,
-          sha: sha('b'),
-          committedAt: '2026-10-26T12:20:00Z'
-        }),
-        mainCommit({
-          path: PATH,
-          sha: sha('c'),
-          committedAt: '2026-10-26T10:00:00Z'
-        }),
-        mainCommit({
-          path: 'environments/infradev/beta.json',
-          sha: sha('d')
+          since: NOON
         })
-      ])
 
-      const commits = await harness.client.listCommits({
-        repository: REPO,
-        path: PATH,
-        since: NOON
-      })
-
-      expect(commits.map((commit) => commit.sha)).toEqual([sha('b'), sha('a')])
-      expect(commits[0]).toEqual({
-        sha: sha('b'),
-        message: expect.stringContaining('Operation-Id: op-7f3c9a1e'),
-        committedAt: '2026-10-26T12:20:00Z'
-      })
-    })
+        expect(commits.map((commit) => commit.sha)).toEqual([
+          sha('b'),
+          sha('a')
+        ])
+        expect(commits[0]).toEqual({
+          sha: sha('b'),
+          message: expect.stringContaining('Operation-Id: op-7f3c9a1e'),
+          committedAt: '2026-10-26T12:20:00Z'
+        })
+      }
+    )
   })
 }
 

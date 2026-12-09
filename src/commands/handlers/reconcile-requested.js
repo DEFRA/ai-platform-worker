@@ -34,7 +34,9 @@ async function reportCommit (
   if (!run) {
     logger?.warn(
       { commitSha: commit.sha },
-      'A commit names the operation but no submit run does, so submit was dispatched again to report it with a run'
+      'A commit names the operation but no submit run ' +
+        'does, so submit was dispatched again to report ' +
+        'it with a run'
     )
     await deps.dispatcher.dispatchSubmit(command, { signal })
 
@@ -113,7 +115,8 @@ function runsOfSubmission (runs, { submittedAt }) {
  * Runs that ended before the command's `submittedAt` belong to an earlier
  * submission and are ignored.
  * @param {object} deps
- * @returns {(command: object, context: {signal?: AbortSignal, logger?: import('pino').Logger}) => Promise<string>}
+ * @returns {(command: object, context: {signal?: AbortSignal, logger?:
+ *   import('pino').Logger}) => Promise<string>}
  */
 function createRequestedReconciler (deps) {
   const { runReader, commitFinder, dispatcher, now, settings } = deps

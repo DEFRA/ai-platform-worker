@@ -22,7 +22,8 @@ const handlerTimeoutFormat = {
       value >= VISIBILITY_TIMEOUT_MS
     ) {
       throw new Error(
-        `must be a whole number of ms below the queue visibility timeout of ${VISIBILITY_TIMEOUT_MS} ms`
+        'must be a whole number of ms below the queue visibility timeout of ' +
+          `${VISIBILITY_TIMEOUT_MS} ms`
       )
     }
   }
@@ -35,27 +36,42 @@ const handlerTimeoutFormat = {
  */
 const gitopsConfigSchema = {
   commandsQueueUrl: {
-    doc: 'URL of the worker-owned commands queue (aip_gitops_commands_worker.fifo), subscribed to the backend-owned commands topic; the worker consumes commands from it; required to run',
+    doc:
+      'URL of the worker-owned commands queue ' +
+      '(aip_gitops_commands_worker.fifo), subscribed ' +
+      'to the backend-owned commands topic; the worker ' +
+      'consumes commands from it; required to run',
     format: String,
     nullable: true,
     default: null,
     env: 'GITOPS_COMMANDS_QUEUE_URL'
   },
   eventsTopicArn: {
-    doc: 'ARN of the worker-owned events topic (aip_gitops_events_worker.fifo), which the backend-owned events queue is subscribed to; the worker publishes reconciler events to it; required to run',
+    doc:
+      'ARN of the worker-owned events topic ' +
+      '(aip_gitops_events_worker.fifo), which the ' +
+      'backend-owned events queue is subscribed to; ' +
+      'the worker publishes reconciler events to it; ' +
+      'required to run',
     format: String,
     nullable: true,
     default: null,
     env: 'GITOPS_EVENTS_TOPIC_ARN'
   },
   tenantsRepo: {
-    doc: 'owner/repo holding team files; the worker dispatches its submit.yml and apply.yml and reads its runs and commits',
+    doc:
+      'owner/repo holding team files; the worker ' +
+      'dispatches its submit.yml and apply.yml and ' +
+      'reads its runs and commits',
     format: 'repository',
     default: 'DEFRA/ai-platform-tenants',
     env: 'GITOPS_TENANTS_REPO'
   },
   deploymentsRepo: {
-    doc: 'owner/repo holding platform pins; the worker dispatches its submit.yml and apply.yml and reads its runs and commits',
+    doc:
+      'owner/repo holding platform pins; the worker ' +
+      'dispatches its submit.yml and apply.yml and ' +
+      'reads its runs and commits',
     format: 'repository',
     default: 'DEFRA/ai-platform-deployments',
     env: 'GITOPS_DEPLOYMENTS_REPO'
@@ -81,7 +97,12 @@ const gitopsConfigSchema = {
     env: 'AWS_REGION'
   },
   handlerTimeoutMs: {
-    doc: 'How long in ms the worker may take for one command, and the limit on every outbound call it makes for it; refused at startup unless below the queue visibility timeout (60 s), so a command in flight never reaches another worker',
+    doc:
+      'How long in ms the worker may take for one ' +
+      'command, and the limit on every outbound call ' +
+      'it makes for it; refused at startup unless ' +
+      'below the queue visibility timeout (60 s), so a ' +
+      'command in flight never reaches another worker',
     format: 'handler-timeout-ms',
     default: 30000,
     env: 'HANDLER_TIMEOUT_MS'
@@ -93,7 +114,9 @@ const gitopsConfigSchema = {
     env: 'SQS_WAIT_TIME_SECONDS'
   },
   shutdownWaitMs: {
-    doc: 'How long in ms a stopping worker waits for the command in flight before it exits',
+    doc:
+      'How long in ms a stopping worker waits for the ' +
+      'command in flight before it exits',
     format: 'nat',
     default: 20000,
     env: 'GITOPS_SHUTDOWN_WAIT_MS'

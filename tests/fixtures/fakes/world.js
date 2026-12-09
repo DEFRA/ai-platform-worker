@@ -1,7 +1,11 @@
 import { createApplyHandler } from '../../../src/commands/handlers/apply.js'
-import { createReconcileHandler } from '../../../src/commands/handlers/reconcile.js'
+import {
+  createReconcileHandler
+} from '../../../src/commands/handlers/reconcile.js'
 import { createSubmitHandler } from '../../../src/commands/handlers/submit.js'
-import { createWorkflowDispatcher } from '../../../src/github/workflow-dispatcher.js'
+import {
+  createWorkflowDispatcher
+} from '../../../src/github/workflow-dispatcher.js'
 import { createCommitFinder } from '../../../src/reconciler/commit-finder.js'
 import { createRunReader } from '../../../src/reconciler/run-reader.js'
 import { createFakeMetrics } from './fake-metrics.js'

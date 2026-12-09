@@ -12,8 +12,12 @@ function patternOf (path) {
 }
 
 /**
- * @param {Record<string, (request: {params: Record<string,string>, query: URLSearchParams, body: any, headers: Record<string,string>}) => object>} routes
- * @returns {{fetch: typeof fetch, requests: Array<{method: string, path: string, query: URLSearchParams, body: any, headers: Record<string,string>, signal?: AbortSignal}>}}
+ * @param {Record<string, (request: {params: Record<string,string>, query:
+ *   URLSearchParams, body: any, headers: Record<string,string>}) => object>}
+ *   routes
+ * @returns {{fetch: typeof fetch, requests: Array<{method: string, path:
+ *   string, query: URLSearchParams, body: any, headers: Record<string,string>,
+ *   signal?: AbortSignal}>}}
  */
 export function createFakeGitHub (routes) {
   const compiled = Object.entries(routes).map(([key, handler]) => {

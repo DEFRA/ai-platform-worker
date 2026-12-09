@@ -6,7 +6,9 @@ import {
 } from '@aws-sdk/client-sqs'
 import { randomUUID } from 'node:crypto'
 
-import { createSnsEventsPublisher } from '../../../src/events/sns-events-publisher.js'
+import {
+  createSnsEventsPublisher
+} from '../../../src/events/sns-events-publisher.js'
 import { createSnsClient } from '../../../src/sns/sns-client.js'
 import { createSqsClient } from '../../../src/sqs/sqs-client.js'
 import { exampleEvent } from '../../fixtures/gitops-messages.js'
@@ -74,13 +76,16 @@ describe.skipIf(!endpoint)(
       publisher = createSnsEventsPublisher({ client: sns, topicArn: TopicArn })
     })
 
-    test('delivers the event to the subscribed queue as the same JSON', async () => {
-      const event = exampleEvent('committed', { source: 'reconciler' })
+    test(
+      'delivers the event to the subscribed queue as the same JSON',
+      async () => {
+        const event = exampleEvent('committed', { source: 'reconciler' })
 
-      await publisher.publish(event)
+        await publisher.publish(event)
 
-      expect(await receiveAll()).toEqual([JSON.stringify(event)])
-    })
+        expect(await receiveAll()).toEqual([JSON.stringify(event)])
+      }
+    )
 
     test('collapses an event published twice with one event ID', async () => {
       const event = exampleEvent('requested')

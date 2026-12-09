@@ -20,54 +20,64 @@ function setup () {
 
 describe('reading workflow runs', () => {
   describe('findSubmitRuns', () => {
-    test('keeps the submit runs whose name carries the operation ID, newest first', async () => {
-      const { github, reader } = setup()
+    test(
+      'keeps the submit runs whose name carries the ' +
+        'operation ID, newest first',
+      async () => {
+        const { github, reader } = setup()
 
-      github.seedRuns(TENANTS_REPO, 'submit.yml', [
-        workflowRun({ id: 1, createdAt: '2026-10-26T12:01:00Z' }),
-        workflowRun({
-          id: 2,
-          name: 'submit write environments/infradev/beta.json (op-other-0001)',
-          createdAt: '2026-10-26T12:02:00Z'
-        }),
-        workflowRun({
-          id: 3,
-          name: `submit write environments/infradev/alpha.json (${OPERATION_ID}-2)`,
-          createdAt: '2026-10-26T12:03:00Z'
-        }),
-        workflowRun({ id: 4, createdAt: '2026-10-26T12:04:00Z' })
-      ])
+        github.seedRuns(TENANTS_REPO, 'submit.yml', [
+          workflowRun({ id: 1, createdAt: '2026-10-26T12:01:00Z' }),
+          workflowRun({
+            id: 2,
+            name:
+              'submit write environments/infradev/beta.json (op-other-0001)',
+            createdAt: '2026-10-26T12:02:00Z'
+          }),
+          workflowRun({
+            id: 3,
+            name:
+              'submit write environments/infradev/alpha.json ' +
+              `(${OPERATION_ID}-2)`,
+            createdAt: '2026-10-26T12:03:00Z'
+          }),
+          workflowRun({ id: 4, createdAt: '2026-10-26T12:04:00Z' })
+        ])
 
-      const runs = await reader.findSubmitRuns({
-        repository: TENANTS_REPO,
-        operationId: OPERATION_ID,
-        createdFrom: FROM
-      })
-
-      expect(runs.map((run) => run.id)).toEqual([4, 1])
-    })
-
-    test('asks for the submit workflow from the time, with the signal', async () => {
-      const { github, reader } = setup()
-      const signal = new AbortController().signal
-
-      await reader.findSubmitRuns({
-        repository: TENANTS_REPO,
-        operationId: OPERATION_ID,
-        createdFrom: FROM,
-        signal
-      })
-
-      expect(github.calls).toEqual([
-        {
-          method: 'listWorkflowRuns',
+        const runs = await reader.findSubmitRuns({
           repository: TENANTS_REPO,
-          workflowId: 'submit.yml',
+          operationId: OPERATION_ID,
+          createdFrom: FROM
+        })
+
+        expect(runs.map((run) => run.id)).toEqual([4, 1])
+      }
+    )
+
+    test(
+      'asks for the submit workflow from the time, with the signal',
+      async () => {
+        const { github, reader } = setup()
+        const signal = new AbortController().signal
+
+        await reader.findSubmitRuns({
+          repository: TENANTS_REPO,
+          operationId: OPERATION_ID,
           createdFrom: FROM,
           signal
-        }
-      ])
-    })
+        })
+
+        expect(github.calls).toEqual([
+          {
+            method: 'listWorkflowRuns',
+            repository: TENANTS_REPO,
+            workflowId: 'submit.yml',
+            createdFrom: FROM,
+            signal
+          }
+        ])
+      }
+    )
   })
 
   describe('findDispatchedApply', () => {
@@ -107,70 +117,77 @@ describe('reading workflow runs', () => {
   })
 
   describe('findAppliesContaining', () => {
-    test('keeps the runs whose head is the commit or a descendant, newest first', async () => {
-      const { github, reader } = setup()
-      const later = 'b'.repeat(40)
-      const unrelated = 'c'.repeat(40)
+    test(
+      'keeps the runs whose head is the commit or a ' +
+        'descendant, newest first',
+      async () => {
+        const { github, reader } = setup()
+        const later = 'b'.repeat(40)
+        const unrelated = 'c'.repeat(40)
 
-      github.seedAncestor(TENANTS_REPO, SHA, later)
-      github.seedRuns(TENANTS_REPO, 'apply.yml', [
-        workflowRun({
-          name: 'apply infradev',
-          id: 1,
-          headSha: SHA,
-          createdAt: '2026-10-26T12:00:30Z'
-        }),
-        workflowRun({
-          name: 'apply infradev',
-          id: 2,
-          headSha: unrelated,
-          createdAt: '2026-10-26T12:10:00Z'
-        }),
-        workflowRun({
-          name: 'apply infradev',
-          id: 3,
-          headSha: later,
-          createdAt: '2026-10-26T12:20:00Z'
-        }),
-        workflowRun({
-          name: 'apply infradev',
-          id: 4,
-          headSha: SHA,
-          createdAt: '2026-10-26T11:00:00Z'
+        github.seedAncestor(TENANTS_REPO, SHA, later)
+        github.seedRuns(TENANTS_REPO, 'apply.yml', [
+          workflowRun({
+            name: 'apply infradev',
+            id: 1,
+            headSha: SHA,
+            createdAt: '2026-10-26T12:00:30Z'
+          }),
+          workflowRun({
+            name: 'apply infradev',
+            id: 2,
+            headSha: unrelated,
+            createdAt: '2026-10-26T12:10:00Z'
+          }),
+          workflowRun({
+            name: 'apply infradev',
+            id: 3,
+            headSha: later,
+            createdAt: '2026-10-26T12:20:00Z'
+          }),
+          workflowRun({
+            name: 'apply infradev',
+            id: 4,
+            headSha: SHA,
+            createdAt: '2026-10-26T11:00:00Z'
+          })
+        ])
+
+        const runs = await reader.findAppliesContaining({
+          repository: TENANTS_REPO,
+          environment: 'infradev',
+          commit: COMMIT
         })
-      ])
 
-      const runs = await reader.findAppliesContaining({
-        repository: TENANTS_REPO,
-        environment: 'infradev',
-        commit: COMMIT
-      })
+        expect(runs.map((run) => run.id)).toEqual([3, 1])
+      }
+    )
 
-      expect(runs.map((run) => run.id)).toEqual([3, 1])
-    })
+    test(
+      'does not ask GitHub about a run whose head is the commit itself',
+      async () => {
+        const { github, reader } = setup()
 
-    test('does not ask GitHub about a run whose head is the commit itself', async () => {
-      const { github, reader } = setup()
+        github.seedRuns(TENANTS_REPO, 'apply.yml', [
+          workflowRun({
+            name: 'apply infradev',
+            id: 1,
+            headSha: SHA,
+            createdAt: '2026-10-26T12:00:30Z'
+          })
+        ])
 
-      github.seedRuns(TENANTS_REPO, 'apply.yml', [
-        workflowRun({
-          name: 'apply infradev',
-          id: 1,
-          headSha: SHA,
-          createdAt: '2026-10-26T12:00:30Z'
+        await reader.findAppliesContaining({
+          repository: TENANTS_REPO,
+          environment: 'infradev',
+          commit: COMMIT
         })
-      ])
 
-      await reader.findAppliesContaining({
-        repository: TENANTS_REPO,
-        environment: 'infradev',
-        commit: COMMIT
-      })
-
-      expect(github.calls.map((call) => call.method)).toEqual([
-        'listWorkflowRuns'
-      ])
-    })
+        expect(github.calls.map((call) => call.method)).toEqual([
+          'listWorkflowRuns'
+        ])
+      }
+    )
 
     test('looks at no more than the ten newest runs', async () => {
       const { github, reader } = setup()
@@ -183,7 +200,7 @@ describe('reading workflow runs', () => {
             name: 'apply infradev',
             id: index + 1,
             headSha: SHA,
-            createdAt: `2026-10-26T12:${String(index + 10).padStart(2, '0')}:00Z`
+            createdAt: `2026-10-26T12:${index + 10}:00Z`
           })
         )
       )

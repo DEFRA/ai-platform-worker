@@ -2,10 +2,7 @@ import { Consumer } from 'sqs-consumer'
 
 import { QUEUE_VISIBILITY_TIMEOUT_SECONDS } from '../config-gitops.js'
 import { validateCommand } from '../contracts/message-validators.js'
-import {
-  CommandRefusedError,
-  assertCommandTarget
-} from './command-target.js'
+import { CommandRefusedError, assertCommandTarget } from './command-target.js'
 
 // The visibility timeout is above the handler timeout, which configuration
 // refuses to set at or above it, so a message is never redelivered while it is
@@ -133,7 +130,9 @@ function createMessageHandler ({
  * @param {string} deps.queueUrl
  * @param {import('@aws-sdk/client-sqs').SQSClient} deps.sqs
  * @param {Parameters<typeof createMessageHandler>[0]} deps.handling
- * @param {{waitTimeSeconds: number, handlerTimeoutMs: number, shutdownWaitMs: number, errorPauseMs?: number, visibilityTimeoutSeconds?: number}} deps.settings
+ * @param {{waitTimeSeconds: number, handlerTimeoutMs: number, shutdownWaitMs:
+ *   number, errorPauseMs?: number, visibilityTimeoutSeconds?: number}}
+ *   deps.settings
  * @param {import('pino').Logger} deps.logger
  * @param {typeof Consumer.create} [deps.createConsumer]
  * @returns {{start: () => void, stop: () => Promise<void>, isRunning: boolean}}

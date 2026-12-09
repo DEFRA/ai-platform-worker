@@ -10,14 +10,17 @@
  *
  * @typedef {object} WorkflowRun
  * @property {number} id
- * @property {string} name - the run's name (`run-name`), which holds the operation ID
+ * @property {string} name - the run's name (`run-name`), which holds the
+ *   operation ID
  * @property {string} status - `queued`, `in_progress` or `completed`
- * @property {string|null} conclusion - `success`, `failure`, `cancelled`, ... once completed
+ * @property {string|null} conclusion - `success`, `failure`, `cancelled`, ...
+ *   once completed
  * @property {string} event
  * @property {string} headSha
  * @property {number} runAttempt
  * @property {string} createdAt - ISO 8601
- * @property {string} updatedAt - ISO 8601; once the run is completed, when it ended
+ * @property {string} updatedAt - ISO 8601; once the run is completed, when it
+ *   ended
  * @property {string} htmlUrl
  *
  * @typedef {object} MainCommit
@@ -26,21 +29,35 @@
  * @property {string} committedAt - ISO 8601
  *
  * @typedef {object} GitHubClient
- * @property {(params: {repository: string, workflowId: string, inputs: Record<string, string>, signal?: AbortSignal}) => Promise<{runId: number|null, runUrl: string|null}>} dispatchWorkflow
+ * @property {(params: {repository: string, workflowId: string, inputs:
+ *   Record<string, string>, signal?: AbortSignal}) => Promise<{runId:
+ *   number|null, runUrl: string|null}>} dispatchWorkflow
  *   dispatches the workflow on `main`; asks GitHub for the run it created
- * @property {(params: {repository: string, workflowId: string, createdFrom: string, signal?: AbortSignal}) => Promise<WorkflowRun[]>} listWorkflowRuns
- *   the workflow's runs on `main` created at or after `createdFrom`, newest first; throws
- *   `RunLookupIncompleteError` when they do not all fit the page budget, as an incomplete
+ * @property {(params: {repository: string, workflowId: string, createdFrom:
+ *   string, signal?: AbortSignal}) => Promise<WorkflowRun[]>} listWorkflowRuns
+ *   the workflow's runs on `main` created at or after `createdFrom`, newest
+ *     first; throws
+ *   `RunLookupIncompleteError` when they do not all fit the page budget, as an
+ *     incomplete
  *   list must not be read as the absence of a run
- * @property {(params: {repository: string, runId: number, runAttempt: number, environment: string, signal?: AbortSignal}) => Promise<object|null>} getRunReport
- *   the parsed `run-report-{environment}.json` artifact, or null when the run has no unexpired one
- *   that belongs to the attempt (a rerun keeps its run ID, so an earlier attempt's report is on the run too)
- * @property {(params: {repository: string, path: string, since: string, signal?: AbortSignal}) => Promise<MainCommit[]>} listCommits
- *   the commits on `main` that touched `path` since the time, newest first; throws
+ * @property {(params: {repository: string, runId: number, runAttempt: number,
+ *   environment: string, signal?: AbortSignal}) => Promise<object|null>}
+ *   getRunReport
+ *   the parsed `run-report-{environment}.json` artifact, or null when the run
+ *     has no unexpired one
+ *   that belongs to the attempt (a rerun keeps its run ID, so an earlier
+ *     attempt's report is on the run too)
+ * @property {(params: {repository: string, path: string, since: string,
+ *   signal?: AbortSignal}) => Promise<MainCommit[]>} listCommits
+ *   the commits on `main` that touched `path` since the time, newest first;
+ *     throws
  *   `CommitLookupIncompleteError` when they do not all fit the page budget
- * @property {(params: {repository: string, runId: number, signal?: AbortSignal}) => Promise<string[]>} listRunJobNames
- *   the names of a run's jobs (a reusable workflow's job reads `{caller job} / {job}`)
- * @property {(params: {repository: string, ancestor: string, descendant: string, signal?: AbortSignal}) => Promise<boolean>} isAncestor
+ * @property {(params: {repository: string, runId: number, signal?:
+ *   AbortSignal}) => Promise<string[]>} listRunJobNames
+ *   the names of a run's jobs (a reusable workflow's job reads `{caller job} /
+ *     {job}`)
+ * @property {(params: {repository: string, ancestor: string, descendant:
+ *   string, signal?: AbortSignal}) => Promise<boolean>} isAncestor
  *   whether `ancestor` is `descendant` or an ancestor of it
  */
 
@@ -61,11 +78,13 @@ const MAIN = 'main'
  */
 class RunLookupIncompleteError extends Error {
   /**
-   * @param {{repository: string, workflowId: string, budget: string}} details - `budget` says what was filled, such as "3 pages"
+   * @param {{repository: string, workflowId: string, budget: string}} details -
+   *   `budget` says what was filled, such as "3 pages"
    */
   constructor ({ repository, workflowId, budget }) {
     super(
-      `The runs of ${workflowId} in ${repository} fill ${budget}, so the search for a run is incomplete`
+      `The runs of ${workflowId} in ${repository} fill ${budget}, ` +
+        'so the search for a run is incomplete'
     )
     this.name = 'RunLookupIncompleteError'
   }
@@ -80,7 +99,8 @@ class RunLookupIncompleteError extends Error {
 class CommitLookupIncompleteError extends Error {
   constructor ({ repository, path, pages }) {
     super(
-      `The commits of ${path} in ${repository} fill ${pages} pages, so the search for a commit is incomplete`
+      `The commits of ${path} in ${repository} fill ${pages} pages, ` +
+        'so the search for a commit is incomplete'
     )
     this.name = 'CommitLookupIncompleteError'
   }

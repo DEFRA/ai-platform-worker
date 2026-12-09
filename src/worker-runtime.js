@@ -30,7 +30,8 @@ function requireMessaging ({ commandsQueueUrl, eventsTopicArn }) {
  * else knows how the parts are joined. It fails at once, before anything is
  * polled, when the queue URL, the topic ARN or the GitHub App credentials are
  * missing.
- * @param {{logger: import('pino').Logger, metrics: {counter: Function, millis: Function, gauge: Function}}} deps
+ * @param {{logger: import('pino').Logger, metrics: {counter: Function, millis:
+ *   Function, gauge: Function}}} deps
  * @param {object} [overrides] - the parts to replace, for a test
  * @returns {ReturnType<typeof createCommandsConsumer>}
  */

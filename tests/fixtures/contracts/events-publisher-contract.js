@@ -7,7 +7,9 @@ import { exampleEvent } from '../gitops-messages.js'
 
 /**
  * @param {string} name
- * @param {() => {publisher: import('../../../src/events/events-publisher.js').EventsPublisher, published: () => object[]}} createHarness
+ * @param {() => {publisher:
+ *   import('../../../src/events/events-publisher.js').EventsPublisher,
+ *   published: () => object[]}} createHarness
  */
 export function describeEventsPublisherContract (name, createHarness) {
   describe(`EventsPublisher contract: ${name}`, () => {
@@ -17,20 +19,29 @@ export function describeEventsPublisherContract (name, createHarness) {
       harness = createHarness()
     })
 
-    test('accepts a valid event and puts it on the queue unchanged', async () => {
-      const event = exampleEvent('committed', { source: 'reconciler' })
+    test(
+      'accepts a valid event and puts it on the queue unchanged',
+      async () => {
+        const event = exampleEvent('committed', { source: 'reconciler' })
 
-      await harness.publisher.publish(event)
+        await harness.publisher.publish(event)
 
-      expect(harness.published()).toEqual([event])
-    })
+        expect(harness.published()).toEqual([event])
+      }
+    )
 
-    test('refuses an event that fails the schema and puts nothing on the queue', async () => {
-      await expect(
-        harness.publisher.publish(exampleEvent('requested', { surprise: true }))
-      ).rejects.toMatchObject({ code: 'invalid-event' })
-      expect(harness.published()).toEqual([])
-    })
+    test(
+      'refuses an event that fails the schema and puts ' +
+        'nothing on the queue',
+      async () => {
+        await expect(
+          harness.publisher.publish(
+            exampleEvent('requested', { surprise: true })
+          )
+        ).rejects.toMatchObject({ code: 'invalid-event' })
+        expect(harness.published()).toEqual([])
+      }
+    )
 
     test('stops when the signal has aborted, publishing nothing', async () => {
       await expect(

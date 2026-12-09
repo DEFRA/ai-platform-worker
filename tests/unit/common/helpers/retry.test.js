@@ -1,4 +1,7 @@
-import { retry, isTransientError } from '../../../../src/common/helpers/retry.js'
+import {
+  retry,
+  isTransientError
+} from '../../../../src/common/helpers/retry.js'
 
 const transient = () => Object.assign(new Error('boom'), { status: 502 })
 
@@ -12,25 +15,29 @@ describe('retrying an operation', () => {
     expect(sleep).not.toHaveBeenCalled()
   })
 
-  test('retries a transient error with jittered, growing delays, then succeeds', async () => {
-    const sleep = vi.fn().mockResolvedValue()
-    const operation = vi
-      .fn()
-      .mockRejectedValueOnce(transient())
-      .mockRejectedValueOnce(transient())
-      .mockResolvedValue('done')
+  test(
+    'retries a transient error with jittered, ' +
+      'growing delays, then succeeds',
+    async () => {
+      const sleep = vi.fn().mockResolvedValue()
+      const operation = vi
+        .fn()
+        .mockRejectedValueOnce(transient())
+        .mockRejectedValueOnce(transient())
+        .mockResolvedValue('done')
 
-    const result = await retry(operation, {
-      retries: 2,
-      baseMs: 100,
-      maxMs: 1000,
-      random: () => 0.5,
-      sleep
-    })
+      const result = await retry(operation, {
+        retries: 2,
+        baseMs: 100,
+        maxMs: 1000,
+        random: () => 0.5,
+        sleep
+      })
 
-    expect(result).toBe('done')
-    expect(sleep.mock.calls.map(([ms]) => ms)).toEqual([50, 100])
-  })
+      expect(result).toBe('done')
+      expect(sleep.mock.calls.map(([ms]) => ms)).toEqual([50, 100])
+    }
+  )
 
   test('caps the delay at maxMs', async () => {
     const sleep = vi.fn().mockResolvedValue()
@@ -75,21 +82,24 @@ describe('retrying an operation', () => {
     expect(operation).toHaveBeenCalledTimes(1)
   })
 
-  test('the default sleep waits and stops at once when the signal aborts', async () => {
-    const controller = new AbortController()
-    const operation = vi.fn().mockRejectedValue(transient())
-    const pending = retry(operation, {
-      signal: controller.signal,
-      baseMs: 60000,
-      maxMs: 60000,
-      random: () => 1
-    })
+  test(
+    'the default sleep waits and stops at once when the signal aborts',
+    async () => {
+      const controller = new AbortController()
+      const operation = vi.fn().mockRejectedValue(transient())
+      const pending = retry(operation, {
+        signal: controller.signal,
+        baseMs: 60000,
+        maxMs: 60000,
+        random: () => 1
+      })
 
-    setTimeout(() => controller.abort(new Error('deadline')), 5)
+      setTimeout(() => controller.abort(new Error('deadline')), 5)
 
-    await expect(pending).rejects.toThrow('deadline')
-    expect(operation).toHaveBeenCalledTimes(1)
-  })
+      await expect(pending).rejects.toThrow('deadline')
+      expect(operation).toHaveBeenCalledTimes(1)
+    }
+  )
 
   test('the default sleep resolves after the delay', async () => {
     const operation = vi

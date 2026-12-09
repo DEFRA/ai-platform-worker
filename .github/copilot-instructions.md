@@ -22,7 +22,7 @@ The worker never decides, commits or watches runs on a timer. The backend owns t
 - **Install**: `npm ci` (Node.js 24 required, see `.nvmrc`)
 - **Run locally**: `docker compose up floci -d`, set the queue URLs and the App credentials (README, "Run locally"), then `npm run dev`
 - **Tests**: `npm test` (Vitest with coverage; thresholds 95 on lines, functions, branches and statements). On Windows `npm test` fails on the Unix env prefix: use `$env:TZ='UTC'; npx vitest run --coverage`.
-- **Lint and format**: `npm run lint` (neostandard with its style rules on, the only linter and formatter; there is no Prettier), `npm run lint:fix`
+- **Lint and format**: `npm run lint` (neostandard with its style rules on, the only linter and formatter; there is no Prettier, and `@stylistic/max-len` fails a line over 80 characters, URLs excepted), `npm run lint:fix`
 - **Contracts**: `npm run contracts:check` fails when `src/contracts/aip-gitops/` differs from `ai-platform-infra` at the ref in `VERSION`; `npm run contracts:sync -- {ref}` updates it
 - **Security**: `npm run security-audit` blocks on critical findings; a pull request lists any high finding with its disposition
 - **Pre-commit hook**: `npm run git:pre-commit-hook` runs the audit, format check, lint and tests

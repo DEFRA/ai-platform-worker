@@ -54,27 +54,31 @@ function setup ({ handlers, handlerTimeoutMs = 30000 } = {}) {
 const message = (body) => ({ MessageId: 'm-1', Body: JSON.stringify(body) })
 
 describe('the commands consumer message handler', () => {
-  test('runs the handler for the command type with a signal and a logger bound to its IDs', async () => {
-    const { handleMessage, handlers, logger } = setup()
-    const command = exampleCommand()
+  test(
+    'runs the handler for the command type with a ' +
+      'signal and a logger bound to its IDs',
+    async () => {
+      const { handleMessage, handlers, logger } = setup()
+      const command = exampleCommand()
 
-    await handleMessage(message(command))
+      await handleMessage(message(command))
 
-    expect(handlers.submit).toHaveBeenCalledWith(command, {
-      signal: expect.any(AbortSignal),
-      logger
-    })
-    expect(logger.bindings).toEqual([
-      {
-        commandId: command.commandId,
-        operationId: OPERATION_ID,
-        type: 'submit',
-        environment: 'infradev',
-        traceparent: command.traceparent,
-        trace: { id: CDP_REQUEST_ID }
-      }
-    ])
-  })
+      expect(handlers.submit).toHaveBeenCalledWith(command, {
+        signal: expect.any(AbortSignal),
+        logger
+      })
+      expect(logger.bindings).toEqual([
+        {
+          commandId: command.commandId,
+          operationId: OPERATION_ID,
+          type: 'submit',
+          environment: 'infradev',
+          traceparent: command.traceparent,
+          trace: { id: CDP_REQUEST_ID }
+        }
+      ])
+    }
+  )
 
   test.each([
     ['submit', exampleCommand()],
@@ -90,30 +94,37 @@ describe('the commands consumer message handler', () => {
     }
   })
 
-  test('AC13: binds the CDP request ID as the trace ID, and omits it when the command has none', async () => {
-    const { handleMessage, logger } = setup()
+  test(
+    'AC13: binds the CDP request ID as the trace ID, ' +
+      'and omits it when the command has none',
+    async () => {
+      const { handleMessage, logger } = setup()
 
-    await handleMessage(message(exampleApply()))
+      await handleMessage(message(exampleApply()))
 
-    expect(logger.bindings[0]).not.toHaveProperty('trace')
-  })
+      expect(logger.bindings[0]).not.toHaveProperty('trace')
+    }
+  )
 
-  test('never logs the document, the requester or the message body', async () => {
-    const { handleMessage, logger } = setup()
-    const command = exampleCommand()
+  test(
+    'never logs the document, the requester or the message body',
+    async () => {
+      const { handleMessage, logger } = setup()
+      const command = exampleCommand()
 
-    await handleMessage(message(command))
+      await handleMessage(message(command))
 
-    const logged = JSON.stringify([
-      logger.bindings,
-      logger.info.mock.calls,
-      logger.warn.mock.calls,
-      logger.error.mock.calls
-    ])
+      const logged = JSON.stringify([
+        logger.bindings,
+        logger.info.mock.calls,
+        logger.warn.mock.calls,
+        logger.error.mock.calls
+      ])
 
-    expect(logged).not.toContain(OID)
-    expect(logged).not.toContain('"revision"')
-  })
+      expect(logged).not.toContain(OID)
+      expect(logged).not.toContain('"revision"')
+    }
+  )
 
   test('counts a handled command by type and outcome', async () => {
     const { handleMessage, metrics } = setup()
@@ -126,22 +137,28 @@ describe('the commands consumer message handler', () => {
     })
   })
 
-  test('a handler failure is logged with its code and rethrown, so the message is not acknowledged', async () => {
-    const error = Object.assign(new Error('GitHub is down'), { code: 'x-down' })
-    const { handleMessage, logger, metrics } = setup({
-      handlers: { submit: vi.fn().mockRejectedValue(error) }
-    })
+  test(
+    'a handler failure is logged with its code and ' +
+      'rethrown, so the message is not acknowledged',
+    async () => {
+      const error = Object.assign(new Error('GitHub is down'), {
+        code: 'x-down'
+      })
+      const { handleMessage, logger, metrics } = setup({
+        handlers: { submit: vi.fn().mockRejectedValue(error) }
+      })
 
-    await expect(handleMessage(message(exampleCommand()))).rejects.toBe(error)
-    expect(logger.error).toHaveBeenCalledWith(
-      { code: 'x-down', message: 'GitHub is down' },
-      expect.stringContaining('redelivered')
-    )
-    expect(metrics.counter).toHaveBeenCalledWith('commandsHandled', 1, {
-      type: 'submit',
-      outcome: 'error'
-    })
-  })
+      await expect(handleMessage(message(exampleCommand()))).rejects.toBe(error)
+      expect(logger.error).toHaveBeenCalledWith(
+        { code: 'x-down', message: 'GitHub is down' },
+        expect.stringContaining('redelivered')
+      )
+      expect(metrics.counter).toHaveBeenCalledWith('commandsHandled', 1, {
+        type: 'submit',
+        outcome: 'error'
+      })
+    }
+  )
 
   test('a failure with no code is logged by its name', async () => {
     const { handleMessage, logger } = setup({
@@ -183,35 +200,44 @@ describe('the commands consumer message handler', () => {
     })
   })
 
-  test('a command for a repository the worker is not for is refused', async () => {
-    const { handleMessage, handlers } = setup()
+  test(
+    'a command for a repository the worker is not for is refused',
+    async () => {
+      const { handleMessage, handlers } = setup()
 
-    await expect(
-      handleMessage(message(exampleCommand({ repository: 'DEFRA/elsewhere' })))
-    ).rejects.toMatchObject({ code: 'repository-refused' })
-    expect(handlers.submit).not.toHaveBeenCalled()
-  })
-
-  test('the handler signal aborts at the handler timeout (every outbound call stops with it)', async () => {
-    const { handleMessage, handlers } = setup({
-      handlerTimeoutMs: 20,
-      handlers: {
-        submit: vi.fn(
-          (_command, { signal }) =>
-            new Promise((_resolve, reject) => {
-              signal.addEventListener('abort', () => reject(signal.reason))
-            })
+      await expect(
+        handleMessage(
+          message(exampleCommand({ repository: 'DEFRA/elsewhere' }))
         )
-      }
-    })
+      ).rejects.toMatchObject({ code: 'repository-refused' })
+      expect(handlers.submit).not.toHaveBeenCalled()
+    }
+  )
 
-    await expect(
-      handleMessage(message(exampleCommand()))
-    ).rejects.toMatchObject({
-      name: 'TimeoutError'
-    })
-    expect(handlers.submit).toHaveBeenCalledTimes(1)
-  })
+  test(
+    'the handler signal aborts at the handler ' +
+      'timeout (every outbound call stops with it)',
+    async () => {
+      const { handleMessage, handlers } = setup({
+        handlerTimeoutMs: 20,
+        handlers: {
+          submit: vi.fn(
+            (_command, { signal }) =>
+              new Promise((_resolve, reject) => {
+                signal.addEventListener('abort', () => reject(signal.reason))
+              })
+          )
+        }
+      })
+
+      await expect(
+        handleMessage(message(exampleCommand()))
+      ).rejects.toMatchObject({
+        name: 'TimeoutError'
+      })
+      expect(handlers.submit).toHaveBeenCalledTimes(1)
+    }
+  )
 })
 
 describe('the commands consumer over an in-memory FIFO queue', () => {
@@ -255,36 +281,44 @@ describe('the commands consumer over an in-memory FIFO queue', () => {
     expect(queue.deadLetters).toEqual([])
   })
 
-  test('AC8: a command that fails three times reaches the dead-letter queue and is never deleted', async () => {
-    const handler = vi.fn().mockRejectedValue(new Error('GitHub is down'))
+  test(
+    'AC8: a command that fails three times reaches ' +
+      'the dead-letter queue and is never deleted',
+    async () => {
+      const handler = vi.fn().mockRejectedValue(new Error('GitHub is down'))
 
-    start({ handlers: { submit: handler } })
+      start({ handlers: { submit: handler } })
 
-    const command = exampleCommand()
+      const command = exampleCommand()
 
-    queue.enqueue(command)
+      queue.enqueue(command)
 
-    await vi.waitFor(() => expect(queue.deadLetters).toEqual([command]))
-    expect(handler).toHaveBeenCalledTimes(3)
-    expect(queue.deleted).toEqual([])
-  })
+      await vi.waitFor(() => expect(queue.deadLetters).toEqual([command]))
+      expect(handler).toHaveBeenCalledTimes(3)
+      expect(queue.deleted).toEqual([])
+    }
+  )
 
-  test('AC8: a command that fails once is redelivered and then deleted, with one effect', async () => {
-    const handler = vi
-      .fn()
-      .mockRejectedValueOnce(new Error('blip'))
-      .mockResolvedValue('dispatched')
+  test(
+    'AC8: a command that fails once is redelivered ' +
+      'and then deleted, with one effect',
+    async () => {
+      const handler = vi
+        .fn()
+        .mockRejectedValueOnce(new Error('blip'))
+        .mockResolvedValue('dispatched')
 
-    start({ handlers: { submit: handler } })
+      start({ handlers: { submit: handler } })
 
-    const command = exampleCommand()
+      const command = exampleCommand()
 
-    queue.enqueue(command)
+      queue.enqueue(command)
 
-    await vi.waitFor(() => expect(queue.deleted).toEqual([command]))
-    expect(handler).toHaveBeenCalledTimes(2)
-    expect(queue.deadLetters).toEqual([])
-  })
+      await vi.waitFor(() => expect(queue.deleted).toEqual([command]))
+      expect(handler).toHaveBeenCalledTimes(2)
+      expect(queue.deadLetters).toEqual([])
+    }
+  )
 
   test.each([
     ['a message that is not JSON', '{nope'],
@@ -306,27 +340,36 @@ describe('the commands consumer over an in-memory FIFO queue', () => {
     }
   )
 
-  test('a duplicate delivery of one command is handled twice but each handler call is safe: the handler decides (AC3)', async () => {
-    const world = start()
-    const command = exampleCommand()
+  test(
+    'a duplicate delivery of one command is handled ' +
+      'twice but each handler call is safe: the ' +
+      'handler decides (AC3)',
+    async () => {
+      const world = start()
+      const command = exampleCommand()
 
-    queue.enqueue(command)
-    queue.enqueue(command)
+      queue.enqueue(command)
+      queue.enqueue(command)
 
-    await vi.waitFor(() => expect(queue.deleted).toHaveLength(2))
-    expect(world.handlers.submit).toHaveBeenCalledTimes(2)
-  })
+      await vi.waitFor(() => expect(queue.deleted).toHaveLength(2))
+      expect(world.handlers.submit).toHaveBeenCalledTimes(2)
+    }
+  )
 
-  test('stop resolves once polling has stopped, and a second stop is immediate', async () => {
-    start()
+  test(
+    'stop resolves once polling has stopped, and a ' +
+      'second stop is immediate',
+    async () => {
+      start()
 
-    expect(consumer.isRunning).toBe(true)
+      expect(consumer.isRunning).toBe(true)
 
-    await consumer.stop()
+      await consumer.stop()
 
-    expect(consumer.isRunning).toBe(false)
-    await expect(consumer.stop()).resolves.toBeUndefined()
-  })
+      expect(consumer.isRunning).toBe(false)
+      await expect(consumer.stop()).resolves.toBeUndefined()
+    }
+  )
 })
 
 describe('the commands consumer options and events', () => {
@@ -402,25 +445,30 @@ describe('the commands consumer options and events', () => {
     )
   })
 
-  test('takes the visibility timeout from the settings when given, so a test queue can redeliver quickly', () => {
-    const fake = fakeLibrary()
+  test(
+    'takes the visibility timeout from the settings ' +
+      'when given, so a test queue can redeliver ' +
+      'quickly',
+    () => {
+      const fake = fakeLibrary()
 
-    createCommandsConsumer({
-      queueUrl: QUEUE_URL,
-      sqs: {},
-      handling: {
-        handlers: {},
-        allowedRepositories: ALLOWED,
-        handlerTimeoutMs: 30000,
-        metrics: createFakeMetrics()
-      },
-      settings: { ...SETTINGS, visibilityTimeoutSeconds: 1 },
-      logger: createFakeLogger(),
-      createConsumer: fake.createConsumer
-    })
+      createCommandsConsumer({
+        queueUrl: QUEUE_URL,
+        sqs: {},
+        handling: {
+          handlers: {},
+          allowedRepositories: ALLOWED,
+          handlerTimeoutMs: 30000,
+          metrics: createFakeMetrics()
+        },
+        settings: { ...SETTINGS, visibilityTimeoutSeconds: 1 },
+        logger: createFakeLogger(),
+        createConsumer: fake.createConsumer
+      })
 
-    expect(fake.created[0].visibilityTimeout).toBe(1)
-  })
+      expect(fake.created[0].visibilityTimeout).toBe(1)
+    }
+  )
 
   test('starts, and stops by aborting the long poll', async () => {
     const { fake, consumer } = build()
@@ -463,14 +511,17 @@ describe('the commands consumer options and events', () => {
     expect(JSON.stringify(logger.warn.mock.calls)).not.toContain('SECRET')
   })
 
-  test('a processing error with no message and no cause is still logged', () => {
-    const { fake, logger } = build()
+  test(
+    'a processing error with no message and no cause is still logged',
+    () => {
+      const { fake, logger } = build()
 
-    fake.library.emit('processing_error', new Error('plain'))
+      fake.library.emit('processing_error', new Error('plain'))
 
-    expect(logger.warn).toHaveBeenCalledWith(
-      { messageId: undefined, message: 'plain' },
-      expect.any(String)
-    )
-  })
+      expect(logger.warn).toHaveBeenCalledWith(
+        { messageId: undefined, message: 'plain' },
+        expect.any(String)
+      )
+    }
+  )
 })

@@ -6,7 +6,9 @@ import {
 } from '@aws-sdk/client-sqs'
 import { randomUUID } from 'node:crypto'
 
-import { createCommandsConsumer } from '../../../src/commands/commands-consumer.js'
+import {
+  createCommandsConsumer
+} from '../../../src/commands/commands-consumer.js'
 import { createSqsClient } from '../../../src/sqs/sqs-client.js'
 import { createFakeLogger } from '../../fixtures/fakes/fake-logger.js'
 import { createFakeMetrics } from '../../fixtures/fakes/fake-metrics.js'
@@ -105,21 +107,27 @@ describe.skipIf(!endpoint)('commands consumer on Floci (FIFO)', () => {
     await consumer?.stop()
   })
 
-  test('handles the commands of one message group in the order they were sent', async () => {
-    const seen = []
+  test(
+    'handles the commands of one message group in ' +
+      'the order they were sent',
+    async () => {
+      const seen = []
 
-    start(async (command) => {
-      seen.push(command.attempt)
+      start(async (command) => {
+        seen.push(command.attempt)
 
-      return 'dispatched'
-    })
+        return 'dispatched'
+      })
 
-    for (const attempt of [1, 2, 3]) {
-      await send(exampleCommand({ attempt }))
+      for (const attempt of [1, 2, 3]) {
+        await send(exampleCommand({ attempt }))
+      }
+
+      await vi.waitFor(() => expect(seen).toEqual([1, 2, 3]), {
+        timeout: 20000
+      })
     }
-
-    await vi.waitFor(() => expect(seen).toEqual([1, 2, 3]), { timeout: 20000 })
-  })
+  )
 
   test('collapses a command sent twice with one commandId', async () => {
     const handler = vi.fn().mockResolvedValue('dispatched')
@@ -137,28 +145,32 @@ describe.skipIf(!endpoint)('commands consumer on Floci (FIFO)', () => {
     expect(handler).toHaveBeenCalledTimes(1)
   })
 
-  test('AC8: a command that fails three times reaches the dead-letter queue', async () => {
-    const handler = vi.fn().mockRejectedValue(new Error('GitHub is down'))
-    const command = exampleCommand()
+  test(
+    'AC8: a command that fails three times reaches the dead-letter queue',
+    async () => {
+      const handler = vi.fn().mockRejectedValue(new Error('GitHub is down'))
+      const command = exampleCommand()
 
-    start(handler)
-    await send(command)
+      start(handler)
+      await send(command)
 
-    await vi.waitFor(
-      async () => {
-        const { Messages = [] } = await sqs.send(
-          new ReceiveMessageCommand({
-            QueueUrl: deadLetterUrl,
-            WaitTimeSeconds: 1
-          })
-        )
+      await vi.waitFor(
+        async () => {
+          const { Messages = [] } = await sqs.send(
+            new ReceiveMessageCommand({
+              QueueUrl: deadLetterUrl,
+              WaitTimeSeconds: 1
+            })
+          )
 
-        expect(Messages.map(({ Body }) => JSON.parse(Body).commandId)).toEqual([
-          command.commandId
-        ])
-      },
-      { timeout: 40000, interval: 500 }
-    )
-    expect(handler).toHaveBeenCalledTimes(3)
-  }, 60000)
+          expect(
+            Messages.map(({ Body }) => JSON.parse(Body).commandId)
+          ).toEqual([command.commandId])
+        },
+        { timeout: 40000, interval: 500 }
+      )
+      expect(handler).toHaveBeenCalledTimes(3)
+    },
+    60000
+  )
 })

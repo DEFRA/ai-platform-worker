@@ -12,18 +12,21 @@ import {
 const ALLOWED = new Set([TENANTS_REPO, DEPLOYMENTS_REPO])
 
 describe('checking the target of a command', () => {
-  test('accepts a command for either state repository under its environment', () => {
-    expect(() => assertCommandTarget(exampleCommand(), ALLOWED)).not.toThrow()
-    expect(() =>
-      assertCommandTarget(
-        exampleCommand({
-          repository: DEPLOYMENTS_REPO,
-          path: 'environments/infradev/platform.json'
-        }),
-        ALLOWED
-      )
-    ).not.toThrow()
-  })
+  test(
+    'accepts a command for either state repository under its environment',
+    () => {
+      expect(() => assertCommandTarget(exampleCommand(), ALLOWED)).not.toThrow()
+      expect(() =>
+        assertCommandTarget(
+          exampleCommand({
+            repository: DEPLOYMENTS_REPO,
+            path: 'environments/infradev/platform.json'
+          }),
+          ALLOWED
+        )
+      ).not.toThrow()
+    }
+  )
 
   test('accepts an apply for no operation, which has no path', () => {
     expect(() => assertCommandTarget(exampleApply(), ALLOWED)).not.toThrow()

@@ -283,7 +283,8 @@ function createCommitMethods (transport) {
  * response must not become a second run: SQS redelivers the command and the
  * handler looks for the run first. Each call carries the handler's signal.
  * @param {object} deps
- * @param {(repository: string) => import('octokit').Octokit} deps.clientFor - a client down-scoped to the one repository
+ * @param {(repository: string) => import('octokit').Octokit} deps.clientFor - a
+ *   client down-scoped to the one repository
  * @param {object} [deps.retryOptions] - passed to `retry`
  * @returns {import('./github-client.js').GitHubClient}
  */
