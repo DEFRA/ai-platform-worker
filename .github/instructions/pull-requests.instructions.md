@@ -23,7 +23,7 @@ applyTo: '**'
 - **Timeouts.** Every outbound call takes the handler's `AbortSignal`.
 - **Errors.** A failure throws so SQS redelivers; nothing is swallowed to make a test pass.
 - **Style and tests.** Follow the AICE style, testing and review skills in ai-platform-agents; lint and the tests enforce them.
-- **Tests** live under `tests/`, never beside source: `tests/unit/` mirrors `src/` one to one, `tests/integration/` covers entry points, `tests/fixtures/` holds fakes and shared helpers; coverage stays at or above 95.
+- **Tests**: coverage stays at or above 95.
 
 ## Requesting review
 
