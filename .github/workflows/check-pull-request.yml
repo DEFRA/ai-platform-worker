@@ -39,7 +39,6 @@ jobs:
 
       - run: |
           npm ci
-          npm run format:check
           npm run lint
           npm run contracts:check
           npm test
@@ -88,4 +87,4 @@ jobs:
       - run: npm ci
 
       - name: Run the Floci suites
-        run: npx vitest run src/commands/commands-consumer.floci.test.js src/events/sns-events-publisher.floci.test.js
+        run: npx vitest run tests/integration/commands/commands-consumer.floci.test.js tests/integration/events/sns-events-publisher.floci.test.js

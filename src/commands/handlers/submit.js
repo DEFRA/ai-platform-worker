@@ -1,5 +1,5 @@
-import { createdFromOf } from '#/github/workflow-dispatcher.js'
-import { canBeRunSubmittedAt } from '#/reconciler/run-timing.js'
+import { createdFromOf } from '../../github/workflow-dispatcher.js'
+import { canBeRunSubmittedAt } from '../../reconciler/run-timing.js'
 
 /**
  * The `submit` handler (plan 6.1): looks for a submit run with
@@ -11,12 +11,14 @@ import { canBeRunSubmittedAt } from '#/reconciler/run-timing.js'
  * A resubmission has a newer `createdAt`, so an earlier attempt's run does not
  * count.
  * @param {object} deps
- * @param {ReturnType<import('#/reconciler/run-reader.js').createRunReader>} deps.runReader
- * @param {ReturnType<import('#/github/workflow-dispatcher.js').createWorkflowDispatcher>} deps.dispatcher
- * @returns {(command: object, context: {signal?: AbortSignal, logger?: import('pino').Logger}) => Promise<'dispatched'|'duplicate'>}
+ * @param {import('../../reconciler/run-reader.js').RunReader} deps.runReader
+ * @param {import('../../github/workflow-dispatcher.js').WorkflowDispatcher}
+ *   deps.dispatcher
+ * @returns {(command: object, context: {signal?: AbortSignal, logger?:
+ *   import('pino').Logger}) => Promise<'dispatched'|'duplicate'>}
  */
-export function createSubmitHandler({ runReader, dispatcher }) {
-  return async function handleSubmit(command, { signal, logger }) {
+function createSubmitHandler ({ runReader, dispatcher }) {
+  return async function handleSubmit (command, { signal, logger }) {
     const runs = await runReader.findSubmitRuns({
       repository: command.repository,
       operationId: command.operationId,
@@ -30,7 +32,8 @@ export function createSubmitHandler({ runReader, dispatcher }) {
     if (existing) {
       logger?.info(
         { runId: existing.id },
-        'The submit run for this command already exists, so nothing was dispatched'
+        'The submit run for this command already exists, ' +
+          'so nothing was dispatched'
       )
 
       return 'duplicate'
@@ -40,4 +43,8 @@ export function createSubmitHandler({ runReader, dispatcher }) {
 
     return 'dispatched'
   }
+}
+
+export {
+  createSubmitHandler
 }

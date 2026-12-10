@@ -1,14 +1,14 @@
 import convict from 'convict'
 import convictFormatWithValidator from 'convict-format-with-validator'
 
-import { gitopsConfigSchema, handlerTimeoutFormat } from '#/config-gitops.js'
-import { githubConfigSchema } from '#/config-github.js'
+import { githubConfigSchema } from './config-github.js'
+import { gitopsConfigSchema, handlerTimeoutFormat } from './config-gitops.js'
 
 convict.addFormats(convictFormatWithValidator)
 convict.addFormat(handlerTimeoutFormat)
 convict.addFormat({
   name: 'repository',
-  validate(value) {
+  validate (value) {
     if (!/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(value)) {
       throw new Error('must be a repository as owner/name')
     }
@@ -31,9 +31,11 @@ const sensitiveLogPaths = [
   '*.privateKey'
 ]
 
-export const config = convict({
+const config = convict({
   serviceVersion: {
-    doc: 'The service version, this variable is injected into your docker container in CDP environments',
+    doc:
+      'The service version, this variable is injected ' +
+      'into your docker container in CDP environments',
     format: String,
     nullable: true,
     default: null,
@@ -57,7 +59,9 @@ export const config = convict({
     default: 'ai-platform-worker'
   },
   cdpEnvironment: {
-    doc: 'The CDP environment the app is running in. With the addition of "local" for local development',
+    doc:
+      'The CDP environment the app is running in. With ' +
+      'the addition of "local" for local development',
     format: [
       'local',
       'infra-dev',
@@ -91,7 +95,9 @@ export const config = convict({
       env: 'LOG_FORMAT'
     },
     redact: {
-      doc: 'Log paths to redact: never a document, a requester or a token (plan 7)',
+      doc:
+        'Log paths to redact: never a document, a ' +
+        'requester or a token (plan 7)',
       format: Array,
       default: [
         ...(isProduction
@@ -121,3 +127,7 @@ export const config = convict({
 })
 
 config.validate({ allowed: 'strict' })
+
+export {
+  config
+}

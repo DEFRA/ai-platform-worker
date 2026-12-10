@@ -1,17 +1,17 @@
+import { canBeRunSubmittedAt } from '../../reconciler/run-timing.js'
 import {
   checksFailedEvent,
   committedEvent,
   recordedFailureOf,
   requestedEvent,
   runPhase
-} from '#/reconciler/status-mapper.js'
-import { canBeRunSubmittedAt } from '#/reconciler/run-timing.js'
+} from '../../reconciler/status-mapper.js'
 
-async function publish({ events }, event, signal) {
+async function publish ({ events }, event, signal) {
   await events.publish(event, { signal })
 }
 
-async function reportOf({ github }, command, run, signal) {
+async function reportOf ({ github }, command, run, signal) {
   return github.getRunReport({
     repository: command.repository,
     runId: run.id,
@@ -24,7 +24,7 @@ async function reportOf({ github }, command, run, signal) {
 // A commit names the operation: publish `committed` with the run that made it
 // (the newest that succeeded). Without any submit run, submit is dispatched
 // again to report the commit with a run; that is the outcome, `dispatched`.
-async function reportCommit(
+async function reportCommit (
   deps,
   { command, runs, commit, signal, stamp, logger }
 ) {
@@ -34,7 +34,9 @@ async function reportCommit(
   if (!run) {
     logger?.warn(
       { commitSha: commit.sha },
-      'A commit names the operation but no submit run does, so submit was dispatched again to report it with a run'
+      'A commit names the operation but no submit run ' +
+        'does, so submit was dispatched again to report ' +
+        'it with a run'
     )
     await deps.dispatcher.dispatchSubmit(command, { signal })
 
@@ -52,7 +54,7 @@ async function reportCommit(
 
 // No commit: the newest submit run says. Null when it says nothing to report
 // (no run, or one that ended without a failure), so the caller dispatches.
-async function reportLatestRun(deps, { command, runs, signal, stamp }) {
+async function reportLatestRun (deps, { command, runs, signal, stamp }) {
   const [latest] = runs
   const phase = latest ? runPhase(latest) : null
 
@@ -90,7 +92,7 @@ async function reportLatestRun(deps, { command, runs, signal, stamp }) {
 // so it would drop them and the operation would time out). The command's
 // `submittedAt`, when it carries one, rules those runs out; without it every
 // run counts, as before.
-function runsOfSubmission(runs, { submittedAt }) {
+function runsOfSubmission (runs, { submittedAt }) {
   return submittedAt
     ? runs.filter((run) => canBeRunSubmittedAt(run, submittedAt))
     : runs
@@ -113,12 +115,13 @@ function runsOfSubmission(runs, { submittedAt }) {
  * Runs that ended before the command's `submittedAt` belong to an earlier
  * submission and are ignored.
  * @param {object} deps
- * @returns {(command: object, context: {signal?: AbortSignal, logger?: import('pino').Logger}) => Promise<string>}
+ * @returns {(command: object, context: {signal?: AbortSignal, logger?:
+ *   import('pino').Logger}) => Promise<string>}
  */
-export function createRequestedReconciler(deps) {
+function createRequestedReconciler (deps) {
   const { runReader, commitFinder, dispatcher, now, settings } = deps
 
-  return async function reconcileRequested(command, { signal, logger }) {
+  return async function reconcileRequested (command, { signal, logger }) {
     const since = new Date(now() - settings.reconcileLookbackMs).toISOString()
     const found = await runReader.findSubmitRuns({
       repository: command.repository,
@@ -147,4 +150,8 @@ export function createRequestedReconciler(deps) {
 
     return 'dispatched'
   }
+}
+
+export {
+  createRequestedReconciler
 }

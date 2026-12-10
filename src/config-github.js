@@ -3,7 +3,7 @@
  * App credentials the worker mints its installation tokens from (plan 6.3).
  * It lives apart from `config.js` to keep that file short.
  */
-export const githubConfigSchema = {
+const githubConfigSchema = {
   appId: {
     doc: 'GitHub App ID (or its client ID) of ai-platform-orchestrator',
     format: String,
@@ -26,4 +26,8 @@ export const githubConfigSchema = {
     sensitive: true,
     env: 'GITHUB_APP_PRIVATE_KEY'
   }
+}
+
+export {
+  githubConfigSchema
 }

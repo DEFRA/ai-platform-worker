@@ -6,6 +6,7 @@ export default defineConfig({
     environment: 'node',
     clearMocks: true,
     fileParallelism: false,
+    include: ['tests/**/*.test.js'],
     // The first import of the server and its plugins is slow on a loaded
     // machine; hooks get more than the 10 s default.
     hookTimeout: 60000,
@@ -22,9 +23,7 @@ export default defineConfig({
         branches: 95,
         statements: 95
       },
-      // Contract suites, not application code: they run (and so are covered)
-      // through the test files of the adapters that call them.
-      exclude: [...configDefaults.exclude, 'coverage', 'src/**/*-contract.js']
+      exclude: [...configDefaults.exclude, 'coverage']
     },
     setupFiles: ['.vite/setup-files.js']
   }

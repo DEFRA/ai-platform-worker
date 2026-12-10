@@ -1,4 +1,4 @@
-import { APPLY_WORKFLOW, SUBMIT_WORKFLOW } from '#/github/github-client.js'
+import { APPLY_WORKFLOW, SUBMIT_WORKFLOW } from './github-client.js'
 
 const CLOCK_SKEW_MS = 5000
 
@@ -8,7 +8,7 @@ const CLOCK_SKEW_MS = 5000
  * @param {{team: string|null}} command
  * @returns {boolean}
  */
-function isPin({ team }) {
+function isPin ({ team }) {
   return team === 'platform' || team === 'tenants'
 }
 
@@ -21,7 +21,7 @@ function isPin({ team }) {
  * @param {object} command
  * @returns {Record<string, string>}
  */
-export function submitInputs(command) {
+function submitInputs (command) {
   const pin = isPin(command)
 
   return {
@@ -43,10 +43,11 @@ export function submitInputs(command) {
  * redelivered command finds the run it already started by its run name
  * (`apply {environment} {reason}`); the operation, when there is one, is
  * there for a person reading the run list.
- * @param {{environment: string, operationId: string|null, commandId: string}} command
+ * @param {{environment: string, operationId: string|null, commandId: string}}
+ *   command
  * @returns {{environment: string, reason: string}}
  */
-export function applyInputs({ environment, operationId, commandId }) {
+function applyInputs ({ environment, operationId, commandId }) {
   return {
     environment,
     reason: `portal ${operationId ?? 'no-operation'} ${commandId}`
@@ -59,27 +60,32 @@ export function applyInputs({ environment, operationId, commandId }) {
  * @param {{createdAt: string}} command
  * @returns {string} ISO 8601
  */
-export function createdFromOf({ createdAt }) {
+function createdFromOf ({ createdAt }) {
   return new Date(Date.parse(createdAt) - CLOCK_SKEW_MS).toISOString()
 }
+
+/**
+ * @typedef {ReturnType<typeof createWorkflowDispatcher>} WorkflowDispatcher
+ */
 
 /**
  * Dispatches `submit.yml` and `apply.yml` on a state repository (plan 6.1:
  * `github/workflow-dispatcher.js`). The one place that turns a command into a
  * workflow dispatch, and the one that times it.
  * @param {object} deps
- * @param {import('#/github/github-client.js').GitHubClient} deps.github
- * @param {ReturnType<import('#/reconciler/run-reader.js').createRunReader>} deps.runReader
- * @param {{millis: (name: string, value: number, dimensions?: object) => Promise<void>}} deps.metrics
+ * @param {import('./github-client.js').GitHubClient} deps.github
+ * @param {import('../reconciler/run-reader.js').RunReader} deps.runReader
+ * @param {{millis: (name: string, value: number, dimensions?: object) =>
+ *   Promise<void>}} deps.metrics
  * @param {() => number} [deps.now]
  */
-export function createWorkflowDispatcher({
+function createWorkflowDispatcher ({
   github,
   runReader,
   metrics,
   now = Date.now
 }) {
-  async function dispatch(workflowId, command, inputs, signal) {
+  async function dispatch (workflowId, command, inputs, signal) {
     const started = now()
 
     try {
@@ -103,7 +109,7 @@ export function createWorkflowDispatcher({
      * decide whether a run exists.
      * @returns {Promise<{runId: number|null, runUrl: string|null}>}
      */
-    dispatchSubmit(command, { signal } = {}) {
+    dispatchSubmit (command, { signal } = {}) {
       return dispatch(SUBMIT_WORKFLOW, command, submitInputs(command), signal)
     },
 
@@ -113,7 +119,7 @@ export function createWorkflowDispatcher({
      * dispatches nothing.
      * @returns {Promise<{dispatched: boolean}>}
      */
-    async dispatchApply(command, { signal } = {}) {
+    async dispatchApply (command, { signal } = {}) {
       const existing = await runReader.findDispatchedApply({
         repository: command.repository,
         commandId: command.commandId,
@@ -130,4 +136,11 @@ export function createWorkflowDispatcher({
       return { dispatched: true }
     }
   }
+}
+
+export {
+  submitInputs,
+  applyInputs,
+  createdFromOf,
+  createWorkflowDispatcher
 }

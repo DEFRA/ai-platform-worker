@@ -1,10 +1,14 @@
-import { health } from '#/routes/health.js'
+import { health } from '../routes/health.js'
 
-export const router = {
+const router = {
   plugin: {
     name: 'router',
     register: (server, _options) => {
       server.route([health])
     }
   }
+}
+
+export {
+  router
 }

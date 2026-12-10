@@ -4,12 +4,13 @@ import createFetchMock from 'vitest-fetch-mock'
 const fetchMock = createFetchMock(vi)
 
 beforeAll(async () => {
-  // Setup fetch mock
+  // Shared by every test: no test may reach the real network.
   fetchMock.enableMocks()
   global.fetch = fetchMock
-  global.fetchMock = fetchMock
+  vi.stubGlobal('fetchMock', fetchMock)
 })
 
 afterAll(async () => {
   fetchMock.disableMocks()
+  vi.unstubAllGlobals()
 })

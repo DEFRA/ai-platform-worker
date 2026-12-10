@@ -58,7 +58,7 @@ Choices the plan does not spell out, recorded here: the newest run decides; a re
 
 ### Shared fixture
 
-The worker and the workflows (`ai-platform-workflows` `src/resources.js`) each flatten a run report's `outputs.teams.value[team]` into the event's `resources[]`, and the first `deployed` event to arrive decides what the backend stores. `test/fixtures/team-resources-cases.json` holds the cases both copies must produce the same `resources[]` for; `src/reconciler/resources-mapper.shared.test.js` (`R3-F3`) asserts them here. The workflows repository must carry an identical copy of the file (sha256 `EFBFAAE66DB9B55B0539F70CA57534A0A6E2446CF66DF12BAEA015EC233D6600`) and run the same cases against its mapper; change the file in both together, and when infra's `modules/team` `resources` output changes.
+The worker and the workflows (`ai-platform-workflows` `src/resources.js`) each flatten a run report's `outputs.teams.value[team]` into the event's `resources[]`, and the first `deployed` event to arrive decides what the backend stores. `tests/fixtures/team-resources-cases.json` holds the cases both copies must produce the same `resources[]` for; `tests/unit/reconciler/resources-mapper.shared.test.js` (`R3-F3`) asserts them here. The workflows repository must carry an identical copy of the file (sha256 `EFBFAAE66DB9B55B0539F70CA57534A0A6E2446CF66DF12BAEA015EC233D6600`) and run the same cases against its mapper; change the file in both together, and when infra's `modules/team` `resources` output changes.
 
 ## Configuration
 
@@ -138,10 +138,10 @@ both compose stacks together.)
 
 ### Floci tests and the queue script
 
-Floci is pinned to `floci/floci:2.3.0-compat` by digest in `compose.yml` and in the `floci` CI job, so the local run and CI use the same emulator; change both together. The `-compat` image has the `aws` CLI the queue script calls. The queue script creates what CDP creates: all FIFO, no content-based deduplication, queues with 60 s visibility and dead-letter after 3 receives, raw delivery. Automated unit tests never use the network: GitHub, SQS and SNS are faked (see [testing.instructions.md](.github/instructions/testing.instructions.md)). Two separate suites run against Floci: `src/commands/commands-consumer.floci.test.js` proves the FIFO behaviour `sqs-consumer` does not test (order in a message group, deduplication, the dead-letter queue after three receives), and `src/events/sns-events-publisher.floci.test.js` proves an event reaches the subscribed queue as the same JSON, with no SNS envelope, and a repeated event ID collapses. It is skipped unless `FLOCI_ENDPOINT` is set, so `npm test` skips it cleanly; the `floci` job of `check-pull-request.yml` runs them on every pull request against a Floci service container, and a developer with Docker can run them:
+Floci is pinned to `floci/floci:2.3.0-compat` by digest in `compose.yml` and in the `floci` CI job, so the local run and CI use the same emulator; change both together. The `-compat` image has the `aws` CLI the queue script calls. The queue script creates what CDP creates: all FIFO, no content-based deduplication, queues with 60 s visibility and dead-letter after 3 receives, raw delivery. Automated unit tests never use the network: GitHub, SQS and SNS are faked (see [testing.instructions.md](.github/instructions/testing.instructions.md)). Two separate suites run against Floci: `tests/integration/commands/commands-consumer.floci.test.js` proves the FIFO behaviour `sqs-consumer` does not test (order in a message group, deduplication, the dead-letter queue after three receives), and `tests/integration/events/sns-events-publisher.floci.test.js` proves an event reaches the subscribed queue as the same JSON, with no SNS envelope, and a repeated event ID collapses. It is skipped unless `FLOCI_ENDPOINT` is set, so `npm test` skips it cleanly; the `floci` job of `check-pull-request.yml` runs them on every pull request against a Floci service container, and a developer with Docker can run them:
 
 ```bash
-FLOCI_ENDPOINT=http://localhost:4566 npx vitest run src/commands/commands-consumer.floci.test.js src/events/sns-events-publisher.floci.test.js
+FLOCI_ENDPOINT=http://localhost:4566 npx vitest run tests/integration/commands/commands-consumer.floci.test.js tests/integration/events/sns-events-publisher.floci.test.js
 ```
 
 ## Observability
@@ -177,7 +177,7 @@ The error names the missing setting (queue URLs or App credentials). `/health` s
 
 ```bash
 npm ci
-npm run format && npm run lint && npm run contracts:check
+npm run lint:fix && npm run lint && npm run contracts:check
 npm test                                      # on Windows: $env:TZ='UTC'; npx vitest run --coverage
 ```
 

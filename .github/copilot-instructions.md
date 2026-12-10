@@ -4,6 +4,10 @@
 
 The worker never decides, commits or watches runs on a timer. The backend owns the rules and the only database; the workflows commit and apply; the worker dispatches and reports what GitHub holds.
 
+## Standards come first
+
+Always follow the Defra standards and the AICE skills kept in the [ai-platform-agents skills folder](https://github.com/DEFRA/ai-platform-agents/tree/main/.github/skills) (`javascript-style-guide`, `javascript-testing-standards`, `javascript-review-standards`, `aip-defra-standards`). This file holds repo facts only (layout, commands, contracts); it adds no style, testing or review rules of its own. If anything here conflicts with a Defra standard or an AICE skill, the standard wins; raise the conflict as a divergence to fix.
+
 ## Architecture
 
 - **Layers** (plan 6.1), one module per role behind a small port, ports passed by factory:
@@ -22,24 +26,18 @@ The worker never decides, commits or watches runs on a timer. The backend owns t
 - **Install**: `npm ci` (Node.js 24 required, see `.nvmrc`)
 - **Run locally**: `docker compose up floci -d`, set the queue URLs and the App credentials (README, "Run locally"), then `npm run dev`
 - **Tests**: `npm test` (Vitest with coverage; thresholds 95 on lines, functions, branches and statements). On Windows `npm test` fails on the Unix env prefix: use `$env:TZ='UTC'; npx vitest run --coverage`.
-- **Lint and format**: `npm run lint` (neostandard), `npm run format` then `npm run format:check`
+- **Lint**: `npm run lint` (the rules follow the AICE style guide), `npm run lint:fix`
 - **Contracts**: `npm run contracts:check` fails when `src/contracts/aip-gitops/` differs from `ai-platform-infra` at the ref in `VERSION`; `npm run contracts:sync -- {ref}` updates it
 - **Security**: `npm run security-audit` blocks on critical findings; a pull request lists any high finding with its disposition
 - **Pre-commit hook**: `npm run git:pre-commit-hook` runs the audit, format check, lint and tests
 
 ## Conventions
 
-- **JSDoc**: every exported function has JSDoc.
-- **ES modules, named exports, function declarations**; `#/` imports map to `src/`.
 - **Pure where possible**: `status-mapper.js` and `resources-mapper.js` do no I/O and are tested on their own.
 - **Contracts have one source**: `ai-platform-infra/schemas/messages/`, vendored byte for byte. Never edit a schema here. See [message-contracts.instructions.md](instructions/message-contracts.instructions.md).
 - **Sensitive data**: log IDs only (`commandId`, `operationId`, `type`, state, outcome, run ID); never a team file `document`, a requester (`requestedBy`), a token, a private key or a message body. The logger redacts those paths as a second line of defence.
 - **Least privilege**: the App token is minted per repository with `actions: write`, `contents: read`, `metadata: read` only; the client refuses every request except a read and a workflow dispatch.
 - **Configuration** is read through the `convict` module, `lowerCamelCase` keys, `UPPER_SNAKE_CASE` variables; the plan 5 "Configuration" table is the list.
-
-## Engineering standards (AICE)
-
-Follow the AICE JavaScript skills in `.github/skills/`: [javascript-style-guide](skills/javascript-style-guide/SKILL.md), [javascript-testing-standards](skills/javascript-testing-standards/SKILL.md) and [javascript-review-standards](skills/javascript-review-standards/SKILL.md). Where a general habit conflicts with them, they win; flag a conflict with Defra standards.
 
 ## Code Quality and Design Principles
 
@@ -50,7 +48,7 @@ Follow the AICE JavaScript skills in `.github/skills/`: [javascript-style-guide]
 
 ## Naming conventions
 
-- **Directories and JS files**: `kebab-case`; **tests**: `<name>.test.js` beside the file under test; shared fakes and fixtures in `test/`.
+- **Directories and JS files**: `kebab-case`.
 - **Commit messages**: conventional (`feat`, `fix`, `docs`, `refactor`, `test`, `chore`); the first commit of a pull request cites "D09, revised 25 October 2026" and the decision history entries `#25-october-2026-asynchronous-gitops-operations-scope-and-build-plan` and `#26-october-2026-asynchronous-gitops-operations-build-simplified` (plan section 0).
 
 ## Branching and version control
@@ -59,12 +57,12 @@ Follow the AICE JavaScript skills in `.github/skills/`: [javascript-style-guide]
 
 ## Quality gates
 
-CI (`.github/workflows/check-pull-request.yml`) runs `npm run security-audit`, `npm ci`, `npm run format:check`, `npm run lint`, `npm run contracts:check`, `npm test` (95 coverage on every metric), a Docker image build and SonarCloud. SonarCloud new-code coverage must be at least 95, duplication at most 3 and no new issues. CodeQL runs from the repository's default setup.
+CI (`.github/workflows/check-pull-request.yml`) runs `npm run security-audit`, `npm ci`, `npm run lint`, `npm run contracts:check`, `npm test` (95 coverage on every metric), a Docker image build and SonarCloud. SonarCloud new-code coverage must be at least 95, duplication at most 3 and no new issues. CodeQL runs from the repository's default setup.
 
 ## Allowed / discouraged dependencies
 
 - Hapi (health only), `sqs-consumer` 15, `@aws-sdk/client-sqs` for the commands queue and `@aws-sdk/client-sns` for the events topic, `octokit` and `@octokit/auth-app` for GitHub, `ajv` and `ajv-formats` for the contracts, `convict`, `pino`.
-- Native `fetch`; no `axios` or `request`. No `lodash`, `moment`, TypeScript (vanilla JS with JSDoc) or ORM. No database: if a change seems to need state, it belongs in the backend.
+- Native `fetch`; no `axios` or `request`. No database: if a change seems to need state, it belongs in the backend.
 - Exact versions only (`.npmrc`: `save-exact`, `ignore-scripts`, `min-release-age=7`). New dependencies must be widely used, maintained and compatible with Node 24.
 
 ## Security
@@ -76,7 +74,7 @@ CI (`.github/workflows/check-pull-request.yml`) runs `npm run security-audit`, `
 
 ## Documentation
 
-- JSDoc on exports; keep the README (runbooks, configuration) current when behaviour or configuration changes.
+- Keep the README (runbooks, configuration) current when behaviour or configuration changes.
 - Keep every `.md` file short, accurate and consolidated; link to the plan instead of copying it. Document breaking changes in pull request descriptions.
 - After a plan phase lands, follow [implemented-features.instructions.md](instructions/implemented-features.instructions.md).
 
@@ -85,7 +83,7 @@ CI (`.github/workflows/check-pull-request.yml`) runs `npm run security-audit`, `
 - Follow conventions already in the codebase; check the closest handler, port or adapter first and keep diffs minimal.
 - The site is not live: build to the current design only. Never add legacy support or old-and-new code paths; remove superseded code outright. Ask if unsure.
 - Always include or update tests for changed behaviour; a bug fix ships with a regression test that fails without it.
-- Before every commit or pull request run `npm run format`, then confirm `npm run format:check`, `npm run lint`, `npm run contracts:check` and `npm test` pass. Never skip the hook with `--no-verify`.
+- Before every commit or pull request run `npm run lint:fix`, then confirm `npm run lint`, `npm run contracts:check` and `npm test` pass. Never skip the hook with `--no-verify`.
 - After opening a pull request follow [pull-requests.instructions.md](instructions/pull-requests.instructions.md).
 - If a request conflicts with these instructions, would use a discouraged library, skip tests, hardcode a secret or break a quality gate, flag it explicitly and do not proceed silently.
 

@@ -1,10 +1,10 @@
-import { createAppliedReconciler } from '#/commands/handlers/reconcile-applied.js'
-import { createRequestedReconciler } from '#/commands/handlers/reconcile-requested.js'
+import { createAppliedReconciler } from './reconcile-applied.js'
+import { createRequestedReconciler } from './reconcile-requested.js'
 
 // A reconcile reads GitHub from this far back. An operation is reconciled
 // ten minutes after it enters a state, but an engineer can ask again for an
 // older one; operation IDs are unique, so the window only bounds the lookup.
-export const DEFAULT_RECONCILE_LOOKBACK_MS = 24 * 60 * 60 * 1000
+const DEFAULT_RECONCILE_LOOKBACK_MS = 24 * 60 * 60 * 1000
 
 const NOTHING_TO_RECONCILE = 'nothing-to-reconcile'
 const APPLIED_STATES = new Set(['committed', 'deploying'])
@@ -17,17 +17,21 @@ const APPLIED_STATES = new Set(['committed', 'deploying'])
  * other state has nothing on GitHub to find, so the command is acknowledged
  * and nothing is sent.
  * @param {object} deps
- * @param {import('#/github/github-client.js').GitHubClient} deps.github
- * @param {ReturnType<import('#/reconciler/run-reader.js').createRunReader>} deps.runReader
- * @param {ReturnType<import('#/reconciler/commit-finder.js').createCommitFinder>} deps.commitFinder
- * @param {ReturnType<import('#/github/workflow-dispatcher.js').createWorkflowDispatcher>} deps.dispatcher
- * @param {import('#/events/events-publisher.js').EventsPublisher} deps.events
+ * @param {import('../../github/github-client.js').GitHubClient} deps.github
+ * @param {import('../../reconciler/run-reader.js').RunReader} deps.runReader
+ * @param {import('../../reconciler/commit-finder.js').CommitFinder}
+ *   deps.commitFinder
+ * @param {import('../../github/workflow-dispatcher.js').WorkflowDispatcher}
+ *   deps.dispatcher
+ * @param {import('../../events/events-publisher.js').EventsPublisher}
+ *   deps.events
  * @param {{counter: Function}} deps.metrics
  * @param {() => number} [deps.now]
  * @param {{reconcileLookbackMs?: number}} [deps.settings]
- * @returns {(command: object, context: {signal?: AbortSignal, logger?: import('pino').Logger}) => Promise<string>}
+ * @returns {(command: object, context: {signal?: AbortSignal, logger?:
+ *   import('pino').Logger}) => Promise<string>}
  */
-export function createReconcileHandler({
+function createReconcileHandler ({
   metrics,
   now = Date.now,
   settings = {},
@@ -44,7 +48,7 @@ export function createReconcileHandler({
   const requested = createRequestedReconciler(deps)
   const applied = createAppliedReconciler(deps)
 
-  async function reconcileState(command, context) {
+  async function reconcileState (command, context) {
     if (command.state === 'requested') {
       return requested(command, context)
     }
@@ -56,11 +60,16 @@ export function createReconcileHandler({
     return NOTHING_TO_RECONCILE
   }
 
-  return async function handleReconcile(command, context) {
+  return async function handleReconcile (command, context) {
     const outcome = await reconcileState(command, context)
 
     await metrics.counter('reconciles', 1, { state: command.state, outcome })
 
     return outcome
   }
+}
+
+export {
+  DEFAULT_RECONCILE_LOOKBACK_MS,
+  createReconcileHandler
 }

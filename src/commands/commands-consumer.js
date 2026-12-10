@@ -1,18 +1,15 @@
 import { Consumer } from 'sqs-consumer'
 
-import {
-  CommandRefusedError,
-  assertCommandTarget
-} from '#/commands/command-target.js'
-import { QUEUE_VISIBILITY_TIMEOUT_SECONDS } from '#/config-gitops.js'
-import { validateCommand } from '#/contracts/message-validators.js'
+import { QUEUE_VISIBILITY_TIMEOUT_SECONDS } from '../config-gitops.js'
+import { validateCommand } from '../contracts/message-validators.js'
+import { CommandRefusedError, assertCommandTarget } from './command-target.js'
 
 // The visibility timeout is above the handler timeout, which configuration
 // refuses to set at or above it, so a message is never redelivered while it is
 // being handled.
 const DEFAULT_ERROR_PAUSE_MS = 10000
 
-function parse(message) {
+function parse (message) {
   let command
 
   try {
@@ -37,7 +34,7 @@ function parse(message) {
 }
 
 // IDs only (plan 7): never the document, the requester or a token.
-function bindingsOf(command) {
+function bindingsOf (command) {
   return {
     commandId: command.commandId,
     operationId: command.operationId,
@@ -63,14 +60,14 @@ function bindingsOf(command) {
  * @param {{counter: Function}} deps.metrics
  * @returns {(message: {Body?: string, MessageId?: string}) => Promise<void>}
  */
-export function createMessageHandler({
+function createMessageHandler ({
   handlers,
   allowedRepositories,
   handlerTimeoutMs,
   logger,
   metrics
 }) {
-  async function run(command, log) {
+  async function run (command, log) {
     assertCommandTarget(command, allowedRepositories)
 
     const outcome = await handlers[command.type](command, {
@@ -85,7 +82,7 @@ export function createMessageHandler({
     log.info({ outcome }, 'Command handled')
   }
 
-  return async function handleMessage(message) {
+  return async function handleMessage (message) {
     let command
 
     try {
@@ -133,12 +130,14 @@ export function createMessageHandler({
  * @param {string} deps.queueUrl
  * @param {import('@aws-sdk/client-sqs').SQSClient} deps.sqs
  * @param {Parameters<typeof createMessageHandler>[0]} deps.handling
- * @param {{waitTimeSeconds: number, handlerTimeoutMs: number, shutdownWaitMs: number, errorPauseMs?: number, visibilityTimeoutSeconds?: number}} deps.settings
+ * @param {{waitTimeSeconds: number, handlerTimeoutMs: number, shutdownWaitMs:
+ *   number, errorPauseMs?: number, visibilityTimeoutSeconds?: number}}
+ *   deps.settings
  * @param {import('pino').Logger} deps.logger
  * @param {typeof Consumer.create} [deps.createConsumer]
  * @returns {{start: () => void, stop: () => Promise<void>, isRunning: boolean}}
  */
-export function createCommandsConsumer({
+function createCommandsConsumer ({
   queueUrl,
   sqs,
   handling,
@@ -182,10 +181,10 @@ export function createCommandsConsumer({
   })
 
   return {
-    start() {
+    start () {
       consumer.start()
     },
-    stop() {
+    stop () {
       if (!consumer.status.isRunning) {
         return Promise.resolve()
       }
@@ -195,8 +194,13 @@ export function createCommandsConsumer({
         consumer.stop({ abort: true })
       })
     },
-    get isRunning() {
+    get isRunning () {
       return consumer.status.isRunning
     }
   }
+}
+
+export {
+  createMessageHandler,
+  createCommandsConsumer
 }

@@ -12,10 +12,10 @@ You are a senior backend developer working on `ai-platform-worker`, the GitOps w
 
 1. Read `.github/copilot-instructions.md` in full, then the instruction file that matches what you change (`message-contracts.instructions.md` for anything under `src/contracts/`, `src/commands/`, `src/events/`, `src/sqs/`; `testing.instructions.md` for tests).
 2. Read the plan section the change builds: [async-operations-plan.md](../../../ai-platform-discovery-docs/docs/async-operations-plan.md) sections 5 (contracts), 6.1 (module boundaries), 7 (worker standards) and 8 (quality bar). A changed contract, state or AC is agreed with the requester and recorded in the decision history first.
-3. Consult the AICE skills directly: `.github/skills/javascript-style-guide/SKILL.md`, `javascript-testing-standards/SKILL.md`, `javascript-review-standards/SKILL.md`.
+3. Consult the AICE skills in the [ai-platform-agents skills folder](https://github.com/DEFRA/ai-platform-agents/tree/main/.github/skills): `javascript-style-guide`, `javascript-testing-standards`, `javascript-review-standards`. In a local workspace, read them from `ai-platform-agents/.github/skills/`.
 4. Find the closest existing module (handler, port, adapter) and copy its shape: one module per role behind a small port, ports passed by factory, pure domain modules tested without I/O.
 5. Write the failing test first, then the smallest change. Every outbound call takes the handler's `signal`.
-6. After every change run `npm run format`, `npm run lint`, `npm run contracts:check` and the tests (on Windows `$env:TZ='UTC'; npx vitest run --coverage`). Coverage stays at or above 95.
+6. After every change run `npm run lint:fix`, `npm run lint`, `npm run contracts:check` and the tests (on Windows `$env:TZ='UTC'; npx vitest run --coverage`). Coverage stays at or above 95.
 
 ## References
 

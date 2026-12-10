@@ -1,4 +1,4 @@
-import { validateEvent } from '#/contracts/message-validators.js'
+import { validateEvent } from '../contracts/message-validators.js'
 
 /**
  * The port for handing an event to the backend. The adapter publishes to the
@@ -9,7 +9,8 @@ import { validateEvent } from '#/contracts/message-validators.js'
  * schema, so a bug can never put a bad message on the queue.
  *
  * @typedef {object} EventsPublisher
- * @property {(event: object, options?: {signal?: AbortSignal}) => Promise<void>} publish
+ * @property {(event: object, options?: {signal?: AbortSignal}) =>
+ *   Promise<void>} publish
  */
 
 /**
@@ -18,7 +19,7 @@ import { validateEvent } from '#/contracts/message-validators.js'
  * the event, which carries a requester.
  * @param {unknown} event
  */
-export function assertPublishableEvent(event) {
+function assertPublishableEvent (event) {
   const { valid, errors } = validateEvent(event)
 
   if (!valid) {
@@ -35,13 +36,19 @@ export function assertPublishableEvent(event) {
  * SHA for `break-glass`, or the environment for `pause` and a run with no
  * operation. Events of one operation stay in order; operations run in
  * parallel.
- * @param {{operationId: string|null, action: string, commitSha?: string, environment: string}} event
+ * @param {{operationId: string|null, action: string, commitSha?: string,
+ *   environment: string}} event
  * @returns {string}
  */
-export function eventGroupId({ operationId, action, commitSha, environment }) {
+function eventGroupId ({ operationId, action, commitSha, environment }) {
   if (operationId) {
     return operationId
   }
 
   return action === 'break-glass' ? commitSha : environment
+}
+
+export {
+  assertPublishableEvent,
+  eventGroupId
 }

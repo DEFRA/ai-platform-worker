@@ -1,4 +1,4 @@
-import { createWorkerRuntime } from '#/worker-runtime.js'
+import { createWorkerRuntime } from '../worker-runtime.js'
 
 /**
  * Runs the GitOps worker inside the Hapi server (plan 7): the consumer
@@ -6,10 +6,10 @@ import { createWorkerRuntime } from '#/worker-runtime.js'
  * runs on SIGTERM), waiting up to `GITOPS_SHUTDOWN_WAIT_MS` for the command in
  * flight. The server holds only `/health`, which reports the consumer.
  */
-export const gitopsWorker = {
+const gitopsWorker = {
   plugin: {
     name: 'gitops-worker',
-    register(server, options = {}) {
+    register (server, options = {}) {
       const { createRuntime = createWorkerRuntime } = options
       const consumer = createRuntime({
         logger: server.logger,
@@ -27,4 +27,8 @@ export const gitopsWorker = {
       })
     }
   }
+}
+
+export {
+  gitopsWorker
 }

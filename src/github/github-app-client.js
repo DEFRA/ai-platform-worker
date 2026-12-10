@@ -1,15 +1,15 @@
-import { Octokit } from 'octokit'
 import { createAppAuth } from '@octokit/auth-app'
+import { Octokit } from 'octokit'
 
-import { config } from '#/config.js'
-import { APPLY_WORKFLOW, SUBMIT_WORKFLOW } from '#/github/github-client.js'
+import { config } from '../config.js'
+import { APPLY_WORKFLOW, SUBMIT_WORKFLOW } from './github-client.js'
 
 /**
  * GitHub's REST API version, pinned on every request so a change of GitHub's
  * default can never alter a response shape; in this version the workflow
  * dispatch endpoint returns the run it created.
  */
-export const GITHUB_API_VERSION = '2026-03-10'
+const GITHUB_API_VERSION = '2026-03-10'
 
 /**
  * The only GitHub App permissions the worker may ever request (plan 6.3):
@@ -17,7 +17,7 @@ export const GITHUB_API_VERSION = '2026-03-10'
  * `contents: read` for commits, `metadata: read`. Any other permission, or a
  * higher level, is refused.
  */
-export const WORKER_PERMISSIONS = Object.freeze({
+const WORKER_PERMISSIONS = Object.freeze({
   actions: 'write',
   contents: 'read',
   metadata: 'read'
@@ -35,7 +35,7 @@ const ALLOWED_WRITE_ROUTES = new Set([
 ])
 const ALLOWED_WORKFLOWS = new Set([SUBMIT_WORKFLOW, APPLY_WORKFLOW])
 
-function assertScope(repositoryNames, permissions) {
+function assertScope (repositoryNames, permissions) {
   if (
     !Array.isArray(repositoryNames) ||
     repositoryNames.length === 0 ||
@@ -65,7 +65,7 @@ function assertScope(repositoryNames, permissions) {
  * @param {string | null} base64PrivateKey
  * @returns {string | null}
  */
-export function toPemPrivateKey(base64PrivateKey) {
+function toPemPrivateKey (base64PrivateKey) {
   return base64PrivateKey
     ? Buffer.from(base64PrivateKey, 'base64').toString('utf8')
     : null
@@ -73,9 +73,10 @@ export function toPemPrivateKey(base64PrivateKey) {
 
 /**
  * The App credentials from configuration.
- * @returns {{appId: string|null, installationId: string|null, privateKey: string|null}}
+ * @returns {{appId: string|null, installationId: string|null, privateKey:
+ *   string|null}}
  */
-export function credentialsFromConfig() {
+function credentialsFromConfig () {
   return {
     appId: config.get('github.appId'),
     installationId: config.get('github.installationId'),
@@ -90,11 +91,11 @@ const HOUR_MS = 60 * 60 * 1000
 const TOKEN_EXPIRY_MARGIN_MS = 60 * 1000
 const TOKEN_CACHE_TTL_MS = HOUR_MS - TOKEN_EXPIRY_MARGIN_MS
 
-function createTokenCache(now = Date.now) {
+function createTokenCache (now = Date.now) {
   const entries = new Map()
 
   return {
-    get(key) {
+    get (key) {
       const entry = entries.get(key)
 
       if (entry && entry.expiresAt <= now()) {
@@ -104,7 +105,7 @@ function createTokenCache(now = Date.now) {
 
       return entry?.value
     },
-    set(key, value) {
+    set (key, value) {
       entries.set(key, { value, expiresAt: now() + TOKEN_CACHE_TTL_MS })
     }
   }
@@ -113,7 +114,7 @@ function createTokenCache(now = Date.now) {
 // Every caller owns its resilience (the adapter retries reads, the handler
 // owns the dispatch), so Octokit's bundled retry and throttling plugins, which
 // would sleep inside a request for minutes, are both off.
-function createBaseOctokit({ auth, fetch } = {}) {
+function createBaseOctokit ({ auth, fetch } = {}) {
   const octokit = new Octokit({
     auth,
     request: { retries: 0, ...(fetch ? { fetch } : {}) },
@@ -131,7 +132,7 @@ function createBaseOctokit({ auth, fetch } = {}) {
 // whatever token the client holds. Octokit runs the hook registered last
 // first, so this is registered after the authentication hook and refuses
 // before a token is minted.
-function refuseUnlistedWrites(octokit) {
+function refuseUnlistedWrites (octokit) {
   octokit.hook.before('request', (options) => {
     const route = `${options.method} ${options.url}`
 
@@ -146,7 +147,8 @@ function refuseUnlistedWrites(octokit) {
       )
     ) {
       const error = new Error(
-        `The worker's GitHub client may only read and dispatch ${[...ALLOWED_WORKFLOWS].join(' and ')}; refused ${route}`
+        'The worker\'s GitHub client may only read and dispatch ' +
+          `${[...ALLOWED_WORKFLOWS].join(' and ')}; refused ${route}`
       )
       error.code = 'github-write-refused'
       throw error
@@ -156,7 +158,7 @@ function refuseUnlistedWrites(octokit) {
   return octokit
 }
 
-function reportRateLimit(octokit, onRateLimit) {
+function reportRateLimit (octokit, onRateLimit) {
   octokit.hook.after('request', (response) => {
     const remaining = Number(response.headers?.['x-ratelimit-remaining'])
 
@@ -182,7 +184,7 @@ function reportRateLimit(octokit, onRateLimit) {
  * @param {(remaining: number) => void} [deps.onRateLimit]
  * @returns {Octokit}
  */
-export function createGithubAppClient(
+function createGithubAppClient (
   { repositoryNames, permissions = WORKER_PERMISSIONS } = {},
   {
     credentials = credentialsFromConfig(),
@@ -197,7 +199,8 @@ export function createGithubAppClient(
 
   if (!appId || !installationId || !privateKey) {
     throw new Error(
-      'GITHUB_APP_ID, GITHUB_APP_INSTALLATION_ID and GITHUB_APP_PRIVATE_KEY must all be set'
+      'GITHUB_APP_ID, GITHUB_APP_INSTALLATION_ID and ' +
+        'GITHUB_APP_PRIVATE_KEY must all be set'
     )
   }
 
@@ -245,4 +248,12 @@ export function createGithubAppClient(
   }
 
   return refuseUnlistedWrites(octokit)
+}
+
+export {
+  GITHUB_API_VERSION,
+  WORKER_PERMISSIONS,
+  toPemPrivateKey,
+  credentialsFromConfig,
+  createGithubAppClient
 }
