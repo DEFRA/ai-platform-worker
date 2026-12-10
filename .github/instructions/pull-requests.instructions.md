@@ -22,7 +22,7 @@ applyTo: '**'
 - **Least privilege.** The App token stays `actions: write`, `contents: read`, `metadata: read`, one repository; the client refuses every write but a dispatch.
 - **Timeouts.** Every outbound call takes the handler's `AbortSignal`.
 - **Errors.** A failure throws so SQS redelivers; nothing is swallowed to make a test pass.
-- **Style.** ES modules with named exports in one `export { ... }` list at the bottom, function declarations, JSDoc on exports, lines within 80 characters (lint enforces it), exact-pinned dependencies, no lodash, moment or axios.
+- **Style and tests.** Follow the AICE style, testing and review skills in ai-platform-agents; lint and the tests enforce them.
 - **Tests** live under `tests/`, never beside source: `tests/unit/` mirrors `src/` one to one, `tests/integration/` covers entry points, `tests/fixtures/` holds fakes and shared helpers; coverage stays at or above 95.
 
 ## Requesting review
