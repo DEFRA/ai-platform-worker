@@ -1,4 +1,5 @@
 import { EventEmitter } from 'node:events'
+import pino from 'pino'
 
 import {
   createCommandsConsumer,
@@ -271,6 +272,50 @@ describe('the commands consumer message handler', () => {
         /^Request summary: github 2 calls \d+ ms; sns 1 call \d+ ms$/
       )
     })
+
+    test(
+      'carries only IDs on every real log line: calls, summary and handled',
+      async () => {
+        const written = []
+        const real = pino(
+          { level: 'debug' },
+          { write: (line) => written.push(JSON.parse(line)) }
+        )
+        const handleMessage = createMessageHandler({
+          handlers: {
+            submit: async () => {
+              await observe('github', 'runs.list', async () => ({}))
+
+              return 'dispatched'
+            }
+          },
+          allowedRepositories: ALLOWED,
+          handlerTimeoutMs: 30000,
+          logger: real,
+          metrics: createFakeMetrics()
+        })
+
+        await handleMessage(message(exampleCommand()))
+
+        const actions = written.map((line) => line.event?.action)
+        expect(actions).toEqual(
+          expect.arrayContaining(['github.runs.list', 'request.summary'])
+        )
+        const allowed = new Set([
+          'level', 'time', 'pid', 'hostname', 'msg', 'event', 'commandId',
+          'operationId', 'type', 'environment', 'traceparent', 'trace',
+          'outcome'
+        ])
+        for (const line of written) {
+          expect(Object.keys(line).filter((key) => !allowed.has(key))).toEqual(
+            []
+          )
+        }
+        const logged = JSON.stringify(written)
+        expect(logged).not.toContain(OID)
+        expect(logged).not.toContain('revision')
+      }
+    )
 
     test('writes the summary after the command is handled', async () => {
       const { handleMessage, logger } = setup({

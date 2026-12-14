@@ -58,14 +58,17 @@ describe('observe', () => {
   let logger
   let metrics
   let clock
+  let unhandled
 
   beforeEach(() => {
     logger = fakeLogger()
     metrics = fakeMetrics()
     clock = clockedCalls()
+    unhandled = vi.fn()
   })
 
   afterEach(() => {
+    process.off('unhandledRejection', unhandled)
     vi.restoreAllMocks()
     config.set('log.slowCallMs', config.default('log.slowCallMs'))
   })
@@ -954,7 +957,6 @@ describe('observe', () => {
     })
 
     test('leaves the result alone when the metrics sink rejects', async () => {
-      const unhandled = vi.fn()
       process.on('unhandledRejection', unhandled)
       metrics.millis.mockRejectedValue(new Error('flush failed'))
       metrics.counter.mockRejectedValue(new Error('flush failed'))
@@ -964,7 +966,6 @@ describe('observe', () => {
       ).resolves.toBe('value')
       await new Promise((resolve) => setImmediate(resolve))
 
-      process.off('unhandledRejection', unhandled)
       expect(unhandled).not.toHaveBeenCalled()
     })
 
