@@ -15,6 +15,10 @@ const TOKEN = /^[\w.$-]{1,80}$/
 // it and what that wraps. Octokit wraps a fetch failure, and fetch wraps the
 // socket error.
 const CAUSE_DEPTH = 3
+// The only values a cache read may say it was answered from; anything else is
+// a bug in the caller and is discarded, so `event.reason` is never built from
+// it.
+const CACHE_ANSWERS = new Set(['hit', 'miss', 'shared'])
 // What a cache read answered from, which decides what the other system saw.
 const NOT_REACHED = new Set(['hit', 'shared'])
 
@@ -314,6 +318,10 @@ async function observe (system, operation, fn, options = {}) {
   } catch (caught) {
     failed = true
     error = caught
+  }
+
+  if (!CACHE_ANSWERS.has(call.cache)) {
+    delete call.cache
   }
 
   safely(() =>

@@ -773,6 +773,38 @@ describe('observe', () => {
       }
     )
 
+    test.each(['user/alice', 'cache_hit', 'HIT', 7, {}])(
+      'discards an unknown cache value (%j) so it never reaches event.reason',
+      async (value) => {
+        await observe(
+          'github',
+          'contents.get',
+          async (call) => {
+            call.cache = value
+          },
+          { logger, metrics }
+        )
+
+        const [line] = lineOf(logger, 'debug')
+        expect(line.event).not.toHaveProperty('reason')
+        expect(JSON.stringify(line)).not.toContain('cache_')
+      }
+    )
+
+    test('records metrics for a call with an unknown cache value', async () => {
+      await observe(
+        'github',
+        'contents.get',
+        async (call) => {
+          call.cache = 'hit/other'
+        },
+        { logger, metrics }
+      )
+
+      expect(metrics.millis).toHaveBeenCalledTimes(1)
+      expect(metrics.counter).toHaveBeenCalledTimes(1)
+    })
+
     test('gives the failure reason, not the cache status', async () => {
       await observe(
         'github',
