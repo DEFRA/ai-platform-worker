@@ -39,9 +39,9 @@ const NETWORK_CODES = new Set([
 ])
 
 // Telemetry never breaks the call it measures.
-function safely (report) {
+function safely (telemetry) {
   try {
-    report()
+    telemetry()
   } catch {
     // Nothing to do: there is no better place to say a report failed.
   }
@@ -175,18 +175,18 @@ function loggableError (error, reason) {
 // error that has one a success.
 function judge ({ failed, error, result, call, isExpectedStatus }) {
   if (failed) {
-    const status = statusOf(error)
+    const errorStatus = statusOf(error)
 
-    if (status !== undefined && isExpectedStatus?.(status)) {
-      return { outcome: 'success', status }
+    if (errorStatus !== undefined && isExpectedStatus?.(errorStatus)) {
+      return { outcome: 'success', status: errorStatus }
     }
 
-    const reason = reasonOf(error, status)
+    const reason = reasonOf(error, errorStatus)
 
     return {
       outcome: 'failure',
       reason,
-      status: reason === 'http_error' ? status : undefined,
+      status: reason === 'http_error' ? errorStatus : undefined,
       error: loggableError(error, reason)
     }
   }

@@ -45,7 +45,21 @@ const DISPATCH_ROUTE =
 // What a read that GitHub answered "not there" gives back, for a caller that
 // treats that as an answer.
 const NOT_THERE = { status: NOT_FOUND, data: undefined }
-const isAnswer = (status) => status < 400 || status === NOT_FOUND
+const FIRST_ERROR_STATUS = 400
+const isAnswer = (status) =>
+  status < FIRST_ERROR_STATUS || status === NOT_FOUND
+
+async function orNotThere (attempt) {
+  try {
+    return await attempt()
+  } catch (error) {
+    if (error.status === NOT_FOUND) {
+      return NOT_THERE
+    }
+
+    throw error
+  }
+}
 
 function parseRepository (repository) {
   const [owner, repo] = repository.split('/')
@@ -122,22 +136,14 @@ function createTransport (clientFor, retryOptions) {
     })
   }
 
-  async function orNotThere (attempt) {
-    try {
-      return await attempt()
-    } catch (error) {
-      if (error.status === NOT_FOUND) {
-        return NOT_THERE
-      }
-
-      throw error
-    }
-  }
-
-  function timed (read, attempt, { notThereIsAnswer = false, signal } = {}) {
+  function timed (
+    endpoint,
+    attempt,
+    { notThereIsAnswer = false, signal } = {}
+  ) {
     return observe(
       'github',
-      read.operation,
+      endpoint.operation,
       () =>
         retry(notThereIsAnswer ? () => orNotThere(attempt) : attempt, {
           signal,
