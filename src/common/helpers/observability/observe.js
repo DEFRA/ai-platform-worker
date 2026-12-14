@@ -11,8 +11,9 @@ const NAME = /^[a-z0-9_]+(\.[a-z0-9_]+)*$/
 const SYSTEM = /^[a-z0-9_]+$/
 // Only a plain token is logged: a class name or a code, never a sentence.
 const TOKEN = /^[\w.$-]{1,80}$/
-// How far down an error's causes to look: the error, what wraps it and what
-// that wraps. Octokit wraps a fetch failure, and fetch wraps the socket error.
+// How far down an error's causes to look for a reason: the error, what wraps
+// it and what that wraps. Octokit wraps a fetch failure, and fetch wraps the
+// socket error.
 const CAUSE_DEPTH = 3
 // What a cache read answered from, which decides what the other system saw.
 const NOT_REACHED = new Set(['hit', 'shared'])
@@ -92,51 +93,36 @@ function causeChain (error) {
   return chain
 }
 
-const firstStatus = (values) => values.find(isHttpStatus)
+// The other system's HTTP status, from the answer or the error itself and
+// nowhere else: a `Response`'s or an Octokit error's `status`, or the AWS SDK's
+// `$metadata.httpStatusCode`. Never an error's `statusCode` (or a Boom output),
+// which is the answer this service gives, not the other system's, and never a
+// cause's status: the one an error carries is the one it reports.
+function statusOf (value) {
+  const status = value?.status ?? value?.$metadata?.httpStatusCode
 
-// The status of an answer: a fetch `Response`'s or Octokit's `status`, or the
-// AWS SDK's `$metadata.httpStatusCode`.
-function answerStatusOf (result) {
-  return firstStatus([result?.status, result?.$metadata?.httpStatusCode])
+  return isHttpStatus(status) ? status : undefined
 }
-
-// The status of an error: the `status` or `statusCode` of the error or of what
-// it wraps, then the AWS SDK's `$metadata.httpStatusCode` the same way. A
-// status that Octokit made up for a request that got no answer is outranked by
-// the reason (see `reasonOf`), which is read first.
-function errorStatusOf (error) {
-  const chain = causeChain(error)
-
-  return (
-    firstStatus(chain.map((link) => link.status ?? link.statusCode)) ??
-    firstStatus(chain.map((link) => link.$metadata?.httpStatusCode))
-  )
-}
-
-const isTimeout = (error) =>
-  error.name === 'TimeoutError' || TIMEOUT_CODES.has(error.code)
-
-const isAbort = (error) => error.name === 'AbortError'
-
-const isNetwork = (error) =>
-  NETWORK_CODES.has(error.code) ||
-  (error instanceof TypeError && error.message === 'fetch failed')
 
 // Why a call failed, from the error and what it wraps: a client library often
 // wraps a timeout or a dropped connection in an error that carries a made-up
 // 500, and those mean no answer arrived, so they carry no status.
 function reasonOf (error, status) {
   const chain = causeChain(error)
+  const names = chain.map(({ name }) => name)
+  const codes = chain.map(({ code }) => code)
+  const timedOut =
+    names.includes('TimeoutError') || codes.some((c) => TIMEOUT_CODES.has(c))
 
-  if (chain.some(isTimeout)) {
+  if (timedOut) {
     return 'timeout'
   }
 
-  if (chain.some(isAbort)) {
+  if (names.includes('AbortError')) {
     return 'aborted'
   }
 
-  if (chain.some(isNetwork)) {
+  if (codes.some((code) => NETWORK_CODES.has(code))) {
     return 'network'
   }
 
@@ -150,20 +136,10 @@ function tokenOf (value) {
 }
 
 // A `DOMException`'s `code` is a legacy number (23 for a timeout) that says
-// nothing the name does not, and a timeout's code is only worth logging when
-// it is text such as `ETIMEDOUT`.
-function codeOf (error, reason) {
-  const sources = [error, error?.cause].filter(
-    (source) => source && typeof source === 'object'
-  )
-  const codes = sources.map((source) =>
-    typeof source.code === 'number' &&
-    (reason === 'timeout' || source instanceof DOMException)
-      ? undefined
-      : tokenOf(source.code)
-  )
-
-  return codes.find(Boolean)
+// nothing next to its name, and a timeout is identified by a string code such
+// as ETIMEDOUT, so a number is not taken for either.
+function codeOf (value, { numeric }) {
+  return typeof value === 'number' && !numeric ? undefined : value
 }
 
 // Only the kind of error ever reaches a log line, never its message, stack or
@@ -173,8 +149,13 @@ function loggableError (error, reason) {
     return undefined
   }
 
+  const options = {
+    numeric: !(error instanceof DOMException) && reason !== 'timeout'
+  }
   const type = tokenOf(error.name)
-  const code = codeOf(error, reason)
+  const code = tokenOf(
+    codeOf(error.code, options) ?? codeOf(error.cause?.code, options)
+  )
 
   return type || code
     ? { ...(type && { type }), ...(code && { code }) }
@@ -187,7 +168,7 @@ function loggableError (error, reason) {
 // error that has one a success.
 function judge ({ failed, error, result, call, isExpectedStatus }) {
   if (failed) {
-    const status = errorStatusOf(error)
+    const status = statusOf(error)
 
     if (status !== undefined && isExpectedStatus?.(status)) {
       return { outcome: 'success', status }
@@ -203,7 +184,7 @@ function judge ({ failed, error, result, call, isExpectedStatus }) {
     }
   }
 
-  const status = answerStatusOf(result)
+  const status = statusOf(result)
   const isAnswer = isExpectedStatus ?? ((code) => code < HTTP_ERROR_MIN)
 
   if (status !== undefined && !isAnswer(status)) {

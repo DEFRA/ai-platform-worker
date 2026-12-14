@@ -313,7 +313,16 @@ describe('observe', () => {
         new TypeError('x', { cause: { code: 'ECONNRESET' } }),
         'network'
       ],
-      ['a fetch that failed', new TypeError('fetch failed'), 'network'],
+      [
+        'a fetch that failed, whose message alone says nothing',
+        new TypeError('fetch failed'),
+        'error'
+      ],
+      [
+        'a fetch that failed on a refused connection',
+        new TypeError('fetch failed', { cause: { code: 'ECONNREFUSED' } }),
+        'network'
+      ],
       ['an error with an HTTP status', failure({ status: 400 }), 'http_error'],
       ['anything else', new Error('x'), 'error']
     ])('gives %s the reason %s', async (_name, error, reason) => {
@@ -453,10 +462,27 @@ describe('observe', () => {
         expect(reasons).toEqual(['timeout', 'error'])
       })
 
-      test('reads a cause\'s status if nothing else explains it', async () => {
+      test('logs an unrecognised cause behind a 500 as the 500', async () => {
+        const unknown = wrapped(failure({ name: 'SomethingElse' }))
+
+        await observe('github', 'runs.list', clock.fails(1, unknown), {
+          logger,
+          metrics
+        }).catch(() => {})
+
+        const [line] = lineOf(logger, 'warn')
+        expect(line.event.reason).toBe('http_error')
+        expect(line.http.response.status_code).toBe(500)
+      })
+
+      test('never reads the status of a cause', async () => {
         const answered = failure({
           name: 'RequestError',
-          cause: failure({ status: 502 })
+          cause: failure({
+            status: 502,
+            statusCode: 502,
+            $metadata: { httpStatusCode: 503 }
+          })
         })
 
         await observe('github', 'runs.list', clock.fails(1, answered), {
@@ -465,14 +491,12 @@ describe('observe', () => {
         }).catch(() => {})
 
         const [line] = lineOf(logger, 'warn')
-        expect(line.event.reason).toBe('http_error')
-        expect(line.http.response.status_code).toBe(502)
+        expect(line.event.reason).toBe('error')
+        expect(line.http).toBeUndefined()
       })
 
-      test('reads an AWS status from a cause, after any status', async () => {
-        const aws = failure({
-          cause: { $metadata: { httpStatusCode: 503 } }
-        })
+      test('reads an AWS status from the error, after its status', async () => {
+        const aws = failure({ $metadata: { httpStatusCode: 503 } })
         const both = failure({
           status: 429,
           $metadata: { httpStatusCode: 500 }
@@ -492,6 +516,22 @@ describe('observe', () => {
             ([line]) => line.http.response.status_code
           )
         ).toEqual([503, 429])
+      })
+
+      test('takes no AWS status from an invalid status first', async () => {
+        const odd = failure({
+          status: 'ok',
+          $metadata: { httpStatusCode: 500 }
+        })
+
+        await observe('sns', 'publish', clock.fails(1, odd), {
+          logger,
+          metrics
+        }).catch(() => {})
+
+        const [line] = lineOf(logger, 'warn')
+        expect(line.event.reason).toBe('error')
+        expect(line.http).toBeUndefined()
       })
     })
 
@@ -558,17 +598,36 @@ describe('observe', () => {
       expect(line.error).toEqual({ type: 'Error', code: '7' })
     })
 
-    test('reads a statusCode when the error has no status', async () => {
-      const error = Object.assign(new Error('x'), { statusCode: 502 })
+    test('never takes the status of an error of our own', async () => {
+      const own = failure({
+        statusCode: 502,
+        output: { statusCode: 502 },
+        cause: failure({ statusCode: 503 })
+      })
 
-      await observe('github', 'runs.list', clock.fails(1, error), {
+      await observe('github', 'runs.list', clock.fails(1, own), {
+        logger,
+        metrics,
+        isExpectedStatus: () => true
+      }).catch(() => {})
+
+      const [line] = lineOf(logger, 'warn')
+      expect(line.event.reason).toBe('error')
+      expect(line.http).toBeUndefined()
+    })
+
+    test('reads the code from the cause, and a number as text', async () => {
+      const fromCause = new TypeError('x', { cause: { code: 'ENOTFOUND' } })
+
+      await observe('github', 'runs.list', clock.fails(1, fromCause), {
         logger,
         metrics
       }).catch(() => {})
 
-      const [line] = lineOf(logger, 'warn')
-      expect(line.event.reason).toBe('http_error')
-      expect(line.http.response.status_code).toBe(502)
+      expect(lineOf(logger, 'warn')[0].error).toEqual({
+        type: 'TypeError',
+        code: 'ENOTFOUND'
+      })
     })
 
     describe('what an error may say about itself', () => {
@@ -720,7 +779,7 @@ describe('observe', () => {
         'contents.get',
         async (call) => {
           call.cache = 'shared'
-          throw new TypeError('fetch failed')
+          throw failure({ code: 'ECONNRESET' })
         },
         { logger, metrics }
       ).catch(() => {})
