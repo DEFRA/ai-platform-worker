@@ -1337,11 +1337,7 @@ describe('the reconcile handler', () => {
           github,
           runReader,
           commitFinder: createCommitFinder({ github }),
-          dispatcher: createWorkflowDispatcher({
-            github,
-            runReader,
-            metrics: createFakeMetrics()
-          }),
+          dispatcher: createWorkflowDispatcher({ github, runReader }),
           events,
           metrics: createFakeMetrics(),
           now: () => Date.parse('2026-10-26T12:15:00Z')

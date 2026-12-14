@@ -1,6 +1,10 @@
 import { Octokit } from 'octokit'
 
 import {
+  createCollector,
+  runInScope
+} from '../../../src/common/helpers/observability/call-collector.js'
+import {
   CommitLookupIncompleteError,
   RunLookupIncompleteError
 } from '../../../src/github/github-client.js'
@@ -11,6 +15,8 @@ import {
   describeGitHubClientContract
 } from '../../fixtures/contracts/github-client-contract.js'
 import { createFakeGitHub } from '../../fixtures/fakes/fake-github-http.js'
+import { createFakeLogger } from '../../fixtures/fakes/fake-logger.js'
+import { createFakeMetrics } from '../../fixtures/fakes/fake-metrics.js'
 
 const API = 'https://api.github.com'
 const NO_WAIT = { sleep: async () => {}, random: () => 0 }
@@ -592,4 +598,276 @@ describe('the Octokit GitHub client', () => {
       })
     }
   )
+
+  describe('timing its reads for the command summary and the metrics', () => {
+    const REPOSITORY = 'DEFRA/ai-platform-tenants'
+    const ARTIFACTS_ROUTE =
+      'GET /repos/{owner}/{repo}/actions/runs/{run_id}/artifacts'
+    const COMPARE_ROUTE = 'GET /repos/{owner}/{repo}/compare/{basehead}'
+    const reportArtifact = {
+      name: 'run-report-infradev.json',
+      expired: false,
+      archive_download_url: `${API}/repos/o/r/actions/artifacts/1/zip`
+    }
+
+    // Reads inside the scope of a handled command, as the worker runs them.
+    function scoped (routes, retryOptions = NO_WAIT) {
+      const { client } = clientOver(routes, retryOptions)
+      const logger = createFakeLogger()
+      const metrics = createFakeMetrics()
+      const collector = createCollector({ logger, metrics })
+
+      return {
+        logger,
+        metrics,
+        collector,
+        run: (fn) => runInScope(collector, () => fn(client))
+      }
+    }
+
+    const operations = ({ metrics }) =>
+      metrics.counter.mock.calls.map(([, , { operation, outcome }]) => [
+        operation,
+        outcome
+      ])
+
+    test('counts a read that is retried as one call', async () => {
+      let calls = 0
+      const { run, logger, metrics } = scoped({
+        [RUNS_ROUTE]: () => {
+          calls += 1
+
+          return calls === 1
+            ? { status: 502, body: { message: 'Bad Gateway' } }
+            : { body: { workflow_runs: [] } }
+        }
+      })
+
+      await run((client) => client.listWorkflowRuns(PARAMS))
+
+      expect(calls).toBe(2)
+      expect(operations({ metrics })).toEqual([['github.runs.list', 'success']])
+      expect(logger.debug).toHaveBeenCalledTimes(1)
+      expect(logger.debug.mock.calls[0][0]).toMatchObject({
+        event: { action: 'github.runs.list', outcome: 'success' },
+        http: { response: { status_code: 200 } }
+      })
+    })
+
+    test('counts each page of a paged read as a call', async () => {
+      const full = Array.from({ length: 100 }, (_, id) => ({
+        id: id + 1,
+        name: 'submit',
+        status: 'completed',
+        created_at: '2026-10-26T12:00:00Z'
+      }))
+      const { run, metrics } = scoped({
+        [RUNS_ROUTE]: ({ query }) => ({
+          body: {
+            workflow_runs: query.get('page') === '1' ? full : []
+          }
+        })
+      })
+
+      await run((client) => client.listWorkflowRuns(PARAMS))
+
+      expect(operations({ metrics })).toEqual([
+        ['github.runs.list', 'success'],
+        ['github.runs.list', 'success']
+      ])
+    })
+
+    test.each([
+      [
+        'lists commits',
+        'GET /repos/{owner}/{repo}/commits',
+        { body: [] },
+        (client) =>
+          client.listCommits({
+            repository: REPOSITORY,
+            path: 'environments/infradev/alpha.json',
+            since: '2026-10-26T12:00:00Z'
+          }),
+        'github.commits.list'
+      ],
+      [
+        'lists the jobs of a run',
+        'GET /repos/{owner}/{repo}/actions/runs/{run_id}/jobs',
+        { body: { jobs: [] } },
+        (client) =>
+          client.listRunJobNames({ repository: REPOSITORY, runId: 9 }),
+        'github.jobs.list'
+      ],
+      [
+        'compares two commits',
+        COMPARE_ROUTE,
+        { body: { status: 'ahead' } },
+        (client) =>
+          client.isAncestor({
+            repository: REPOSITORY,
+            ancestor: 'a'.repeat(40),
+            descendant: 'b'.repeat(40)
+          }),
+        'github.compare'
+      ]
+    ])('names the call that %s', async (_name, route, answer, read, action) => {
+      const { run, metrics } = scoped({ [route]: () => answer })
+
+      await run(read)
+
+      expect(operations({ metrics })).toEqual([[action, 'success']])
+    })
+
+    test('times the report lookup and its download apart', async () => {
+      const { run, metrics } = scoped({
+        [ARTIFACTS_ROUTE]: () => ({ body: { artifacts: [reportArtifact] } }),
+        'GET /repos/{owner}/{repo}/actions/artifacts/{id}/zip': () => ({
+          body: { outcome: 'success' }
+        })
+      })
+
+      await run((client) =>
+        client.getRunReport({
+          repository: REPOSITORY,
+          runId: 9,
+          runAttempt: 1,
+          environment: 'infradev'
+        })
+      )
+
+      expect(operations({ metrics })).toEqual([
+        ['github.artifacts.list', 'success'],
+        ['github.artifacts.download', 'success']
+      ])
+    })
+
+    test('counts a missing report, a 404, as an answer', async () => {
+      const { run, logger, metrics } = scoped({})
+
+      await expect(
+        run((client) =>
+          client.getRunReport({
+            repository: REPOSITORY,
+            runId: 9,
+            runAttempt: 1,
+            environment: 'infradev'
+          })
+        )
+      ).resolves.toBeNull()
+
+      expect(operations({ metrics })).toEqual([
+        ['github.artifacts.list', 'success']
+      ])
+      expect(logger.warn).not.toHaveBeenCalled()
+      expect(logger.debug.mock.calls[0][0].http).toEqual({
+        response: { status_code: 404 }
+      })
+    })
+
+    test('counts a commit that GitHub does not know as an answer', async () => {
+      const { run, logger, metrics } = scoped({})
+
+      await expect(
+        run((client) =>
+          client.isAncestor({
+            repository: REPOSITORY,
+            ancestor: 'a'.repeat(40),
+            descendant: 'b'.repeat(40)
+          })
+        )
+      ).resolves.toBe(false)
+
+      expect(operations({ metrics })).toEqual([['github.compare', 'success']])
+      expect(logger.warn).not.toHaveBeenCalled()
+    })
+
+    test('warns, rethrows and records a failure on a refusal', async () => {
+      const { run, logger, metrics } = scoped({
+        [RUNS_ROUTE]: () => ({ status: 403, body: { message: 'rate limited' } })
+      })
+
+      await expect(
+        run((client) => client.listWorkflowRuns(PARAMS))
+      ).rejects.toMatchObject({ status: 403 })
+
+      expect(operations({ metrics })).toEqual([['github.runs.list', 'failure']])
+      expect(logger.warn).toHaveBeenCalledTimes(1)
+      expect(logger.warn.mock.calls[0][0]).toEqual({
+        event: {
+          action: 'github.runs.list',
+          duration: expect.any(Number),
+          outcome: 'failure',
+          reason: 'http_error'
+        },
+        http: { response: { status_code: 403 } },
+        error: { type: 'HttpError' }
+      })
+    })
+
+    test('reads a timeout through the error Octokit wraps it in', async () => {
+      const octokit = new Octokit({
+        request: {
+          fetch: async () => {
+            throw new DOMException('The operation timed out', 'TimeoutError')
+          },
+          retries: 0
+        },
+        throttle: { enabled: false }
+      })
+      const client = createOctokitGitHubClient({
+        clientFor: () => octokit,
+        retryOptions: NO_WAIT
+      })
+      const logger = createFakeLogger()
+      const metrics = createFakeMetrics()
+
+      await expect(
+        runInScope(createCollector({ logger, metrics }), () =>
+          client.listWorkflowRuns(PARAMS)
+        )
+      ).rejects.toMatchObject({ status: 500 })
+
+      const [line] = logger.warn.mock.calls[0]
+      expect(line.event.reason).toBe('timeout')
+      expect(line.http).toBeUndefined()
+      expect(metrics.counter).toHaveBeenCalledWith('callCount', 1, {
+        operation: 'github.runs.list',
+        outcome: 'failure'
+      })
+    })
+
+    test('leaves the dispatch to the dispatcher, which times it', async () => {
+      const { run, logger, metrics } = scoped({
+        'POST /repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches':
+          () => ({ status: 204 })
+      })
+
+      await run((client) => client.dispatchWorkflow({ ...PARAMS, inputs: {} }))
+
+      expect(metrics.counter).not.toHaveBeenCalled()
+      expect(logger.debug).not.toHaveBeenCalled()
+    })
+
+    test('names no repository, path or workflow in its lines', async () => {
+      const { run, logger } = scoped({
+        [RUNS_ROUTE]: () => ({ status: 403, body: { message: 'secret' } }),
+        'GET /repos/{owner}/{repo}/commits': () => ({ body: [] })
+      })
+
+      await run((client) => client.listWorkflowRuns(PARAMS)).catch(() => {})
+      await run((client) =>
+        client.listCommits({
+          repository: REPOSITORY,
+          path: 'environments/infradev/alpha.json',
+          since: '2026-10-26T12:00:00Z'
+        })
+      )
+
+      const logged = JSON.stringify([
+        ...logger.debug.mock.calls,
+        ...logger.warn.mock.calls
+      ])
+      expect(logged).not.toMatch(/ai-platform-tenants|alpha|submit|secret/)
+    })
+  })
 })

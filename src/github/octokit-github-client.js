@@ -1,3 +1,4 @@
+import { observe } from '../common/helpers/observability/observe.js'
 import { retry } from '../common/helpers/retry.js'
 import {
   CommitLookupIncompleteError,
@@ -13,15 +14,38 @@ const PER_PAGE = 100
 const MAX_PAGES = 3
 const NOT_FOUND = 404
 const DESCENDANT_STATUSES = new Set(['ahead', 'identical'])
-const ROUTES = {
-  runs: 'GET /repos/{owner}/{repo}/actions/workflows/{workflow_id}/runs',
-  artifacts: 'GET /repos/{owner}/{repo}/actions/runs/{run_id}/artifacts',
-  commits: 'GET /repos/{owner}/{repo}/commits',
-  compare: 'GET /repos/{owner}/{repo}/compare/{basehead}',
-  jobs: 'GET /repos/{owner}/{repo}/actions/runs/{run_id}/jobs',
-  dispatch:
-    'POST /repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches'
+// Each read is a `github` call, named by what it reads (a fixed name, never
+// the repository, path or run: design G `#portal-telemetry`).
+const READS = {
+  runs: {
+    operation: 'runs.list',
+    route: 'GET /repos/{owner}/{repo}/actions/workflows/{workflow_id}/runs'
+  },
+  artifacts: {
+    operation: 'artifacts.list',
+    route: 'GET /repos/{owner}/{repo}/actions/runs/{run_id}/artifacts'
+  },
+  commits: {
+    operation: 'commits.list',
+    route: 'GET /repos/{owner}/{repo}/commits'
+  },
+  compare: {
+    operation: 'compare',
+    route: 'GET /repos/{owner}/{repo}/compare/{basehead}'
+  },
+  jobs: {
+    operation: 'jobs.list',
+    route: 'GET /repos/{owner}/{repo}/actions/runs/{run_id}/jobs'
+  },
+  download: { operation: 'artifacts.download' }
 }
+// The dispatch is timed by the workflow dispatcher, which names the workflow.
+const DISPATCH_ROUTE =
+  'POST /repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches'
+// What a read that GitHub answered "not there" gives back, for a caller that
+// treats that as an answer.
+const NOT_THERE = { status: NOT_FOUND, data: undefined }
+const isAnswer = (status) => status < 400 || status === NOT_FOUND
 
 function parseRepository (repository) {
   const [owner, repo] = repository.split('/')
@@ -85,8 +109,10 @@ async function readAllPages (readPage, incomplete, page = 1, items = []) {
     : readAllPages(readPage, incomplete, page + 1, all)
 }
 
-// Every read goes through `retry`; a request that must not be repeated (the
-// dispatch) goes through `send` alone. Each call carries the handler's signal.
+// Every read goes through `retry` and is timed as one call, retries included;
+// a request that must not be repeated (the dispatch) goes through `send`
+// alone. Each call carries the handler's signal. A read told that "not there"
+// is an answer returns `NOT_THERE` instead of throwing, so it is a success.
 function createTransport (clientFor, retryOptions) {
   function send (repository, route, params, signal) {
     return clientFor(repository).request(route, {
@@ -96,22 +122,49 @@ function createTransport (clientFor, retryOptions) {
     })
   }
 
-  function read (repository, route, params, signal) {
-    return retry(() => send(repository, route, params, signal), {
-      signal,
-      ...retryOptions
-    })
+  async function orNotThere (attempt) {
+    try {
+      return await attempt()
+    } catch (error) {
+      if (error.status === NOT_FOUND) {
+        return NOT_THERE
+      }
+
+      throw error
+    }
+  }
+
+  function timed (read, attempt, { notThereIsAnswer = false, signal } = {}) {
+    return observe(
+      'github',
+      read.operation,
+      () =>
+        retry(notThereIsAnswer ? () => orNotThere(attempt) : attempt, {
+          signal,
+          ...retryOptions
+        }),
+      { isExpectedStatus: isAnswer }
+    )
+  }
+
+  function read (repository, endpoint, params, signal, options = {}) {
+    return timed(
+      endpoint,
+      () => send(repository, endpoint.route, params, signal),
+      { ...options, signal }
+    )
   }
 
   function download (repository, url, signal) {
-    return retry(
+    return timed(
+      READS.download,
       () =>
         clientFor(repository).request({
           method: 'GET',
           url,
           request: { signal }
         }),
-      { signal, ...retryOptions }
+      { signal }
     )
   }
 
@@ -122,7 +175,7 @@ async function listRunPage ({ read }, params, page) {
   const { repository, workflowId, createdFrom, signal } = params
   const { data } = await read(
     repository,
-    ROUTES.runs,
+    READS.runs,
     {
       workflow_id: workflowId,
       branch: MAIN,
@@ -140,7 +193,7 @@ async function listCommitPage ({ read }, params, page) {
   const { repository, path, since, signal } = params
   const { data } = await read(
     repository,
-    ROUTES.commits,
+    READS.commits,
     { sha: MAIN, path, since, per_page: PER_PAGE, page },
     signal
   )
@@ -152,18 +205,13 @@ async function findReportArtifact ({ read }, params, name) {
   const { repository, runId, signal } = params
   const { data } = await read(
     repository,
-    ROUTES.artifacts,
+    READS.artifacts,
     { run_id: runId, name },
-    signal
-  ).catch((error) => {
-    if (error.status === NOT_FOUND) {
-      return { data: {} }
-    }
+    signal,
+    { notThereIsAnswer: true }
+  )
 
-    throw error
-  })
-
-  return (data.artifacts ?? []).find(
+  return (data?.artifacts ?? []).find(
     (candidate) => candidate.name === name && !candidate.expired
   )
 }
@@ -175,7 +223,7 @@ function createRunMethods (transport) {
     async dispatchWorkflow ({ repository, workflowId, inputs, signal }) {
       const { data } = await send(
         repository,
-        ROUTES.dispatch,
+        DISPATCH_ROUTE,
         {
           workflow_id: workflowId,
           ref: MAIN,
@@ -229,7 +277,7 @@ function createRunMethods (transport) {
     async listRunJobNames ({ repository, runId, signal }) {
       const { data } = await read(
         repository,
-        ROUTES.jobs,
+        READS.jobs,
         { run_id: runId, per_page: PER_PAGE },
         signal
       )
@@ -256,22 +304,15 @@ function createCommitMethods (transport) {
     },
 
     async isAncestor ({ repository, ancestor, descendant, signal }) {
-      try {
-        const { data } = await transport.read(
-          repository,
-          ROUTES.compare,
-          { basehead: `${ancestor}...${descendant}`, per_page: 1 },
-          signal
-        )
+      const { status, data } = await transport.read(
+        repository,
+        READS.compare,
+        { basehead: `${ancestor}...${descendant}`, per_page: 1 },
+        signal,
+        { notThereIsAnswer: true }
+      )
 
-        return DESCENDANT_STATUSES.has(data.status)
-      } catch (error) {
-        if (error.status === NOT_FOUND) {
-          return false
-        }
-
-        throw error
-      }
+      return status !== NOT_FOUND && DESCENDANT_STATUSES.has(data.status)
     }
   }
 }

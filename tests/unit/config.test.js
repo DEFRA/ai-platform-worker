@@ -133,6 +133,27 @@ describe('the worker configuration', () => {
     }
   )
 
+  test('reads LOG_SLOW_CALL_MS, one second by default', async () => {
+    expect(config.get('log.slowCallMs')).toBe(1000)
+
+    vi.resetModules()
+    vi.stubEnv('LOG_SLOW_CALL_MS', '0')
+
+    const { config: fresh } = await import('../../src/config.js')
+
+    expect(fresh.get('log.slowCallMs')).toBe(0)
+  })
+
+  test.each(['soon', '-1'])(
+    'refuses LOG_SLOW_CALL_MS of %s, which is not a whole number of ms',
+    async (value) => {
+      vi.resetModules()
+      vi.stubEnv('LOG_SLOW_CALL_MS', value)
+
+      await expect(import('../../src/config.js')).rejects.toThrow(/slowCallMs/)
+    }
+  )
+
   test('in test logs nothing by default and pretty-prints when enabled', () => {
     expect(config.get('log.isEnabled')).toBe(false)
     expect(config.get('log.format')).toBe('pino-pretty')

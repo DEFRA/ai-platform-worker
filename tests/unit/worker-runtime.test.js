@@ -1,3 +1,8 @@
+import {
+  DeleteMessageCommand,
+  ReceiveMessageCommand
+} from '@aws-sdk/client-sqs'
+
 import { createWorkerRuntime } from '../../src/worker-runtime.js'
 import { createFakeLogger } from '../fixtures/fakes/fake-logger.js'
 import { createFakeMetrics } from '../fixtures/fakes/fake-metrics.js'
@@ -63,12 +68,12 @@ describe('the worker runtime', () => {
   })
 
   test('consumes the commands queue with the settings', () => {
-    const { createConsumer, sqs, logger } = build()
+    const { createConsumer, logger } = build()
 
     expect(createConsumer).toHaveBeenCalledWith(
       expect.objectContaining({
         queueUrl: SETTINGS.commandsQueueUrl,
-        sqs,
+        sqs: { send: expect.any(Function) },
         logger,
         settings: {
           waitTimeSeconds: 20,
@@ -77,6 +82,30 @@ describe('the worker runtime', () => {
         }
       })
     )
+  })
+
+  test('times acknowledgements, and passes a receive on', async () => {
+    const { createConsumer, sqs, metrics } = build()
+    const consumed = createConsumer.mock.calls[0][0].sqs
+    const receive = new ReceiveMessageCommand({ QueueUrl: 'q' })
+
+    await consumed.send(receive, {})
+    await consumed.send(new DeleteMessageCommand({ QueueUrl: 'q' }), {})
+
+    expect(sqs.send).toHaveBeenCalledTimes(2)
+    expect(sqs.send.mock.calls[0][0]).toBe(receive)
+    expect(metrics.counter).toHaveBeenCalledTimes(1)
+    expect(metrics.counter).toHaveBeenCalledWith('callCount', 1, {
+      operation: 'sqs.delete',
+      outcome: 'success'
+    })
+  })
+
+  test('opens a scope per message with the metrics client', () => {
+    const { createConsumer, metrics } = build()
+    const { handling } = createConsumer.mock.calls[0][0]
+
+    expect(handling.metrics).toBe(metrics)
   })
 
   test(

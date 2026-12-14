@@ -10,6 +10,7 @@ import { createWorkflowDispatcher } from './github/workflow-dispatcher.js'
 import { createCommitFinder } from './reconciler/commit-finder.js'
 import { createRunReader } from './reconciler/run-reader.js'
 import { createSnsClient } from './sns/sns-client.js'
+import { createObservedSqsClient } from './sqs/observed-sqs-client.js'
 import { createSqsClient } from './sqs/sqs-client.js'
 
 function nameOf (repository) {
@@ -29,7 +30,8 @@ function requireMessaging ({ commandsQueueUrl, eventsTopicArn }) {
  * commands consumer and everything it needs from configuration, and nothing
  * else knows how the parts are joined. It fails at once, before anything is
  * polled, when the queue URL, the topic ARN or the GitHub App credentials are
- * missing.
+ * missing. The consumer's acknowledgements are timed as `sqs` calls; the
+ * calls inside a handled message are timed in that message's scope.
  * @param {{logger: import('pino').Logger, metrics: {counter: Function, millis:
  *   Function, gauge: Function}}} deps
  * @param {object} [overrides] - the parts to replace, for a test
@@ -66,17 +68,20 @@ function createWorkerRuntime (
   const github = createOctokitGitHubClient({
     clientFor: (repository) => clients.get(repository)
   })
-  const sqs = createClient({
-    endpoint: settings.awsSqsEndpoint ?? undefined,
-    region: settings.awsRegion
-  })
+  const sqs = createObservedSqsClient(
+    createClient({
+      endpoint: settings.awsSqsEndpoint ?? undefined,
+      region: settings.awsRegion
+    }),
+    { logger, metrics }
+  )
   const sns = createTopicClient({
     endpoint: settings.awsSnsEndpoint ?? undefined,
     region: settings.awsRegion
   })
   const runReader = createRunReader({ github })
   const commitFinder = createCommitFinder({ github })
-  const dispatcher = createWorkflowDispatcher({ github, runReader, metrics })
+  const dispatcher = createWorkflowDispatcher({ github, runReader })
   const events = createSnsEventsPublisher({
     client: sns,
     topicArn: settings.eventsTopicArn

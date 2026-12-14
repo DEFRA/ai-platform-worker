@@ -1,3 +1,4 @@
+import { observe } from '../common/helpers/observability/observe.js'
 import { APPLY_WORKFLOW, SUBMIT_WORKFLOW } from './github-client.js'
 
 const CLOCK_SKEW_MS = 5000
@@ -71,35 +72,23 @@ function createdFromOf ({ createdAt }) {
 /**
  * Dispatches `submit.yml` and `apply.yml` on a state repository (plan 6.1:
  * `github/workflow-dispatcher.js`). The one place that turns a command into a
- * workflow dispatch, and the one that times it.
+ * workflow dispatch, and the one that times it: the dispatch is a `github`
+ * call named `dispatch.{workflow}`, so its duration and count reach
+ * `callDuration` and `callCount` and the command's summary.
  * @param {object} deps
  * @param {import('./github-client.js').GitHubClient} deps.github
  * @param {import('../reconciler/run-reader.js').RunReader} deps.runReader
- * @param {{millis: (name: string, value: number, dimensions?: object) =>
- *   Promise<void>}} deps.metrics
- * @param {() => number} [deps.now]
  */
-function createWorkflowDispatcher ({
-  github,
-  runReader,
-  metrics,
-  now = Date.now
-}) {
-  async function dispatch (workflowId, command, inputs, signal) {
-    const started = now()
-
-    try {
-      return await github.dispatchWorkflow({
+function createWorkflowDispatcher ({ github, runReader }) {
+  function dispatch (workflowId, command, inputs, signal) {
+    return observe('github', `dispatch.${workflowId}`, () =>
+      github.dispatchWorkflow({
         repository: command.repository,
         workflowId,
         inputs,
         signal
       })
-    } finally {
-      await metrics.millis('dispatchDuration', now() - started, {
-        workflow: workflowId
-      })
-    }
+    )
   }
 
   return {

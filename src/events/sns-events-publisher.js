@@ -1,5 +1,6 @@
 import { PublishCommand } from '@aws-sdk/client-sns'
 
+import { observe } from '../common/helpers/observability/observe.js'
 import { assertPublishableEvent, eventGroupId } from './events-publisher.js'
 
 /**
@@ -10,7 +11,8 @@ import { assertPublishableEvent, eventGroupId } from './events-publisher.js'
  * so one operation's events stay in order. The AWS SDK's own standard retry
  * (three attempts, exponential backoff with jitter) covers a transient
  * failure; a failure after that propagates, the command is redelivered, and
- * the handler runs again. The publish stops at the handler's signal.
+ * the handler runs again. The publish stops at the handler's signal, and is
+ * timed as the `sns.publish` call.
  * @param {object} deps
  * @param {import('@aws-sdk/client-sns').SNSClient} deps.client
  * @param {string} deps.topicArn
@@ -21,14 +23,16 @@ function createSnsEventsPublisher ({ client, topicArn }) {
     async publish (event, { signal } = {}) {
       assertPublishableEvent(event)
 
-      await client.send(
-        new PublishCommand({
-          TopicArn: topicArn,
-          Message: JSON.stringify(event),
-          MessageGroupId: eventGroupId(event),
-          MessageDeduplicationId: event.eventId
-        }),
-        { abortSignal: signal }
+      await observe('sns', 'publish', () =>
+        client.send(
+          new PublishCommand({
+            TopicArn: topicArn,
+            Message: JSON.stringify(event),
+            MessageGroupId: eventGroupId(event),
+            MessageDeduplicationId: event.eventId
+          }),
+          { abortSignal: signal }
+        )
       )
     }
   }

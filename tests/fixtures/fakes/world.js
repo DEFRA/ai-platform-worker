@@ -24,12 +24,7 @@ function createWorld ({ nowIso = '2026-10-26T12:15:00Z' } = {}) {
   const now = () => Date.parse(nowIso)
   const runReader = createRunReader({ github })
   const commitFinder = createCommitFinder({ github })
-  const dispatcher = createWorkflowDispatcher({
-    github,
-    runReader,
-    metrics,
-    now
-  })
+  const dispatcher = createWorkflowDispatcher({ github, runReader })
   const logger = {
     info: vi.fn(),
     warn: vi.fn(),

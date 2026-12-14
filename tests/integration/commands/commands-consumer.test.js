@@ -4,6 +4,7 @@ import {
   createCommandsConsumer,
   createMessageHandler
 } from '../../../src/commands/commands-consumer.js'
+import { observe } from '../../../src/common/helpers/observability/observe.js'
 import { createFakeLogger } from '../../fixtures/fakes/fake-logger.js'
 import { createFakeMetrics } from '../../fixtures/fakes/fake-metrics.js'
 import { createFakeSqsQueue } from '../../fixtures/fakes/fake-sqs-queue.js'
@@ -234,6 +235,177 @@ describe('the commands consumer message handler', () => {
       expect(handlers.submit).toHaveBeenCalledTimes(1)
     }
   )
+
+  describe('the summary of the calls made while handling one command', () => {
+    const summaryLines = (logger) =>
+      logger.info.mock.calls.filter(
+        ([line]) => line?.event?.action === 'request.summary'
+      )
+
+    test('writes one info line for the calls a handler made', async () => {
+      const { handleMessage, logger } = setup({
+        handlers: {
+          submit: vi.fn(async () => {
+            await observe('github', 'runs.list', async () => ({ status: 200 }))
+            await observe('github', 'runs.list', async () => ({ status: 200 }))
+            await observe('sns', 'publish', async () => ({}))
+
+            return 'dispatched'
+          })
+        }
+      })
+
+      await handleMessage(message(exampleCommand()))
+
+      expect(summaryLines(logger)).toHaveLength(1)
+      const [line, text] = summaryLines(logger)[0]
+      expect(line).toEqual({
+        event: {
+          action: 'request.summary',
+          duration: expect.any(Number),
+          outcome: 'success'
+        }
+      })
+      expect(Number.isInteger(line.event.duration)).toBe(true)
+      expect(text).toMatch(
+        /^Request summary: github 2 calls \d+ ms; sns 1 call \d+ ms$/
+      )
+    })
+
+    test('writes the summary after the command is handled', async () => {
+      const { handleMessage, logger } = setup({
+        handlers: {
+          submit: vi.fn(async () => {
+            await observe('sns', 'publish', async () => ({}))
+
+            return 'dispatched'
+          })
+        }
+      })
+
+      await handleMessage(message(exampleCommand()))
+
+      expect(logger.info.mock.calls.map(([, text]) => text)).toEqual([
+        'Command handled',
+        expect.stringMatching(/^Request summary: /)
+      ])
+    })
+
+    test('its calls use the command logger and metrics', async () => {
+      const { handleMessage, logger, metrics } = setup({
+        handlers: {
+          submit: vi.fn(async () => {
+            await observe('github', 'runs.list', async () => ({ status: 200 }))
+
+            return 'dispatched'
+          })
+        }
+      })
+
+      await handleMessage(message(exampleCommand()))
+
+      expect(logger.bindings).toHaveLength(1)
+      expect(logger.debug.mock.calls[0][0].event.action).toBe(
+        'github.runs.list'
+      )
+      expect(metrics.counter).toHaveBeenCalledWith('callCount', 1, {
+        operation: 'github.runs.list',
+        outcome: 'success'
+      })
+    })
+
+    test('is a failure when a call failed, and still throws', async () => {
+      const error = Object.assign(new Error('GitHub is down'), { status: 503 })
+      const { handleMessage, logger } = setup({
+        handlers: {
+          submit: vi.fn(async () => {
+            await observe('github', 'dispatch.submit.yml', async () => {
+              throw error
+            })
+          })
+        }
+      })
+
+      await expect(handleMessage(message(exampleCommand()))).rejects.toBe(
+        error
+      )
+
+      expect(summaryLines(logger)).toHaveLength(1)
+      expect(summaryLines(logger)[0][0].event.outcome).toBe('failure')
+    })
+
+    test('is a success when the handler fails after good calls', async () => {
+      const { handleMessage, logger } = setup({
+        handlers: {
+          submit: vi.fn(async () => {
+            await observe('sns', 'publish', async () => ({}))
+
+            throw new Error('afterwards')
+          })
+        }
+      })
+
+      await expect(handleMessage(message(exampleCommand()))).rejects.toThrow(
+        'afterwards'
+      )
+
+      expect(summaryLines(logger)).toHaveLength(1)
+      expect(summaryLines(logger)[0][0].event.outcome).toBe('success')
+    })
+
+    test('writes none for a command whose handler made no calls', async () => {
+      const { handleMessage, logger } = setup()
+
+      await handleMessage(message(exampleCommand()))
+
+      expect(summaryLines(logger)).toEqual([])
+    })
+
+    test.each([
+      ['not JSON', { MessageId: 'm-2', Body: '{nope' }],
+      ['a repository it is not for', message(exampleCommand({
+        repository: 'DEFRA/elsewhere'
+      }))]
+    ])('writes none for a message that is %s', async (_name, body) => {
+      const { handleMessage, logger } = setup()
+
+      await handleMessage(body).catch(() => {})
+
+      expect(summaryLines(logger)).toEqual([])
+    })
+
+    test('keeps the calls of two commands handled at once apart', async () => {
+      const slowly = (ms) =>
+        new Promise((resolve) => setTimeout(resolve, ms))
+      const { handleMessage, logger } = setup({
+        handlers: {
+          submit: vi.fn(async () => {
+            await observe('github', 'runs.list', () => slowly(8))
+            await observe('github', 'runs.list', () => slowly(1))
+
+            return 'dispatched'
+          }),
+          apply: vi.fn(async () => {
+            await observe('sns', 'publish', () => slowly(2))
+
+            return 'dispatched'
+          })
+        }
+      })
+
+      await Promise.all([
+        handleMessage(message(exampleCommand())),
+        handleMessage(message(exampleApply()))
+      ])
+
+      const texts = summaryLines(logger).map(([, text]) => text)
+      expect(texts).toHaveLength(2)
+      expect(texts.find((text) => text.includes('github'))).not.toContain('sns')
+      expect(texts.find((text) => text.includes('sns'))).not.toContain(
+        'github'
+      )
+    })
+  })
 })
 
 describe('the commands consumer over an in-memory FIFO queue', () => {
