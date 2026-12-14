@@ -1049,7 +1049,10 @@ describe('observe', () => {
       ['an empty system', '', 'runs.list'],
       ['a missing operation', 'github', undefined],
       ['a path', 'github', '/teams/alice'],
-      ['a trailing dot', 'github', 'runs.']
+      ['a trailing dot', 'github', 'runs.'],
+      ['a dotted system', 'a.b', 'get'],
+      ['a Symbol system', Symbol('github'), 'runs.list'],
+      ['a Symbol operation', 'github', Symbol('runs.list')]
     ])(
       'runs the call and logs it as invalid for %s',
       async (_name, system, operation) => {

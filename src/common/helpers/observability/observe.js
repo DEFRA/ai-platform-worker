@@ -52,10 +52,13 @@ let warnedInvalidName = false
 // system is no word either), and the first time says so without the name,
 // which could be built from input.
 function actionOf (system, operation, logger) {
-  const action = `${system}.${operation}`
+  // Checked before the string is built: a template literal throws on a Symbol.
+  if (isWord(system) && typeof operation === 'string') {
+    const action = `${system}.${operation}`
 
-  if (typeof operation === 'string' && isWord(system) && NAME.test(action)) {
-    return action
+    if (NAME.test(action)) {
+      return action
+    }
   }
 
   if (!warnedInvalidName) {
