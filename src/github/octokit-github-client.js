@@ -149,7 +149,9 @@ function createTransport (clientFor, retryOptions) {
           signal,
           ...retryOptions
         }),
-      { isExpectedStatus: isAnswer }
+      // Only a read that treats "not there" as an answer counts a 404 as a
+      // success; elsewhere it is a failure, as any other error status.
+      { isExpectedStatus: notThereIsAnswer ? isAnswer : undefined }
     )
   }
 

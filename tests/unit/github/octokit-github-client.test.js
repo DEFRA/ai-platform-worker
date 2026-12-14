@@ -781,6 +781,23 @@ describe('the Octokit GitHub client', () => {
       expect(logger.warn).not.toHaveBeenCalled()
     })
 
+    test('records an unexpected 404 as a failure, not an answer', async () => {
+      const { run, logger, metrics } = scoped({
+        [RUNS_ROUTE]: () => ({ status: 404, body: { message: 'Not Found' } })
+      })
+
+      await expect(
+        run((client) => client.listWorkflowRuns(PARAMS))
+      ).rejects.toMatchObject({ status: 404 })
+
+      expect(operations({ metrics })).toEqual([['github.runs.list', 'failure']])
+      expect(logger.warn).toHaveBeenCalledTimes(1)
+      expect(logger.warn.mock.calls[0][0]).toMatchObject({
+        event: { action: 'github.runs.list', outcome: 'failure' },
+        http: { response: { status_code: 404 } }
+      })
+    })
+
     test('warns, rethrows and records a failure on a refusal', async () => {
       const { run, logger, metrics } = scoped({
         [RUNS_ROUTE]: () => ({ status: 403, body: { message: 'rate limited' } })
