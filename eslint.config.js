@@ -2,6 +2,8 @@ import importX from 'eslint-plugin-import-x'
 import neostandard from 'neostandard'
 
 export default [
+  // A coverage report is generated, and its scripts are not ours to lint
+  { ignores: ['coverage/**'] },
   ...neostandard({
     env: ['node', 'vitest'],
     ignores: [...neostandard.resolveIgnoresFromGitignore()],

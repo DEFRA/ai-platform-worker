@@ -332,7 +332,7 @@ describe('observe', () => {
         failure({ name: 'RequestError', status: 500, cause })
 
       test('finds a timeout in the cause and gives it no status', async () => {
-        const timeout = failure({ name: 'TimeoutError', code: 23 })
+        const timeout = failure({ name: 'TimeoutError', code: 'ETIMEDOUT' })
 
         await observe('github', 'runs.list', clock.fails(1, wrapped(timeout)), {
           logger,
@@ -342,7 +342,7 @@ describe('observe', () => {
         const [line] = lineOf(logger, 'warn')
         expect(line.event.reason).toBe('timeout')
         expect(line.http).toBeUndefined()
-        expect(line.error).toEqual({ type: 'RequestError', code: '23' })
+        expect(line.error).toEqual({ type: 'RequestError', code: 'ETIMEDOUT' })
       })
 
       test('finds a timeout two causes down', async () => {
@@ -434,19 +434,115 @@ describe('observe', () => {
         expect(lineOf(logger, 'warn')[0].event.reason).toBe('error')
       })
 
-      test('stops after five causes', async () => {
-        const cause = (depth) =>
+      test('looks at the error and two causes, no further', async () => {
+        const timedOutAt = (depth) =>
           depth === 0
             ? { code: 'ETIMEDOUT' }
-            : failure({ cause: cause(depth - 1) })
+            : failure({ cause: timedOutAt(depth - 1) })
 
-        await observe('github', 'runs.list', clock.fails(1, cause(6)), {
+        await observe('github', 'runs.list', clock.fails(1, timedOutAt(2)), {
+          logger,
+          metrics
+        }).catch(() => {})
+        await observe('github', 'runs.list', clock.fails(1, timedOutAt(3)), {
           logger,
           metrics
         }).catch(() => {})
 
-        expect(lineOf(logger, 'warn')[0].event.reason).toBe('error')
+        const reasons = logger.warn.mock.calls.map(([x]) => x.event.reason)
+        expect(reasons).toEqual(['timeout', 'error'])
       })
+
+      test('reads a cause\'s status if nothing else explains it', async () => {
+        const answered = failure({
+          name: 'RequestError',
+          cause: failure({ status: 502 })
+        })
+
+        await observe('github', 'runs.list', clock.fails(1, answered), {
+          logger,
+          metrics
+        }).catch(() => {})
+
+        const [line] = lineOf(logger, 'warn')
+        expect(line.event.reason).toBe('http_error')
+        expect(line.http.response.status_code).toBe(502)
+      })
+
+      test('reads an AWS status from a cause, after any status', async () => {
+        const aws = failure({
+          cause: { $metadata: { httpStatusCode: 503 } }
+        })
+        const both = failure({
+          status: 429,
+          $metadata: { httpStatusCode: 500 }
+        })
+
+        await observe('sns', 'publish', clock.fails(1, aws), {
+          logger,
+          metrics
+        }).catch(() => {})
+        await observe('sns', 'publish', clock.fails(1, both), {
+          logger,
+          metrics
+        }).catch(() => {})
+
+        expect(
+          logger.warn.mock.calls.map(
+            ([line]) => line.http.response.status_code
+          )
+        ).toEqual([503, 429])
+      })
+    })
+
+    describe('a status the error carries', () => {
+      const throwing = (status) => failure({ name: 'RequestError', status })
+
+      test('is a success only when isExpectedStatus says so', async () => {
+        const notModified = throwing(304)
+
+        await expect(
+          observe('github', 'contents.get', clock.fails(2, notModified), {
+            logger,
+            metrics,
+            isExpectedStatus: (status) => status === 304
+          })
+        ).rejects.toBe(notModified)
+
+        const [line] = lineOf(logger, 'debug')
+        expect(line.event.outcome).toBe('success')
+        expect(line.http.response.status_code).toBe(304)
+        expect(metrics.counter).toHaveBeenCalledWith('callCount', 1, {
+          operation: 'github.contents.get',
+          outcome: 'success'
+        })
+      })
+
+      test('is a failure when isExpectedStatus says no', async () => {
+        await observe('github', 'contents.get', clock.fails(2, throwing(404)), {
+          logger,
+          metrics,
+          isExpectedStatus: (status) => status === 304
+        }).catch(() => {})
+
+        const [line] = lineOf(logger, 'warn')
+        expect(line.event.reason).toBe('http_error')
+        expect(line.http.response.status_code).toBe(404)
+      })
+
+      test.each([304, 404])(
+        'is a failure when nothing says %i is expected',
+        async (status) => {
+          const thrown = clock.fails(2, throwing(status))
+
+          await observe('github', 'contents.get', thrown, {
+            logger,
+            metrics
+          }).catch(() => {})
+
+          expect(lineOf(logger, 'warn')[0].event.outcome).toBe('failure')
+        }
+      )
     })
 
     test('records the error status and a numeric code as text', async () => {
@@ -462,7 +558,7 @@ describe('observe', () => {
       expect(line.error).toEqual({ type: 'Error', code: '7' })
     })
 
-    test('does not take our own statusCode as theirs', async () => {
+    test('reads a statusCode when the error has no status', async () => {
       const error = Object.assign(new Error('x'), { statusCode: 502 })
 
       await observe('github', 'runs.list', clock.fails(1, error), {
@@ -470,7 +566,116 @@ describe('observe', () => {
         metrics
       }).catch(() => {})
 
-      expect(lineOf(logger, 'warn')[0].http).toBeUndefined()
+      const [line] = lineOf(logger, 'warn')
+      expect(line.event.reason).toBe('http_error')
+      expect(line.http.response.status_code).toBe(502)
+    })
+
+    describe('what an error may say about itself', () => {
+      test('leaves out a name and code that are not plain tokens', async () => {
+        const error = failure({
+          name: 'Bad name: jo@example.com',
+          code: 'x'.repeat(81)
+        })
+
+        await observe('sns', 'publish', clock.fails(1, error), {
+          logger,
+          metrics
+        }).catch(() => {})
+
+        expect(lineOf(logger, 'warn')[0].error).toBeUndefined()
+      })
+
+      test('keeps a name and a code that are plain tokens', async () => {
+        const error = failure({ name: 'AWS.SimpleQueueService', code: 'E-1$' })
+
+        await observe('sns', 'publish', clock.fails(1, error), {
+          logger,
+          metrics
+        }).catch(() => {})
+
+        expect(lineOf(logger, 'warn')[0].error).toEqual({
+          type: 'AWS.SimpleQueueService',
+          code: 'E-1$'
+        })
+      })
+
+      test('leaves out a code that is neither text nor a number', async () => {
+        const error = failure({ code: { path: '/teams/alice' } })
+
+        await observe('sns', 'publish', clock.fails(1, error), {
+          logger,
+          metrics
+        }).catch(() => {})
+
+        expect(lineOf(logger, 'warn')[0].error).toEqual({ type: 'Error' })
+      })
+    })
+
+    describe('a timeout that carries the legacy numeric code', () => {
+      // `AbortSignal.timeout` rejects with a DOMException whose `code` is the
+      // meaningless legacy number 23.
+      const domTimeout = () => new DOMException('timed out', 'TimeoutError')
+
+      test('logs the type and no code', async () => {
+        expect(domTimeout().code).toBe(23)
+
+        await observe('github', 'runs.list', clock.fails(1, domTimeout()), {
+          logger,
+          metrics
+        }).catch(() => {})
+
+        const [line] = lineOf(logger, 'warn')
+        expect(line.event.reason).toBe('timeout')
+        expect(line.error).toEqual({ type: 'TimeoutError' })
+      })
+
+      test('logs no code when Octokit wraps it', async () => {
+        const wrapped = failure({
+          name: 'RequestError',
+          status: 500,
+          cause: domTimeout()
+        })
+
+        await observe('github', 'runs.list', clock.fails(1, wrapped), {
+          logger,
+          metrics
+        }).catch(() => {})
+
+        expect(lineOf(logger, 'warn')[0].error).toEqual({
+          type: 'RequestError'
+        })
+      })
+
+      test('takes the code of a timeout only from text', async () => {
+        const numeric = failure({ name: 'TimeoutError', code: 23 })
+        const text = failure({ name: 'TimeoutError', code: 'ETIMEDOUT' })
+
+        await observe('github', 'runs.list', clock.fails(1, numeric), {
+          logger,
+          metrics
+        }).catch(() => {})
+        await observe('github', 'runs.list', clock.fails(1, text), {
+          logger,
+          metrics
+        }).catch(() => {})
+
+        expect(logger.warn.mock.calls.map(([line]) => line.error)).toEqual([
+          { type: 'TimeoutError' },
+          { type: 'TimeoutError', code: 'ETIMEDOUT' }
+        ])
+      })
+
+      test('logs no numeric code on any DOMException', async () => {
+        const abort = new DOMException('stopped', 'AbortError')
+
+        await observe('github', 'runs.list', clock.fails(1, abort), {
+          logger,
+          metrics
+        }).catch(() => {})
+
+        expect(lineOf(logger, 'warn')[0].error).toEqual({ type: 'AbortError' })
+      })
     })
 
     test('copes with a thrown value that is not an error', async () => {
@@ -541,6 +746,16 @@ describe('observe', () => {
         dimensions
       )
       expect(metrics.counter).toHaveBeenCalledWith('callCount', 1, dimensions)
+    })
+
+    test('records a whole number of milliseconds', async () => {
+      await observe('sns', 'publish', clock.takes(2.6), { logger, metrics })
+
+      expect(metrics.millis).toHaveBeenCalledWith(
+        'callDuration',
+        3,
+        expect.any(Object)
+      )
     })
 
     test('records a failure with the outcome failure', async () => {
@@ -755,6 +970,128 @@ describe('observe', () => {
       await expect(
         observe('sns', 'publish', clock.takes(1, 'value'), { logger, metrics })
       ).resolves.toBe('value')
+    })
+  })
+
+  describe('a name that is not a system and an operation', () => {
+    // The warning is given once per process, so each test loads a fresh copy.
+    async function freshObserve () {
+      vi.resetModules()
+      const module = await import(
+        '../../../../../src/common/helpers/observability/observe.js'
+      )
+      return module.observe
+    }
+
+    test.each([
+      ['an upper case operation', 'github', 'Runs.List'],
+      ['a space', 'github', 'runs list'],
+      ['an empty operation', 'github', ''],
+      ['an empty system', '', 'runs.list'],
+      ['a missing operation', 'github', undefined],
+      ['a path', 'github', '/teams/alice'],
+      ['a trailing dot', 'github', 'runs.']
+    ])(
+      'runs the call and logs it as invalid for %s',
+      async (_name, system, operation) => {
+        const observeOnce = await freshObserve()
+        const fn = vi.fn(async () => 'answer')
+
+        await expect(
+          observeOnce(system, operation, fn, { logger, metrics })
+        ).resolves.toBe('answer')
+
+        expect(fn).toHaveBeenCalledTimes(1)
+        const [line] = lineOf(logger, 'debug')
+        expect(line.event.action).toBe(
+          system === 'github' ? 'github.invalid' : 'unknown.invalid'
+        )
+        expect(metrics.millis).toHaveBeenCalledWith(
+          'callDuration',
+          expect.any(Number),
+          { operation: line.event.action, outcome: 'success' }
+        )
+      }
+    )
+
+    test('still rethrows the error of the call', async () => {
+      const observeOnce = await freshObserve()
+      const error = new Error('x')
+
+      await expect(
+        observeOnce('github', 'Bad Name', clock.fails(1, error), {
+          logger,
+          metrics
+        })
+      ).rejects.toBe(error)
+
+      const failureLines = logger.warn.mock.calls.filter(
+        ([line]) => typeof line === 'object'
+      )
+      expect(failureLines).toHaveLength(1)
+      expect(failureLines[0][0].event.action).toBe('github.invalid')
+    })
+
+    test('warns once, without the name it was given', async () => {
+      const observeOnce = await freshObserve()
+      const warnings = () =>
+        logger.warn.mock.calls.filter(([line]) => typeof line === 'string')
+
+      await observeOnce('github', 'secret/jo@example.com', async () => 1, {
+        logger
+      })
+      await observeOnce('github', 'Other Bad', async () => 1, { logger })
+
+      expect(warnings()).toHaveLength(1)
+      expect(JSON.stringify(logger.warn.mock.calls)).not.toContain(
+        'example.com'
+      )
+      expect(logger.debug).toHaveBeenCalledTimes(2)
+    })
+
+    test('warns through the scope\'s logger, then the service\'s', async () => {
+      vi.resetModules()
+      const fresh = await import(
+        '../../../../../src/common/helpers/observability/observe.js'
+      )
+      const scope = await import(
+        '../../../../../src/common/helpers/observability/call-collector.js'
+      )
+      const scoped = fakeLogger()
+      serviceLogger.warn.mockClear()
+
+      await scope.runInScope(scope.createCollector({ logger: scoped }), () =>
+        fresh.observe('github', 'Bad', async () => 1, { metrics })
+      )
+
+      expect(scoped.warn).toHaveBeenCalledTimes(1)
+      expect(serviceLogger.warn).not.toHaveBeenCalled()
+
+      const again = await freshObserve()
+      await again('github', 'Bad', async () => 1, { metrics })
+
+      expect(serviceLogger.warn).toHaveBeenCalledTimes(1)
+    })
+
+    test('does not warn for a valid name', async () => {
+      const observeOnce = await freshObserve()
+
+      await observeOnce('github', 'dispatch.apply.yml', async () => 1, {
+        logger
+      })
+
+      expect(logger.warn).not.toHaveBeenCalled()
+    })
+
+    test('runs the call when the warning cannot be written', async () => {
+      const observeOnce = await freshObserve()
+      logger.warn.mockImplementation(() => {
+        throw new Error('logger down')
+      })
+
+      await expect(
+        observeOnce('github', 'Bad', async () => 'answer', { logger })
+      ).resolves.toBe('answer')
     })
   })
 })

@@ -6,14 +6,20 @@ const NS_PER_MS = 1_000_000
 const HTTP_STATUS_MIN = 100
 const HTTP_STATUS_MAX = 599
 const HTTP_ERROR_MIN = 400
-// How far down an error's causes to look: Octokit wraps a fetch failure once,
-// and fetch wraps the socket error once more.
-const MAX_CAUSE_DEPTH = 5
+// A system and an operation, each made of lowercase words joined by dots.
+const NAME = /^[a-z0-9_]+(\.[a-z0-9_]+)*$/
+const SYSTEM = /^[a-z0-9_]+$/
+// Only a plain token is logged: a class name or a code, never a sentence.
+const TOKEN = /^[\w.$-]{1,80}$/
+// How far down an error's causes to look: the error, what wraps it and what
+// that wraps. Octokit wraps a fetch failure, and fetch wraps the socket error.
+const CAUSE_DEPTH = 3
 // What a cache read answered from, which decides what the other system saw.
 const NOT_REACHED = new Set(['hit', 'shared'])
 
 const TIMEOUT_CODES = new Set([
   'ETIMEDOUT',
+  'ESOCKETTIMEDOUT',
   'UND_ERR_CONNECT_TIMEOUT',
   'UND_ERR_HEADERS_TIMEOUT',
   'UND_ERR_BODY_TIMEOUT'
@@ -36,6 +42,34 @@ function safely (report) {
   }
 }
 
+const isWord = (value) => typeof value === 'string' && SYSTEM.test(value)
+
+let warnedInvalidName = false
+
+// A name that breaks the contract must not stop the call it measures: the call
+// runs and is logged under `{system}.invalid` (`unknown.invalid` when the
+// system is no word either), and the first time says so without the name,
+// which could be built from input.
+function actionOf (system, operation, logger) {
+  const action = `${system}.${operation}`
+
+  if (typeof operation === 'string' && isWord(system) && NAME.test(action)) {
+    return action
+  }
+
+  if (!warnedInvalidName) {
+    warnedInvalidName = true
+    safely(() =>
+      (logger ?? currentCollector()?.logger ?? createLogger()).warn(
+        'observe was given a system or operation that is not lowercase ' +
+          'words joined by dots; the call is logged as {system}.invalid'
+      )
+    )
+  }
+
+  return `${isWord(system) ? system : 'unknown'}.invalid`
+}
+
 const isHttpStatus = (value) =>
   Number.isInteger(value) &&
   value >= HTTP_STATUS_MIN &&
@@ -49,7 +83,7 @@ function causeChain (error) {
 
   for (
     let next = error;
-    next && chain.length < MAX_CAUSE_DEPTH && !chain.includes(next);
+    next && typeof next === 'object' && chain.length < CAUSE_DEPTH;
     next = next.cause
   ) {
     chain.push(next)
@@ -58,77 +92,121 @@ function causeChain (error) {
   return chain
 }
 
-// The other system's HTTP status: from the answer (Octokit's `status`, the AWS
-// SDK's `$metadata.httpStatusCode`) or from an error that holds an answer. An
-// error that wraps a cause and holds no response is Octokit's stand-in for a
-// request that never got one (it sets `status` 500), so it has no status.
-function statusOf (value) {
-  const status =
-    value?.response?.status ??
-    value?.$metadata?.httpStatusCode ??
-    (value?.cause ? undefined : value?.status)
+const firstStatus = (values) => values.find(isHttpStatus)
 
-  return isHttpStatus(status) ? status : undefined
+// The status of an answer: a fetch `Response`'s or Octokit's `status`, or the
+// AWS SDK's `$metadata.httpStatusCode`.
+function answerStatusOf (result) {
+  return firstStatus([result?.status, result?.$metadata?.httpStatusCode])
 }
 
-const codeOf = (error) => error?.code ?? error?.cause?.code
+// The status of an error: the `status` or `statusCode` of the error or of what
+// it wraps, then the AWS SDK's `$metadata.httpStatusCode` the same way. A
+// status that Octokit made up for a request that got no answer is outranked by
+// the reason (see `reasonOf`), which is read first.
+function errorStatusOf (error) {
+  const chain = causeChain(error)
+
+  return (
+    firstStatus(chain.map((link) => link.status ?? link.statusCode)) ??
+    firstStatus(chain.map((link) => link.$metadata?.httpStatusCode))
+  )
+}
 
 const isTimeout = (error) =>
-  error?.name === 'TimeoutError' || TIMEOUT_CODES.has(error?.code)
+  error.name === 'TimeoutError' || TIMEOUT_CODES.has(error.code)
 
-const isAbort = (error) => error?.name === 'AbortError'
+const isAbort = (error) => error.name === 'AbortError'
 
 const isNetwork = (error) =>
-  NETWORK_CODES.has(error?.code) ||
+  NETWORK_CODES.has(error.code) ||
   (error instanceof TypeError && error.message === 'fetch failed')
 
-// Only the kind of error ever reaches a log line, never its message, stack or
-// cause, which can echo what was sent or asked for.
-function loggableError (error) {
-  const type = typeof error?.name === 'string' ? error.name : undefined
-  const code = codeOf(error)
-
-  if (!type && code === undefined) {
-    return undefined
-  }
-
-  return {
-    ...(type && { type }),
-    ...(code !== undefined && { code: String(code) })
-  }
-}
-
-// A timeout or an abort means no answer arrived, whatever status a library
-// gave the error, so those carry no status.
-function judgeFailure (error) {
+// Why a call failed, from the error and what it wraps: a client library often
+// wraps a timeout or a dropped connection in an error that carries a made-up
+// 500, and those mean no answer arrived, so they carry no status.
+function reasonOf (error, status) {
   const chain = causeChain(error)
-  const failure = { outcome: 'failure', error: loggableError(error) }
 
   if (chain.some(isTimeout)) {
-    return { ...failure, reason: 'timeout' }
+    return 'timeout'
   }
 
   if (chain.some(isAbort)) {
-    return { ...failure, reason: 'aborted' }
+    return 'aborted'
   }
 
-  const status = statusOf(error)
-
-  if (status !== undefined) {
-    return { ...failure, reason: 'http_error', status }
+  if (chain.some(isNetwork)) {
+    return 'network'
   }
 
-  return { ...failure, reason: chain.some(isNetwork) ? 'network' : 'error' }
+  return status === undefined ? 'error' : 'http_error'
 }
 
-function judge ({ failed, error, result, call, isExpectedStatus }) {
-  if (failed) {
-    return judgeFailure(error)
+function tokenOf (value) {
+  const text = typeof value === 'number' ? String(value) : value
+
+  return typeof text === 'string' && TOKEN.test(text) ? text : undefined
+}
+
+// A `DOMException`'s `code` is a legacy number (23 for a timeout) that says
+// nothing the name does not, and a timeout's code is only worth logging when
+// it is text such as `ETIMEDOUT`.
+function codeOf (error, reason) {
+  const sources = [error, error?.cause].filter(
+    (source) => source && typeof source === 'object'
+  )
+  const codes = sources.map((source) =>
+    typeof source.code === 'number' &&
+    (reason === 'timeout' || source instanceof DOMException)
+      ? undefined
+      : tokenOf(source.code)
+  )
+
+  return codes.find(Boolean)
+}
+
+// Only the kind of error ever reaches a log line, never its message, stack or
+// cause, which can echo what was sent or asked for.
+function loggableError (error, reason) {
+  if (!error || typeof error !== 'object') {
+    return undefined
   }
 
-  const status = statusOf(result)
+  const type = tokenOf(error.name)
+  const code = codeOf(error, reason)
 
-  if (status !== undefined && !isExpectedStatus(status)) {
+  return type || code
+    ? { ...(type && { type }), ...(code && { code }) }
+    : undefined
+}
+
+// Whether the call worked and why not. An answer is a success below 400, or
+// when the caller says its status is expected; a status an error carries is
+// only a success when the caller says so, since the default would call every
+// error that has one a success.
+function judge ({ failed, error, result, call, isExpectedStatus }) {
+  if (failed) {
+    const status = errorStatusOf(error)
+
+    if (status !== undefined && isExpectedStatus?.(status)) {
+      return { outcome: 'success', status }
+    }
+
+    const reason = reasonOf(error, status)
+
+    return {
+      outcome: 'failure',
+      reason,
+      status: reason === 'http_error' ? status : undefined,
+      error: loggableError(error, reason)
+    }
+  }
+
+  const status = answerStatusOf(result)
+  const isAnswer = isExpectedStatus ?? ((code) => code < HTTP_ERROR_MIN)
+
+  if (status !== undefined && !isAnswer(status)) {
     return { outcome: 'failure', reason: 'http_error', status }
   }
 
@@ -169,9 +247,9 @@ function recordMetrics (sink, { action, durationMs, verdict }) {
   const dimensions = { operation: action, outcome: verdict.outcome }
 
   // A sink that rejects is as harmless as one that throws.
-  Promise.resolve(sink.millis('callDuration', durationMs, dimensions)).catch(
-    () => {}
-  )
+  Promise.resolve(
+    sink.millis('callDuration', Math.round(durationMs), dimensions)
+  ).catch(() => {})
   Promise.resolve(sink.counter('callCount', 1, dimensions)).catch(() => {})
 }
 
@@ -233,15 +311,14 @@ function report ({
  * @param {{ millis: Function, counter: Function }} [options.metrics] the
  *   metrics client; otherwise the scope's
  * @param {(status: number) => boolean} [options.isExpectedStatus] which
- *   statuses the caller treats as an answer (default: below 400)
+ *   statuses the caller treats as an answer: for a returned status the
+ *   default is below 400, and a status an error carries (Octokit throws a
+ *   304) is only a success when this says so; the error is still rethrown
  * @returns {Promise<T>}
  */
 async function observe (system, operation, fn, options = {}) {
-  const {
-    isExpectedStatus = (status) => status < HTTP_ERROR_MIN,
-    logger,
-    metrics
-  } = options
+  const { isExpectedStatus, logger, metrics } = options
+  const action = actionOf(system, operation, logger)
   const call = {}
   const started = performance.now()
   let result
@@ -257,7 +334,7 @@ async function observe (system, operation, fn, options = {}) {
 
   safely(() =>
     report({
-      action: `${system}.${operation}`,
+      action,
       durationMs: performance.now() - started,
       failed,
       error,
