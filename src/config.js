@@ -105,6 +105,14 @@ const config = convict({
           : ['req', 'res', 'responseTime']),
         ...sensitiveLogPaths
       ]
+    },
+    slowCallMs: {
+      doc:
+        'A call to another system that takes this long or longer is logged ' +
+        'at info, a faster one at debug; 0 logs every call at info',
+      format: 'nat',
+      default: 1000,
+      env: 'LOG_SLOW_CALL_MS'
     }
   },
   gitops: gitopsConfigSchema,

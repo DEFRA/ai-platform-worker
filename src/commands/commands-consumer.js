@@ -1,5 +1,10 @@
 import { Consumer } from 'sqs-consumer'
 
+import {
+  createCollector,
+  runInScope,
+  writeSummary
+} from '../common/helpers/observability/call-collector.js'
 import { QUEUE_VISIBILITY_TIMEOUT_SECONDS } from '../config-gitops.js'
 import { validateCommand } from '../contracts/message-validators.js'
 import { CommandRefusedError, assertCommandTarget } from './command-target.js'
@@ -51,7 +56,8 @@ function bindingsOf (command) {
  * command's `type` under the handler timeout. Anything wrong throws, so the
  * message stays on the queue, is redelivered and, after three receives, moves
  * to the dead-letter queue (AC8): an invalid or refused command can never
- * succeed, and the alarm is how a person hears of it (plan 13).
+ * succeed, and the alarm is how a person hears of it (plan 13). Each command
+ * is also the scope of one summary line of the calls it made (`observe`).
  * @param {object} deps
  * @param {Record<'submit'|'apply'|'reconcile', Function>} deps.handlers
  * @param {Set<string>} deps.allowedRepositories
@@ -101,9 +107,14 @@ function createMessageHandler ({
     }
 
     const log = logger.child(bindingsOf(command))
+    // The command is the scope of the summary line (design G
+    // `#request-summary`): the calls it makes are collected, and written once
+    // when it ends, whether it was handled or failed.
+    const collector = createCollector({ logger: log, metrics })
+    const started = performance.now()
 
     try {
-      await run(command, log)
+      await runInScope(collector, () => run(command, log))
     } catch (error) {
       await metrics.counter('commandsHandled', 1, {
         type: command.type,
@@ -115,6 +126,8 @@ function createMessageHandler ({
       )
 
       throw error
+    } finally {
+      writeSummary(collector, { durationMs: performance.now() - started })
     }
   }
 }

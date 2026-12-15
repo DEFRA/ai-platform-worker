@@ -14,7 +14,6 @@ import {
 } from '../../../../src/github/workflow-dispatcher.js'
 import { createRunReader } from '../../../../src/reconciler/run-reader.js'
 import { createFakeGitHub } from '../../../fixtures/fakes/fake-github-http.js'
-import { createFakeMetrics } from '../../../fixtures/fakes/fake-metrics.js'
 import { workflowRun } from '../../../fixtures/fakes/in-memory-github-client.js'
 import { createWorld } from '../../../fixtures/fakes/world.js'
 import {
@@ -303,11 +302,7 @@ describe('the submit handler', () => {
           retryOptions: { sleep: async () => {}, random: () => 0 }
         })
         const runReader = createRunReader({ github })
-        const dispatcher = createWorkflowDispatcher({
-          github,
-          runReader,
-          metrics: createFakeMetrics()
-        })
+        const dispatcher = createWorkflowDispatcher({ github, runReader })
         const submit = createSubmitHandler({ runReader, dispatcher })
 
         await expect(submit(COMMAND, {})).rejects.toBeInstanceOf(

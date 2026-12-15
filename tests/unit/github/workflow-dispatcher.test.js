@@ -1,10 +1,15 @@
 import {
+  createCollector,
+  runInScope
+} from '../../../src/common/helpers/observability/call-collector.js'
+import {
   applyInputs,
   createWorkflowDispatcher,
   createdFromOf,
   submitInputs
 } from '../../../src/github/workflow-dispatcher.js'
 import { createRunReader } from '../../../src/reconciler/run-reader.js'
+import { createFakeLogger } from '../../fixtures/fakes/fake-logger.js'
 import { createFakeMetrics } from '../../fixtures/fakes/fake-metrics.js'
 import {
   createInMemoryGitHubClient,
@@ -154,32 +159,42 @@ describe('dispatching workflows', () => {
   })
 
   describe('dispatching the workflow of a command', () => {
+    // Each dispatch takes 40 ms on a clock the test controls, inside the scope
+    // of a handled command, as it does in the worker.
     function setup () {
       const github = createInMemoryGitHubClient()
       const metrics = createFakeMetrics()
+      const logger = createFakeLogger()
+      const collector = createCollector({ logger, metrics })
       let clock = 1000
+      vi.spyOn(performance, 'now').mockImplementation(() => {
+        clock += 20
+
+        return clock
+      })
       const dispatcher = createWorkflowDispatcher({
         github,
-        runReader: createRunReader({ github }),
-        metrics,
-        now: () => {
-          clock += 40
-
-          return clock
-        }
+        runReader: createRunReader({ github })
       })
+      const inScope = (fn) => runInScope(collector, fn)
 
-      return { github, metrics, dispatcher }
+      return { github, metrics, logger, collector, dispatcher, inScope }
     }
+
+    afterEach(() => {
+      vi.restoreAllMocks()
+    })
 
     test(
       'dispatches submit.yml on the command repository and times it',
       async () => {
-        const { github, metrics, dispatcher } = setup()
+        const { github, metrics, logger, dispatcher, inScope } = setup()
         const command = exampleCommand()
         const signal = new AbortController().signal
 
-        const run = await dispatcher.dispatchSubmit(command, { signal })
+        const run = await inScope(() =>
+          dispatcher.dispatchSubmit(command, { signal })
+        )
 
         expect(run.runId).toBe(9001)
         expect(github.dispatches).toEqual([
@@ -190,26 +205,98 @@ describe('dispatching workflows', () => {
           }
         ])
         expect(github.calls[0].signal).toBe(signal)
-        expect(metrics.millis).toHaveBeenCalledWith('dispatchDuration', 40, {
-          workflow: 'submit.yml'
-        })
+        const dimensions = {
+          operation: 'github.dispatch.submit.yml',
+          outcome: 'success'
+        }
+        expect(metrics.millis).toHaveBeenCalledWith(
+          'callDuration',
+          20,
+          dimensions
+        )
+        expect(metrics.counter).toHaveBeenCalledWith(
+          'callCount',
+          1,
+          dimensions
+        )
+        expect(logger.debug).toHaveBeenCalledWith(
+          {
+            event: {
+              action: 'github.dispatch.submit.yml',
+              duration: 20_000_000,
+              outcome: 'success'
+            }
+          },
+          'github.dispatch.submit.yml success in 20 ms'
+        )
       }
     )
 
     test(
       'times a dispatch that fails, and lets the failure through',
       async () => {
-        const { github, metrics, dispatcher } = setup()
-        const error = new Error('GitHub is down')
+        const { github, metrics, logger, dispatcher, inScope } = setup()
+        const error = Object.assign(new Error('GitHub is down'), {
+          name: 'HttpError',
+          status: 503,
+          response: { status: 503 }
+        })
 
         github.failNext('dispatchWorkflow', error)
 
-        await expect(dispatcher.dispatchSubmit(exampleCommand())).rejects.toBe(
-          error
-        )
+        await expect(
+          inScope(() => dispatcher.dispatchSubmit(exampleCommand()))
+        ).rejects.toBe(error)
         expect(metrics.millis).toHaveBeenCalledTimes(1)
+        expect(metrics.counter).toHaveBeenCalledWith('callCount', 1, {
+          operation: 'github.dispatch.submit.yml',
+          outcome: 'failure'
+        })
+        expect(logger.warn).toHaveBeenCalledWith(
+          {
+            event: {
+              action: 'github.dispatch.submit.yml',
+              duration: 20_000_000,
+              outcome: 'failure',
+              reason: 'http_error'
+            },
+            http: { response: { status_code: 503 } },
+            error: { type: 'HttpError' }
+          },
+          'github.dispatch.submit.yml failure in 20 ms'
+        )
       }
     )
+
+    test(
+      'times the apply dispatch, and not the lookup for an earlier run',
+      async () => {
+        const { metrics, collector, dispatcher, inScope } = setup()
+
+        await inScope(() => dispatcher.dispatchApply(exampleApply()))
+
+        expect(metrics.millis).toHaveBeenCalledTimes(1)
+        expect(metrics.millis).toHaveBeenCalledWith('callDuration', 20, {
+          operation: 'github.dispatch.apply.yml',
+          outcome: 'success'
+        })
+        expect(collector.summary().message).toBe(
+          'Request summary: github 1 call 20 ms'
+        )
+      }
+    )
+
+    test('never records the old dispatchDuration metric', async () => {
+      const { metrics, dispatcher, inScope } = setup()
+
+      await inScope(() => dispatcher.dispatchSubmit(exampleCommand()))
+
+      expect(metrics.millis).not.toHaveBeenCalledWith(
+        'dispatchDuration',
+        expect.anything(),
+        expect.anything()
+      )
+    })
 
     test('dispatches apply.yml once for a command', async () => {
       const { github, dispatcher } = setup()
