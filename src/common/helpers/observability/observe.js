@@ -116,16 +116,16 @@ function statusOf (value) {
 // 500, and those mean no answer arrived, so they carry no status.
 function reasonOf (error, status) {
   const chain = causeChain(error)
-  const names = chain.map(({ name }) => name)
+  const names = new Set(chain.map(({ name }) => name))
   const codes = chain.map(({ code }) => code)
   const timedOut =
-    names.includes('TimeoutError') || codes.some((c) => TIMEOUT_CODES.has(c))
+    names.has('TimeoutError') || codes.some((c) => TIMEOUT_CODES.has(c))
 
   if (timedOut) {
     return 'timeout'
   }
 
-  if (names.includes('AbortError')) {
+  if (names.has('AbortError')) {
     return 'aborted'
   }
 
@@ -315,9 +315,9 @@ async function observe (system, operation, fn, options = {}) {
 
   try {
     result = await fn(call)
-  } catch (caught) {
+  } catch (cause) {
     failed = true
-    error = caught
+    error = cause
   }
 
   if (!CACHE_ANSWERS.has(call.cache)) {

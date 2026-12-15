@@ -44,7 +44,7 @@ const DISPATCH_ROUTE =
   'POST /repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches'
 // What a read that GitHub answered "not there" gives back, for a caller that
 // treats that as an answer.
-const NOT_THERE = { status: NOT_FOUND, data: undefined }
+const NOT_THERE = { status: NOT_FOUND, data: null }
 const FIRST_ERROR_STATUS = 400
 const isAnswer = (status) =>
   status < FIRST_ERROR_STATUS || status === NOT_FOUND
