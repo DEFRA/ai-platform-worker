@@ -4,7 +4,7 @@ services:
   floci:
     image: floci/floci:2.3.0-compat@sha256:ecfd33bb98d3e0ce0e11d528730f0827c08ab18c9b331865203d67ec65c10c07
     ports:
-      - '4566:4566'
+      - '127.0.0.1:4566:4566'
     env_file:
       - 'compose/aws.env'
     environment:
@@ -21,7 +21,7 @@ services:
       context: .
       target: development
     ports:
-      - '3001:3001'
+      - '127.0.0.1:3001:3001'
     links:
       - 'floci:floci'
     depends_on:
